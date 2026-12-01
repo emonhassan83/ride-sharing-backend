@@ -26,8 +26,8 @@ const cachedDateTimeFormat = (
 
 export type RideScheduleType = 'private' | 'split';
 
-export const DEFAULT_SPLIT_MIN_BOOKING_HOURS = 3;
-export const DEFAULT_PRIVATE_MIN_BOOKING_HOURS = 1;
+export const DEFAULT_SPLIT_MIN_BOOKING_HOURS = 0.01;
+export const DEFAULT_PRIVATE_MIN_BOOKING_HOURS = 0.01;
 export const DEFAULT_SPLIT_MIN_DISTANCE_KM = 0;
 export const DEFAULT_SPLIT_REFUND_RESTRICTION_HOURS = 24;
 export const DEFAULT_PRIVATE_REFUND_RESTRICTION_HOURS = 1;
