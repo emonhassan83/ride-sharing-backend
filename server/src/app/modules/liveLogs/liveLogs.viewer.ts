@@ -44,7 +44,7 @@ export const renderLiveLogViewer = (nonce: string): string => `<!doctype html>
 
   source.onopen = function () { setStatus('live', 'on'); };
   source.onerror = function () {
-    setStatus(source.readyState === EventSource.CLOSED ? 'disconnected (check token / admin role, then reload)' : 'reconnecting…',
+    setStatus(source.readyState === EventSource.CLOSED ? 'disconnected (reload to retry)' : 'reconnecting…',
       source.readyState === EventSource.CLOSED ? 'off' : 'wait');
   };
   source.addEventListener('log', function (event) {

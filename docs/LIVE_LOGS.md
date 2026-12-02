@@ -1,6 +1,6 @@
 # Live Logs (internal)
 
-Two admin-only endpoints show real-time API, socket and worker activity. No `.env` changes, new
+Two internal endpoints show real-time API, socket and worker activity. No `.env` changes, new
 dependencies or deploy changes are needed: everything uses the existing Redis client and auth.
 
 | Endpoint | Returns |
@@ -10,16 +10,16 @@ dependencies or deploy changes are needed: everything uses the existing Redis cl
 
 ## Access
 
-- Role `admin` only, via the existing `auth()` middleware (401 without a token, 403 for riders/drivers).
-- Send `Authorization: Bearer <accessToken>`, or, for a browser tab, `?token=<accessToken>`.
-  The query token is accepted **only** on these two routes, is never written to the live logs,
-  and is redacted (`token=[REDACTED]`) in the morgan/winston log files.
-- Responses carry `Cache-Control: no-store` and `Referrer-Policy: no-referrer`.
+**Currently public (no authentication), by request, as a temporary setting.** Anyone who can reach
+the API can open both URLs:
 
-Browser: log in as an admin (`POST /api/v1/auth/login`), copy `accessToken`, then open
-`https://<api-domain>/api/internal/logs/stream?token=<accessToken>` and
-`https://<api-domain>/api/internal/logs/stats?token=<accessToken>`. Access tokens expire, so reload
-with a fresh one when the viewer says "disconnected".
+- `https://<api-domain>/api/internal/logs/stream`
+- `https://<api-domain>/api/internal/logs/stats`
+
+To restrict them to admins again, add `auth(USER_ROLE.admin)` to both routes in
+`liveLogs.routes.ts`, plus a `?token=` fallback, because browser tabs and EventSource cannot send
+an `Authorization` header. Sanitization (below) stays active either way. Responses carry
+`Cache-Control: no-store` and `Referrer-Policy: no-referrer`.
 
 ## What is recorded
 
