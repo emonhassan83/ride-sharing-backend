@@ -4,6 +4,7 @@ import { TAckFn } from "../interface/index.interface";
 import ackHandler from "./ackHandler";
 import ApiError from "../../errors/ApiError";
 import { translateText } from "../../i18n/i18n";
+import { recordAppError } from "../../modules/liveLogs/liveLogs.utils";
 
 // B-22: every socket error now carries a stable, machine-readable `code` the
 // app can translate or map to UI, and unexpected errors no longer leak their
@@ -64,6 +65,10 @@ export const handleSocketError = (err: any, socket: Socket, ack?: TAckFn) => {
   } else {
     // Unknown error: log it for us, show users a safe message only.
     console.error("Unhandled socket error:", err?.message || err);
+  }
+
+  if (status >= 500) {
+    recordAppError("socket", `Socket handler error (${code})`, err);
   }
 
   const localizedMessage = translateText(message);
