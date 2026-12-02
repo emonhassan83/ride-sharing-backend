@@ -7,6 +7,7 @@ Completed Tasks:
 - Verified end-to-end on throwaway Redis/Mongo containers (auth 401/403, two viewers on one subscriber, Last-Event-ID replay, sanitization, stats, worker heartbeat up/down, viewer cleanup). tsc clean in both packages.
 
 Next Steps:
+- 2026-12-02: auth removed from both log endpoints on the user's request (temporarily public). Re-add `auth(USER_ROLE.admin)` + `?token=` fallback before treating them as private again.
 - `npm test`: 4 failures in `tests/unit/utils/rideSchedule.utils.test.ts` pre-date this work. They come from commit 8760b22 (default min booking lead time 3h/1h -> 0.01h); update those tests or revert the defaults.
 - Optional: add unit tests for `liveLogs.utils` sanitizer; `fakeRedis` has no `eval`, so recording is a silent no-op in tests.
 
