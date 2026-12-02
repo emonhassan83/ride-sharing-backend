@@ -79,7 +79,11 @@ const globalErrorHandler: ErrorRequestHandler = (error, req, res, next) => {
 
   // Picked up by the request logger for the live log stream (sanitized there).
   if (res?.locals) {
-    res.locals.liveLogError = { name: error?.name, message: error?.message };
+    res.locals.liveLogError = {
+      name: error?.name,
+      message: error?.message,
+      details: errorMessages.slice(0, 10),
+    };
   }
 
   const lang = res?.locals?.language || (req as any)?.language;

@@ -41,7 +41,12 @@ export type TLiveLogEntry = {
   statusCode?: number;
   durationMs?: number;
   requestId?: string;
-  error?: { name?: string; message?: string };
+  error?: {
+    name?: string;
+    message?: string;
+    // Field-level problems (e.g. validation errors), sanitized.
+    details?: Array<{ path?: string; message?: string }>;
+  };
 };
 
 // INCR id -> prepend {"id":N,...} to the capped list -> bump counters -> publish.

@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { NextFunction, Request, Response } from 'express';
-import { LIVE_LOG_BASE_PATH } from '../modules/liveLogs/liveLogs.constant';
+import { LIVE_LOG_BASE_PATH, TLiveLogEntry } from '../modules/liveLogs/liveLogs.constant';
 import { recordLiveLog } from '../modules/liveLogs/liveLogs.utils';
 
 const SAFE_REQUEST_ID = /^[A-Za-z0-9._-]{1,64}$/;
@@ -32,7 +32,7 @@ const requestLogger = (req: Request, res: Response, next: NextFunction) => {
     else if (status >= 400) counters.push('clientErrors');
     else counters.push('success');
 
-    const error = res.locals.liveLogError as { name?: string; message?: string } | undefined;
+    const error = res.locals.liveLogError as TLiveLogEntry['error'] | undefined;
 
     recordLiveLog(
       {
