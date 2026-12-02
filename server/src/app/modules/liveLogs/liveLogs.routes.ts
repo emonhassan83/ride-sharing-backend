@@ -1,15 +1,16 @@
 import express from 'express';
+import auth from '../../middlewares/auth';
+import { USER_ROLE } from '../user/user.constant';
 import { LiveLogController } from './liveLogs.controller';
 
 const router = express.Router();
 
-// Temporarily public (no auth) by request. To restrict to admins again, add
-// `auth(USER_ROLE.admin)` before each controller (EventSource and browser tabs
-// cannot send an Authorization header, so a `?token=` fallback is also needed).
-router.get('/stream', LiveLogController.stream);
-router.get('/stats', LiveLogController.stats);
-router.get('/errors', LiveLogController.errors);
+// Admin only. Clients send `Authorization: Bearer <token>`; the admin dashboard
+// reads the SSE stream with fetch (not EventSource) so the token stays out of URLs.
+router.get('/stream', auth(USER_ROLE.admin), LiveLogController.stream);
+router.get('/stats', auth(USER_ROLE.admin), LiveLogController.stats);
+router.get('/errors', auth(USER_ROLE.admin), LiveLogController.errors);
 // Must stay last: it would otherwise swallow /stream, /stats and /errors.
-router.get('/:traceId', LiveLogController.byTraceId);
+router.get('/:traceId', auth(USER_ROLE.admin), LiveLogController.byTraceId);
 
 export const LiveLogRoutes = router;

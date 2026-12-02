@@ -1,8 +1,6 @@
-import crypto from 'crypto';
 import { Request, Response } from 'express';
 import catchAsync from '../../utils/catchAsync';
 import { LiveLogService } from './liveLogs.service';
-import { renderLiveLogViewer } from './liveLogs.viewer';
 
 const noStore = (res: Response) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -12,19 +10,6 @@ const noStore = (res: Response) => {
 
 const stream = catchAsync(async (req: Request, res: Response) => {
   noStore(res);
-  const accept = String(req.headers.accept || '');
-
-  // A browser tab navigating here gets a small live viewer that connects back
-  // to this same URL with EventSource (which asks for text/event-stream).
-  if (!accept.includes('text/event-stream') && accept.includes('text/html')) {
-    const nonce = crypto.randomBytes(16).toString('base64');
-    res.setHeader(
-      'Content-Security-Policy',
-      `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'unsafe-inline'; connect-src 'self'`,
-    );
-    res.type('html').send(renderLiveLogViewer(nonce));
-    return;
-  }
 
   if (!LiveLogService.canAcceptViewer()) {
     res.status(503).json({ code: 503, message: 'Too many log viewers connected' });
