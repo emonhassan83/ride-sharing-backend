@@ -1,3 +1,17 @@
+Date/Session: 2026-12-02 (internal real-time logging: stream + stats)
+
+Completed Tasks:
+- Added admin-only `GET /api/internal/logs/stream` (SSE; browser tabs get a live viewer page) and `GET /api/internal/logs/stats` (JSON). Both use existing `auth('admin')`; `?token=` accepted only on these two routes and redacted from morgan output.
+- New: `server/src/app/modules/liveLogs/*`, `server/src/app/middlewares/requestLogger.ts`, `worker/src/app/utils/liveLog.utils.ts`. Hooks in app.ts, globalErrorHandler, morgen.ts, server.ts, socket.init.ts, handleSocketError.ts, worker index + email/notification workers.
+- Storage on the existing Redis client: atomic Lua write to `logs:live:*` (capped list, counters hash, pub/sub, heartbeats). No .env, dependency or deploy changes. Details: `docs/LIVE_LOGS.md`.
+- Verified end-to-end on throwaway Redis/Mongo containers (auth 401/403, two viewers on one subscriber, Last-Event-ID replay, sanitization, stats, worker heartbeat up/down, viewer cleanup). tsc clean in both packages.
+
+Next Steps:
+- `npm test`: 4 failures in `tests/unit/utils/rideSchedule.utils.test.ts` pre-date this work. They come from commit 8760b22 (default min booking lead time 3h/1h -> 0.01h); update those tests or revert the defaults.
+- Optional: add unit tests for `liveLogs.utils` sanitizer; `fakeRedis` has no `eval`, so recording is a silent no-op in tests.
+
+---
+
 Date/Session: 2026-11-24 (load tests executed, first optimisations, before/after comparison)
 
 Completed Tasks:

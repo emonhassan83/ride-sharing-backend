@@ -4,6 +4,11 @@ import { connectRedis, disconnectRedis } from '@/app/configs/redis.configs';
 import { createEmailWorker } from '@/app/workers/email.workers';
 import { logger } from './app/configs/logger.configs';
 import { createNotificationWorker } from './app/workers/notification.workers';
+import {
+  recordWorkerError,
+  startWorkerHeartbeat,
+  stopWorkerHeartbeat,
+} from './app/utils/liveLog.utils';
 
 // ─────────────────────────────────────────────────────────────
 // Registry — add every new Worker instance here
@@ -35,6 +40,7 @@ const shutdown = async (signal: string): Promise<void> => {
     await Promise.all(allWorkers.map((w) => w.close()));
     logger.info(`${TAG} All workers drained`);
 
+    await stopWorkerHeartbeat();
     await disconnectRedis();
     logger.info(`${TAG} Redis disconnected`);
 
@@ -53,10 +59,12 @@ process.on('SIGINT', () => shutdown('SIGINT'));
 // If the error is unrecoverable the job will be marked failed and retried.
 process.on('uncaughtException', (err) => {
   logger.error(`${TAG} Uncaught exception`, { err });
+  recordWorkerError('Worker uncaught exception', err);
 });
 
 process.on('unhandledRejection', (reason) => {
   logger.error(`${TAG} Unhandled rejection`, { reason });
+  recordWorkerError('Worker unhandled rejection', reason);
 });
 
 // ─────────────────────────────────────────────────────────────
@@ -71,6 +79,7 @@ const start = async (): Promise<void> => {
     createEmailWorker(),
     createNotificationWorker(), // Handles push + socket notifications
   ];
+  startWorkerHeartbeat();
   logger.info(
     `${TAG} ${allWorkers.length} worker(s) active — listening for jobs`
   );

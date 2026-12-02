@@ -3,6 +3,7 @@ import axios from 'axios';
 import { Job, Worker } from 'bullmq';
 import { env } from '@/env';
 import { logger } from '../configs/logger.configs';
+import { recordJobCompleted, recordJobFailed } from '../utils/liveLog.utils';
 import { getRedisClient } from '../configs/redis.configs';
 import { requestContext } from '../configs/requestContext.configs';
 import { sendPushNotification } from '../utils/push-notification.service';
@@ -83,8 +84,14 @@ export const createNotificationWorker = (): Worker => {
   );
 
   // Event Listeners...
-  worker.on('completed', (job) => logger.info(`✅ Notification Completed | ${job.id}`));
-  worker.on('failed', (job, err) => logger.error(`❌ Notification Failed | ${job?.id}`, err));
+  worker.on('completed', (job) => {
+    logger.info(`✅ Notification Completed | ${job.id}`);
+    recordJobCompleted('notification-queue', job.name, job.id);
+  });
+  worker.on('failed', (job, err) => {
+    logger.error(`❌ Notification Failed | ${job?.id}`, err);
+    recordJobFailed('notification-queue', job?.name, job?.id, err);
+  });
 
   return worker;
 };

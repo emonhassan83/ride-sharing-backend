@@ -9,6 +9,7 @@ import initializeSocketIO from './app/socket/socket.init';
 import { startBackgroundJobs } from './app/job/jobScheduler';
 import { syncVehicleIndexes } from './app/modules/vehicle/vehicle.model';
 import { initChatPushWorker } from './app/queues/chatPush.queue';
+import { recordAppError, startApiHeartbeat } from './app/modules/liveLogs/liveLogs.utils';
 
 // ✅ One server, created once, never reassigned
 const server: Server = createServer(app);
@@ -55,6 +56,7 @@ async function main() {
       // Start cron jobs & BullMQ chat push worker AFTER the server is fully listening —
       startBackgroundJobs();
       initChatPushWorker();
+      startApiHeartbeat();
     });
 
     // @ts-ignore
@@ -70,6 +72,7 @@ main();
 process.on('unhandledRejection', (err) => {
   console.log(`😈 unhandledRejection is detected , shutting down ...`, err);
   errorLogger.error(err);
+  recordAppError('api', 'Unhandled promise rejection', err);
   if (server) {
     server.close(() => {
       process.exit(1);
@@ -78,8 +81,9 @@ process.on('unhandledRejection', (err) => {
   process.exit(1);
 });
 
-process.on('uncaughtException', () => {
+process.on('uncaughtException', (err) => {
   console.log(`😈 uncaughtException is detected , shutting down ...`);
   errorLogger.error('uncaughtException is detected');
+  recordAppError('api', 'Uncaught exception', err);
   process.exit(1);
 });

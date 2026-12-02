@@ -8,6 +8,8 @@ import router from './app/routes';
 import globalErrorHandler from './app/middlewares/globalErrorHandler';
 import notFound from './app/middlewares/notFount';
 import { i18nMiddleware, translateText } from './app/i18n/i18n';
+import requestLogger from './app/middlewares/requestLogger';
+import { LiveLogRoutes } from './app/modules/liveLogs/liveLogs.routes';
 
 const app = express();
 
@@ -20,6 +22,9 @@ if (process.env.TRUST_PROXY) {
 
 // i18n language detection & context middleware
 app.use(i18nMiddleware);
+
+// live request logging (internal log stream + stats)
+app.use(requestLogger);
 
 // morgan
 app.use(Morgan.successHandler);
@@ -45,6 +50,9 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads/')));
 
 // router
 app.use('/api/v1', router);
+
+// internal admin-only log endpoints
+app.use('/api/internal/logs', LiveLogRoutes);
 
 // live response
 app.get('/', (req: Request, res: Response) => {

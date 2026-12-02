@@ -13,6 +13,7 @@ import { RIDE_STATUS } from '../modules/ride/ride.constant';
 import { getRedisClient } from '../config/redis.config';
 import { Vehicle } from '../modules/vehicle/vehicle.model';
 import { syncDriverState } from './utils/driverSync';
+import { recordLiveLog } from '../modules/liveLogs/liveLogs.utils';
 
 let ioInstance: Server | null = null;
 
@@ -53,6 +54,11 @@ const initializeSocketIO = (server: HttpServer) => {
       // connecting (typically `driver:go-online`), and a socket that died in
       // that window never ran the disconnect handler.
       registerSocketEvents(tSocket);
+
+      recordLiveLog({ level: 'info', service: 'socket', message: `Socket connected (${userRole || 'unknown'})` });
+      tSocket.on('disconnect', (reason: string) => {
+        recordLiveLog({ level: 'info', service: 'socket', message: `Socket disconnected (${userRole || 'unknown'}): ${reason}` });
+      });
 
       // ── Restore online state on reconnect ─────────────────────────────────
       const redis = getRedisClient();

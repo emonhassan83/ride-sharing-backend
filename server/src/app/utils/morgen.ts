@@ -3,6 +3,15 @@ import morgan from 'morgan';
 import { errorLogger, logger } from '../config/logger.config';
 import { config } from '../config/env.config';
 
+// Never write credential-bearing query params (e.g. ?token= on internal log
+// routes) to the log files.
+morgan.token('url', (req: Request) =>
+  String(req.originalUrl || req.url || '').replace(
+    /([?&](?:token|access_token|otp|password)=)[^&]*/gi,
+    '$1[REDACTED]'
+  )
+);
+
 morgan.token(
   'message',
   (req: Request, res: Response) => res?.locals.errorMessage || ''
