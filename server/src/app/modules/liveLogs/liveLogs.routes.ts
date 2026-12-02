@@ -8,5 +8,8 @@ const router = express.Router();
 // cannot send an Authorization header, so a `?token=` fallback is also needed).
 router.get('/stream', LiveLogController.stream);
 router.get('/stats', LiveLogController.stats);
+router.get('/errors', LiveLogController.errors);
+// Must stay last: it would otherwise swallow /stream, /stats and /errors.
+router.get('/:traceId', LiveLogController.byTraceId);
 
 export const LiveLogRoutes = router;

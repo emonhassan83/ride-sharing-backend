@@ -91,6 +91,65 @@ const getStats = async () => {
   };
 };
 
+// ─── Error log search ───────────────────────────────────────────────────────
+
+export type TErrorLogQuery = {
+  level?: string;
+  service?: string;
+  requestId?: string;
+  statusCode?: number;
+  endpoint?: string;
+  limit: number;
+};
+
+const getErrors = async (query: TErrorLogQuery) => {
+  const raw = await getRedisClient().lrange(LIVE_LOG_KEYS.RECENT, 0, LIVE_LOG_RECENT_LIMIT - 1);
+  const wantedLevels = query.level ? [query.level] : ['error', 'warn'];
+
+  const items = parseEntries(raw).filter(
+    (e) =>
+      wantedLevels.includes(e.level) &&
+      (!query.service || e.service === query.service) &&
+      (!query.requestId || e.requestId === query.requestId) &&
+      (query.statusCode === undefined || e.statusCode === query.statusCode) &&
+      (!query.endpoint || (e.endpoint || '').includes(query.endpoint)),
+  );
+
+  return {
+    total: items.length,
+    returned: Math.min(items.length, query.limit),
+    items: items.slice(0, query.limit), // newest first
+  };
+};
+
+// ─── Lookup by trace (request) id ───────────────────────────────────────────
+
+const getByTraceId = async (traceId: string) => {
+  const raw = await getRedisClient().lrange(LIVE_LOG_KEYS.RECENT, 0, LIVE_LOG_RECENT_LIMIT - 1);
+  // Cheap string pre-filter before JSON.parse.
+  const matches = parseEntries(raw.filter((line) => line.includes(traceId))).filter(
+    (e) => e.requestId === traceId,
+  );
+  if (!matches.length) return null;
+
+  const logs = matches.reverse(); // oldest first
+  const primary = logs.find((e) => e.statusCode !== undefined) ?? logs[0];
+  return {
+    traceId,
+    summary: {
+      time: primary.ts,
+      level: primary.level,
+      service: primary.service,
+      method: primary.method ?? null,
+      endpoint: primary.endpoint ?? null,
+      statusCode: primary.statusCode ?? null,
+      durationMs: primary.durationMs ?? null,
+      error: primary.error ?? null,
+    },
+    logs,
+  };
+};
+
 // ─── Live stream hub ────────────────────────────────────────────────────────
 // One Redis subscriber per process fans out to every connected viewer.
 // History comes from the persisted list, so a reconnect with Last-Event-ID
@@ -187,6 +246,8 @@ const openStream = async (res: Response, lastEventId: number) => {
 
 export const LiveLogService = {
   getStats,
+  getErrors,
+  getByTraceId,
   openStream,
   canAcceptViewer,
 };
