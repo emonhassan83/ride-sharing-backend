@@ -8,9 +8,9 @@
   "type": "commonjs",
   "main": "./dist/index.js",
   "scripts": {
-    "build": "node init && bash scripts/build.sh",
-    "start": "node init && node ./dist/index.js",
-    "dev": "node init && nodemon",
+    "build": "bash scripts/build.sh",
+    "start": "node ./dist/index.js",
+    "dev": "nodemon",
     "format": "prettier --write \"src/**/*.ts\"",
     "lint": "eslint \"src/**/*.{ts,js}\" --quiet",
     "test": "vitest run",
