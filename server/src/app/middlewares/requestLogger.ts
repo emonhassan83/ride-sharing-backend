@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import { NextFunction, Request, Response } from 'express';
-import { LIVE_LOG_BASE_PATH } from '../modules/liveLogs/liveLogs.constant';
+import { LIVE_LOG_BASE_PATH, TLiveLogEntry } from '../modules/liveLogs/liveLogs.constant';
 import { recordLiveLog } from '../modules/liveLogs/liveLogs.utils';
 
 const SAFE_REQUEST_ID = /^[A-Za-z0-9._-]{1,64}$/;
@@ -12,7 +12,9 @@ const SAFE_REQUEST_ID = /^[A-Za-z0-9._-]{1,64}$/;
 const requestLogger = (req: Request, res: Response, next: NextFunction) => {
   const path = req.originalUrl.split('?')[0];
   // Skip CORS preflight and the log endpoints themselves (avoids feedback loops).
-  if (req.method === 'OPTIONS' || path.startsWith(LIVE_LOG_BASE_PATH)) return next();
+  // Collapse repeated slashes so `//api/internal/logs/...` is skipped too.
+  const normalized = path.replace(/\/{2,}/g, '/');
+  if (req.method === 'OPTIONS' || normalized.startsWith(LIVE_LOG_BASE_PATH)) return next();
 
   const incoming = req.headers['x-request-id'];
   const requestId =
@@ -32,7 +34,7 @@ const requestLogger = (req: Request, res: Response, next: NextFunction) => {
     else if (status >= 400) counters.push('clientErrors');
     else counters.push('success');
 
-    const error = res.locals.liveLogError as { name?: string; message?: string } | undefined;
+    const error = res.locals.liveLogError as TLiveLogEntry['error'] | undefined;
 
     recordLiveLog(
       {

@@ -3,6 +3,10 @@
 import http from 'k6/http';
 import { check } from 'k6';
 import { SharedArray } from 'k6/data';
+import { createRequire } from 'module';
+
+var require = createRequire(import.meta.url);
+var module = { exports: {} };
 
 const BASE = __ENV.BASE || 'http://host.docker.internal:8090';
 const API = `${BASE}/api/v1`;

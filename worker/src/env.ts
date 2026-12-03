@@ -25,9 +25,8 @@ const resolveWorkerTimeZone = (raw?: string | null): string => {
   }
 };
 
-const activeWorkerTimeZone = resolveWorkerTimeZone(
-  process.env.TIME_ZONE || getEnv('TIME_ZONE'),
-);
+// Optional: resolveWorkerTimeZone falls back to DEFAULT_TIME_ZONE when unset.
+const activeWorkerTimeZone = resolveWorkerTimeZone(process.env.TIME_ZONE);
 process.env.TZ = activeWorkerTimeZone;
 
 export const env: TEnv = {
@@ -43,10 +42,11 @@ export const env: TEnv = {
   REDIS_HOST: getEnv('REDIS_HOST'),
   REDIS_PASSWORD: getEnv('REDIS_PASSWORD'),
   REDIS_PORT: Number(getEnv('REDIS_PORT')),
-  S3_ACCESS_KEY: getEnv('S3_ACCESS_KEY'),
-  S3_SECRET_KEY: getEnv('S3_SECRET_KEY'),
-  S3_REGION: getEnv('S3_REGION'),
-  S3_BUCKET_NAME: getEnv('S3_BUCKET_NAME'),
+  // Not used by any worker job yet, so optional (empty when unset).
+  S3_ACCESS_KEY: process.env.S3_ACCESS_KEY ?? '',
+  S3_SECRET_KEY: process.env.S3_SECRET_KEY ?? '',
+  S3_REGION: process.env.S3_REGION ?? '',
+  S3_BUCKET_NAME: process.env.S3_BUCKET_NAME ?? '',
   timeZone: activeWorkerTimeZone,
   SERVER_URL: getEnv('SERVER_URL'),
 };
