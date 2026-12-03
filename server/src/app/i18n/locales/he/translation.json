@@ -12,7 +12,7 @@
     "Your account has been blocked. Please contact support.": "החשבון שלך נחסם. אנא פנה לתמיכה.",
     "This account is not registered as a driver. Please log in as a passenger.": "חשבון זה אינו רשום כנהג. אנא התחבר כנוסע.",
     "This account is registered as a driver. Please log in as a driver.": "חשבון זה רשום כנהג. אנא התחבר כנהג.",
-    "Your account has been deleted":"חשבונך נמחק",
+    "Your account has been deleted": "חשבונך נמחק",
     "You don't have permission to access this resource": "אין לך הרשאה לגשת למשאב זה",
     "User created successfully, please verify your email": "המשתמש נוצר בהצלחה, אנא אמת את האימייל שלך",
     "Logged in successfully": "התחברת בהצלחה",
@@ -674,7 +674,11 @@
     "Pick up the passenger (with the ride start OTP) before drop-off": "יש לאסוף את הנוסע (עם קוד OTP לתחילת הנסיעה) לפני ההורדה",
     "You have another ride at this time.": "יש לך נסיעה אחרת בשעה זו.",
     "You can only change your own messages": "ניתן לשנות רק הודעות שלך",
-    "You cannot send a message to yourself": "לא ניתן לשלוח הודעה לעצמך"
+    "You cannot send a message to yourself": "לא ניתן לשלוח הודעה לעצמך",
+    "Pickup time must be in the future.": "שעת האיסוף חייבת להיות בעתיד.",
+    "Ride Not Started": "הנסיעה לא התחילה",
+    "Your driver did not start this ride at the scheduled pickup time. Please contact support for help with your booking.": "הנהג שלך לא התחיל את הנסיעה בשעת האיסוף המתוכננת. פנה לתמיכה לקבלת עזרה בהזמנה שלך.",
+    "You did not start an accepted ride at its scheduled pickup time. The ride is no longer in your upcoming list.": "לא התחלת נסיעה שאישרת בשעת האיסוף המתוכננת. הנסיעה כבר אינה ברשימת הנסיעות הקרובות שלך."
   },
   "patterns": {
     "dropoff_fare": "סה\"כ תעריף: €{{totalFare}} (בסיס: €{{baseFare}} + המתנה: €{{waitingCharge}})",

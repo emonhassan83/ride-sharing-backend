@@ -32,6 +32,8 @@ export interface TRide {
 
   departureTime: string;
   departureDate: string;
+  /** Absolute pickup instant, fixed at booking time. */
+  departureAt?: Date;
 
   totalSeats: number;
   /** Private ride: 4-seater | 6-seater chosen by the rider. */
@@ -65,6 +67,7 @@ export interface TRide {
   completedAt?: Date;
   cancelledBy: TCancelledBy;
   reNotifiedAt?: Date;
+  overdueNotifiedAt?: Date | null;
   isDeleted: boolean;
   deletedAt?: Date;
 

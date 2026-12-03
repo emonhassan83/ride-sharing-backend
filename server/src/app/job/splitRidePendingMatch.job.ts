@@ -26,7 +26,7 @@ import {
 } from '../utils/notifyDrivers.utils';
 import {
   formatRideLocalDate,
-  getDepartureDateTime,
+  resolveDepartureAt,
   getMatchingLastNotifyHours,
 } from '../utils/rideSchedule.utils';
 import { refundToWallet, recalculateSplitFares, getSplitMaxMatchedRiders } from '../utils/splitFare.utils';
@@ -370,6 +370,7 @@ const createPeerMatchedSplitRide = async (host: any, peer: any) => {
     destination: host.destination,
     departureDate: host.departureDate,
     departureTime: host.departureTime,
+    departureAt: (host as any).departureAt,
     totalSeats: 0,
     bookedSeats: 0,
     status: RIDE_STATUS.pending,
@@ -478,6 +479,7 @@ const releaseUnmatchedSplitToSolo = async (passenger: any) => {
     destination: passenger.destination,
     departureDate: passenger.departureDate,
     departureTime: passenger.departureTime,
+    departureAt: (passenger as any).departureAt,
     totalSeats: 0,
     bookedSeats: 0,
     status: RIDE_STATUS.pending,
@@ -580,7 +582,7 @@ const dispatchSoloFallbackRide = async (
   });
   await redis.zadd(
     'ride:matching:queue',
-    getDepartureDateTime(ride.departureDate, ride.departureTime).getTime(),
+    resolveDepartureAt(ride as any).getTime(),
     ride._id.toString(),
   );
 
@@ -660,10 +662,7 @@ const releaseLoneSplitRidesToSolo = async (releaseHours: number) => {
 
   for (const ride of rides) {
     try {
-      const departureDateTime = getDepartureDateTime(
-        ride.departureDate,
-        ride.departureTime,
-      );
+      const departureDateTime = resolveDepartureAt(ride as any);
       const hoursUntilDeparture =
         (departureDateTime.getTime() - now.getTime()) / 3600000;
 
@@ -831,10 +830,10 @@ export const checkSplitRidePendingMatches = async () => {
   // Prefer riders already inside the Solo window so BATCH_SIZE cannot starve them.
   passengers.sort((a, b) => {
     const aH =
-      (getDepartureDateTime(a.departureDate, a.departureTime).getTime() - now.getTime()) /
+      (resolveDepartureAt(a as any).getTime() - now.getTime()) /
       3600000;
     const bH =
-      (getDepartureDateTime(b.departureDate, b.departureTime).getTime() - now.getTime()) /
+      (resolveDepartureAt(b as any).getTime() - now.getTime()) /
       3600000;
     const aDue = aH <= releaseHours ? 0 : 1;
     const bDue = bH <= releaseHours ? 0 : 1;
@@ -844,10 +843,7 @@ export const checkSplitRidePendingMatches = async () => {
 
   for (const passenger of passengers.slice(0, BATCH_SIZE)) {
     try {
-      const departureDateTime = getDepartureDateTime(
-        passenger.departureDate,
-        passenger.departureTime,
-      );
+      const departureDateTime = resolveDepartureAt(passenger as any);
       const hoursUntilDeparture =
         (departureDateTime.getTime() - now.getTime()) / 3600000;
       const createdAtMs = passenger.createdAt

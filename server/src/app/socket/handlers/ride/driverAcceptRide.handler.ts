@@ -43,6 +43,14 @@ import {
 // B-19: "Your driver is on the way. ETA: 6 minutes" was sent even for rides
 // booked hours ahead. Rides more than 30 minutes out get a scheduled-ride text.
 const SCHEDULED_RIDE_THRESHOLD_MS = 30 * 60 * 1000;
+/** "19:30" -> "7:30 PM". Anything that is not HH:mm is returned unchanged. */
+export const formatTime12Hour = (time: string): string => {
+  const match = /^(\d{1,2}):(\d{2})/.exec(String(time || '').trim());
+  if (!match) return time;
+  const hour = Number(match[1]) % 24;
+  return `${hour % 12 === 0 ? 12 : hour % 12}:${match[2]} ${hour < 12 ? 'AM' : 'PM'}`;
+};
+
 export const buildAcceptedPushDescription = (
   ride: { departureDate?: string; departureTime?: string } | null | undefined,
   etaText: string,
@@ -51,7 +59,7 @@ export const buildAcceptedPushDescription = (
     if (ride?.departureDate && ride?.departureTime) {
       const departAt = getDepartureDateTime(ride.departureDate, ride.departureTime);
       if (departAt.getTime() - Date.now() > SCHEDULED_RIDE_THRESHOLD_MS) {
-        return `Your ride is confirmed for ${ride.departureDate} at ${ride.departureTime}.`;
+        return `Your ride is confirmed for ${ride.departureDate} at ${formatTime12Hour(ride.departureTime)}.`;
       }
     }
   } catch {

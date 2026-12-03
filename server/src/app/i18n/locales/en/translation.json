@@ -12,7 +12,7 @@
     "Your account has been blocked. Please contact support.": "Your account has been blocked. Please contact support.",
     "This account is not registered as a driver. Please log in as a passenger.": "This account is not registered as a driver. Please log in as a passenger.",
     "This account is registered as a driver. Please log in as a driver.": "This account is registered as a driver. Please log in as a driver.",
-    "Your account has been deleted":"Your account has been deleted",
+    "Your account has been deleted": "Your account has been deleted",
     "You don't have permission to access this resource": "You don't have permission to access this resource",
     "User created successfully, please verify your email": "User created successfully, please verify your email",
     "Logged in successfully": "Logged in successfully",
@@ -674,7 +674,11 @@
     "Pick up the passenger (with the ride start OTP) before drop-off": "Pick up the passenger (with the ride start OTP) before drop-off",
     "You have another ride at this time.": "You have another ride at this time.",
     "You can only change your own messages": "You can only change your own messages",
-    "You cannot send a message to yourself": "You cannot send a message to yourself"
+    "You cannot send a message to yourself": "You cannot send a message to yourself",
+    "Pickup time must be in the future.": "Pickup time must be in the future.",
+    "Ride Not Started": "Ride Not Started",
+    "Your driver did not start this ride at the scheduled pickup time. Please contact support for help with your booking.": "Your driver did not start this ride at the scheduled pickup time. Please contact support for help with your booking.",
+    "You did not start an accepted ride at its scheduled pickup time. The ride is no longer in your upcoming list.": "You did not start an accepted ride at its scheduled pickup time. The ride is no longer in your upcoming list."
   },
   "patterns": {
     "dropoff_fare": "Total fare: €{{totalFare}} (Base: €{{baseFare}} + Waiting: €{{waitingCharge}})",

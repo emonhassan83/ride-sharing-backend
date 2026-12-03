@@ -21,6 +21,7 @@ import { driverGoOfflineSocketHandler } from './handlers/ride/driverGoOffline.ha
 import { driverLocationUpdateHandler } from './handlers/ride/driverLocationUpdate.handler';
 import { driverAcceptRideHandler } from './handlers/ride/driverAcceptRide.handler';
 import { driverRejectRideHandler } from './handlers/ride/driverRejectRide.handler';
+import { releaseRematchThrottle } from '../utils/notifyDrivers.utils';
 import { driverCancelRideHandler } from './handlers/ride/driverCancelRide.handler';
 import { driverArrivedHandler } from './handlers/ride/driverArrivedClean.handler';
 import { driverStartTripHandler } from './handlers/ride/driverStartTrip.handler';
@@ -61,6 +62,12 @@ const cancelQuoteHandler = eventHandler<any>(async (socket, data, callback) => {
     data: quote,
   });
 });
+
+/** After a driver frees up (cancel / trip complete), let waiting rides reach them quickly. */
+const rematchOnSuccess = (callback: any) => (response: any) => {
+  if (response?.success !== false) void releaseRematchThrottle();
+  return callback?.(response);
+};
 
 export const registerSocketEvents = (socket: Socket) => {
   const tSocket = socket as TSocket; // Cast to TSocket
@@ -120,7 +127,7 @@ export const registerSocketEvents = (socket: Socket) => {
     driverRejectRideHandler.call(tSocket, data, callback)
   );
   tSocket.on('driver:cancel-ride', (data, callback) =>
-    driverCancelRideHandler.call(tSocket, data, callback)
+    driverCancelRideHandler.call(tSocket, data, rematchOnSuccess(callback))
   );
   tSocket.on('driver:arrived-pickup', (data, callback) =>
     driverArrivedHandler.call(tSocket, data, callback)
@@ -188,7 +195,7 @@ export const registerSocketEvents = (socket: Socket) => {
     driverDropOffPassengerHandler.call(tSocket, data, callback)
   );
   tSocket.on('driver:complete-trip', (data, callback) =>
-    driverCompleteTripHandler.call(tSocket, data, callback)
+    driverCompleteTripHandler.call(tSocket, data, rematchOnSuccess(callback))
   );
   tSocket.on('driver:rate-passenger', (data, callback) =>
     ratePassengerHandler.call(tSocket, data, callback)

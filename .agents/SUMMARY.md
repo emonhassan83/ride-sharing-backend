@@ -1,3 +1,31 @@
+## 2026-12-02 — Device check follow-ups
+
+- `releaseRematchThrottle()` (`utils/notifyDrivers.utils.ts`), called from `socket.event.ts` after a successful `driver:cancel-ride` / `driver:complete-trip`: waiting rides are re-offered on the next job run instead of after the re-notify interval. Verified on two phones.
+- Seeder: admin `expireAt` is now `null` (was `undefined`, which fell back to the 30-minute default and the TTL index deleted the admin).
+- Known rule, unchanged: `hasDriverRideAtDateTime` blocks offers within 60 minutes of a ride the driver already holds.
+- `npx tsc --noEmit` clean; `npm test` 1249/1249 after these changes.
+- Checked on phones: overdue notice (V4-15) arrives at pickup + `UPCOMING_GRACE_MINUTES` (120); a delayed duplicate `confirm-payment` returns 502 (Mongo write conflict) and the app's retry then succeeds.
+- Website (issue 14): admin booking / payment / refund lists refetch every 15 s (`src/lib/admin-list.ts`).
+
+Date/Session: 2026-12-02 (QA "Bugs V4": early auto-cancel root cause, branch fix/qa-v4, uncommitted)
+
+Completed Tasks:
+- Root cause of "Ride Cancelled - No Driver Found" minutes after booking: another server instance with TIME_ZONE=Asia/Dhaka ran the cron jobs on the shared database. Every early cancellation in the data happened exactly when the Dhaka clock reached the pickup wall time. Its socket events also went to its own (empty) socket server, so drivers got the push but no card, and the card was never removed.
+- Rides and passengers now store `departureAt` (absolute pickup instant, set in a pre-validate hook). `resolveDepartureAt()` in rideSchedule.utils is used by noDriverFound, splitRidePendingMatch and splitFareLock jobs; documents without the field fall back to the wall-clock strings.
+- jobScheduler: `DISABLE_BACKGROUND_JOBS=true` turns the jobs off; every instance registers in the `serverinstances` collection and logs an error naming any other live instance and its time zone.
+- `departureAt` added to `GET /passenger/ride-requests` rows and the `ride:new-request` payload. Every response carries `X-Ride-Time-Zone`.
+- Minimum booking lead time: 0 is honoured (no minimum, pickup must still be in the future), the silent 24h -> default rewrite for split rides is removed, messages say "6 minutes" instead of "0.1 hours", validation rejects negatives.
+- "Driver Accepted" push uses 12-hour time. New `overdueRide.job.ts` (every 5 min) tells riders and the driver once when an accepted ride was never started.
+- rideSchedule unit tests brought in line with the current defaults (the 4 failures noted below are gone). tsc clean, 1249 unit tests pass.
+- End-to-end against the local server with real Stripe test mode: private ride 17/17, split ride 10/10. With a second instance on Asia/Dhaka, a booking without `departureAt` was cancelled within 2 minutes (old behaviour) and a new booking was not.
+
+Next Steps:
+- Operations: find and stop the stray instance on the shared database (it runs old code, so this change alone does not stop it). Development machines need their own database or DISABLE_BACKGROUND_JOBS=true. After deploy the server log names the other instances once they also run this code.
+- Product decision: an accepted ride the driver never starts is only notified; nothing is refunded automatically.
+- Integration suite was not run (needs Docker Mongo/Redis).
+
+---
+
 Date/Session: 2026-12-02 (internal real-time logging: stream + stats)
 
 Completed Tasks:

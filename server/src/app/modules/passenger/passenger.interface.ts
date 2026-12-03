@@ -22,6 +22,8 @@ export interface TPassenger {
 
   departureTime: string;
   departureDate: string;
+  /** Absolute pickup instant, fixed at booking time. */
+  departureAt?: Date;
   requestedSeats: number;
   malePassengers: number;
   femalePassengers: number;

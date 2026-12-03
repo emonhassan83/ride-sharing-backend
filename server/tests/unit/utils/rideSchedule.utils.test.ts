@@ -292,14 +292,10 @@ describe('getMinBookingLeadHours', () => {
     expect(Setting.findOneAndUpdate).not.toHaveBeenCalled();
   });
 
-  it('migrates the legacy 24h split setting to 3h and persists the change', async () => {
+  it('keeps a 24h split setting exactly as the admin stored it', async () => {
     useSettings({ splitRideMinBookingHours: 24 });
-    expect(await getMinBookingLeadHours('split')).toBe(3);
-    expect(Setting.findOneAndUpdate).toHaveBeenCalledWith(
-      { key: 'splitRideMinBookingHours' },
-      { $set: { value: 3 } },
-      { upsert: true },
-    );
+    expect(await getMinBookingLeadHours('split')).toBe(24);
+    expect(Setting.findOneAndUpdate).not.toHaveBeenCalled();
   });
 
   it('returns the 1h private default when no setting exists', async () => {
@@ -319,13 +315,12 @@ describe('getMinBookingLeadHours', () => {
 
   it('falls back to the default when the stored value is not a number', async () => {
     useSettings({ privateRideMinBookingHours: 'soon' });
-    expect(await getMinBookingLeadHours('private')).toBe(1);
+    expect(await getMinBookingLeadHours('private')).toBe(DEFAULT_PRIVATE_MIN_BOOKING_HOURS);
   });
 
-  it('CHARACTERIZATION: a stored value of 0 is treated as missing and falls back to the default', async () => {
-    // Surprising: an admin cannot configure "no lead time" through the settings table.
+  it('accepts 0 as "no minimum lead time"', async () => {
     useSettings({ privateRideMinBookingHours: 0 });
-    expect(await getMinBookingLeadHours('private')).toBe(1);
+    expect(await getMinBookingLeadHours('private')).toBe(0);
   });
 });
 
@@ -459,7 +454,7 @@ describe('assertMinimumBookingLeadTime', () => {
 
   it('uses the singular "hour" wording for a 1-hour private minimum', async () => {
     freezeTime('2026-01-15T07:00:00Z'); // 30 minutes left
-    useSettings({});
+    useSettings({ privateRideMinBookingHours: 1 });
     const err = await errorOf(() => assertMinimumBookingLeadTime('2026-01-15', '09:30', 'private'));
     expect(err.message).toBe('Private ride must be scheduled at least 1 hour before pickup time.');
   });

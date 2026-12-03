@@ -1,4 +1,5 @@
 import { StatusCodes } from 'http-status-codes';
+import { resolveDepartureAt } from '../../utils/rideSchedule.utils';
 import ApiError from '../../errors/ApiError';
 import { Passenger } from './passenger.model';
 import { Ride } from '../ride/ride.model';
@@ -19,6 +20,14 @@ import {
   isAdmin,
   maskUserContact,
 } from '../../utils/contactPrivacy.utils';
+
+const safeDepartureAt = (doc: any): string | null => {
+  try {
+    return resolveDepartureAt(doc).toISOString();
+  } catch {
+    return null;
+  }
+};
 
 const LUGGAGE_SELECT =
   'largeSuitcase smallSuitcase luggageNote luggageCounts note';
@@ -65,7 +74,7 @@ const getDriverRideRequest = async (driverUserId: string) => {
       },
     ])
     .select(
-      `userId rideId pickup destination departureDate departureTime requestedSeats estimatedDistanceKm estimatedFare status createdAt ${LUGGAGE_SELECT}`
+      `userId rideId pickup destination departureDate departureTime departureAt requestedSeats estimatedDistanceKm estimatedFare status createdAt ${LUGGAGE_SELECT}`
     )
     .sort({ createdAt: -1 })
     .lean();
@@ -103,6 +112,8 @@ const getDriverRideRequest = async (driverUserId: string) => {
     const rideTotalSeats = totalSeatsByRide.get(rideId) || 0;
     return {
       ...first,
+      // Absolute pickup instant, so clients need not interpret the wall-clock strings.
+      departureAt: safeDepartureAt(first),
       ...toLuggageFyiView(first),
       rideShortId: first.rideId?.id ?? null,
       rideType: first.rideId?.type ?? null,

@@ -7,6 +7,7 @@ import { Morgan } from './app/utils/morgen';
 import router from './app/routes';
 import globalErrorHandler from './app/middlewares/globalErrorHandler';
 import notFound from './app/middlewares/notFount';
+import { getRideTimeZone } from './app/utils/rideSchedule.utils';
 import { i18nMiddleware, translateText } from './app/i18n/i18n';
 import requestLogger from './app/middlewares/requestLogger';
 import { LiveLogRoutes } from './app/modules/liveLogs/liveLogs.routes';
@@ -21,6 +22,11 @@ if (process.env.TRUST_PROXY) {
 }
 
 // i18n language detection & context middleware
+// Clients read ride dates and times in this zone, whatever the device is set to.
+app.use((_req, res, next) => {
+  res.setHeader('X-Ride-Time-Zone', getRideTimeZone());
+  next();
+});
 app.use(i18nMiddleware);
 
 // live request logging (internal log stream + stats)

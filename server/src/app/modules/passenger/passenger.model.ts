@@ -1,4 +1,5 @@
 import mongoose, { Query, Schema } from 'mongoose';
+import { getDepartureDateTime } from '../../utils/rideSchedule.utils';
 import { TPassenger, TPassengerModel } from './passenger.interface';
 import {
   FARE_TYPE,
@@ -38,6 +39,7 @@ const passengerSchema = new Schema<TPassenger>(
 
     departureDate: { type: String, required: true },
     departureTime: { type: String, required: true },
+    departureAt: { type: Date },
     requestedSeats: { type: Number, required: true, min: 1 },
     malePassengers: { type: Number, default: 0, required: true },
     femalePassengers: { type: Number, default: 0, required: true },
@@ -130,6 +132,20 @@ const passengerSchema = new Schema<TPassenger>(
     versionKey: false,
   }
 );
+
+// The pickup instant is fixed when the ride is created, so every later check
+// (auto-cancel, reminders) compares against the same absolute time regardless
+// of the time zone the checking process is configured with.
+passengerSchema.pre('validate', function () {
+  const doc = this as any;
+  if (!doc.departureAt && doc.departureDate && doc.departureTime) {
+    try {
+      doc.departureAt = getDepartureDateTime(doc.departureDate, doc.departureTime);
+    } catch {
+      /* invalid schedule is reported by the request validation */
+    }
+  }
+});
 
 // Indexes for performance
 passengerSchema.index({ userId: 1, status: 1 });

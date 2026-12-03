@@ -12,7 +12,7 @@
     "Your account has been blocked. Please contact support.": "Ваш аккаунт заблокирован. Обратитесь в службу поддержки.",
     "This account is not registered as a driver. Please log in as a passenger.": "Этот аккаунт не зарегистрирован как водитель. Войдите как пассажир.",
     "This account is registered as a driver. Please log in as a driver.": "Этот аккаунт зарегистрирован как водитель. Войдите как водитель.",
-    "Your account has been deleted":"Ваш аккаунт был удалён",
+    "Your account has been deleted": "Ваш аккаунт был удалён",
     "You don't have permission to access this resource": "У вас нет прав доступа к этому ресурсу",
     "User created successfully, please verify your email": "Пользователь успешно создан, пожалуйста, подтвердите ваш email",
     "Logged in successfully": "Вход выполнен успешно",
@@ -674,7 +674,11 @@
     "Pick up the passenger (with the ride start OTP) before drop-off": "Сначала заберите пассажира (с кодом OTP начала поездки), затем высаживайте",
     "You have another ride at this time.": "У вас другая поездка в это время.",
     "You can only change your own messages": "Вы можете изменять только свои сообщения",
-    "You cannot send a message to yourself": "Нельзя отправить сообщение самому себе"
+    "You cannot send a message to yourself": "Нельзя отправить сообщение самому себе",
+    "Pickup time must be in the future.": "Время посадки должно быть в будущем.",
+    "Ride Not Started": "Поездка не началась",
+    "Your driver did not start this ride at the scheduled pickup time. Please contact support for help with your booking.": "Водитель не начал эту поездку в запланированное время посадки. Обратитесь в поддержку за помощью с бронированием.",
+    "You did not start an accepted ride at its scheduled pickup time. The ride is no longer in your upcoming list.": "Вы не начали принятую поездку в запланированное время посадки. Поездка больше не отображается в списке предстоящих."
   },
   "patterns": {
     "dropoff_fare": "Итоговая стоимость: €{{totalFare}} (Базовая: €{{baseFare}} + Ожидание: €{{waitingCharge}})",

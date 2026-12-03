@@ -12,7 +12,7 @@
     "Your account has been blocked. Please contact support.": "Ο λογαριασμός σας έχει αποκλειστεί. Επικοινωνήστε με την υποστήριξη.",
     "This account is not registered as a driver. Please log in as a passenger.": "Αυτός ο λογαριασμός δεν είναι εγγεγραμμένος ως οδηγός. Συνδεθείτε ως επιβάτης.",
     "This account is registered as a driver. Please log in as a driver.": "Αυτός ο λογαριασμός είναι εγγεγραμμένος ως οδηγός. Συνδεθείτε ως οδηγός.",
-    "Your account has been deleted":"Ο λογαριασμός σας έχει διαγραφεί",
+    "Your account has been deleted": "Ο λογαριασμός σας έχει διαγραφεί",
     "You don't have permission to access this resource": "Δεν έχετε άδεια πρόσβασης σε αυτόν τον πόρο",
     "User created successfully, please verify your email": "Ο χρήστης δημιουργήθηκε με επιτυχία, επαληθεύστε το email σας",
     "Logged in successfully": "Επιτυχής σύνδεση",
@@ -674,7 +674,11 @@
     "Pick up the passenger (with the ride start OTP) before drop-off": "Παραλάβετε τον επιβάτη (με τον κωδικό OTP έναρξης διαδρομής) πριν από την αποβίβαση",
     "You have another ride at this time.": "Έχετε άλλη διαδρομή αυτή την ώρα.",
     "You can only change your own messages": "Μπορείτε να αλλάξετε μόνο τα δικά σας μηνύματα",
-    "You cannot send a message to yourself": "Δεν μπορείτε να στείλετε μήνυμα στον εαυτό σας"
+    "You cannot send a message to yourself": "Δεν μπορείτε να στείλετε μήνυμα στον εαυτό σας",
+    "Pickup time must be in the future.": "Η ώρα παραλαβής πρέπει να είναι στο μέλλον.",
+    "Ride Not Started": "Η διαδρομή δεν ξεκίνησε",
+    "Your driver did not start this ride at the scheduled pickup time. Please contact support for help with your booking.": "Ο οδηγός σας δεν ξεκίνησε αυτή τη διαδρομή την προγραμματισμένη ώρα παραλαβής. Επικοινωνήστε με την υποστήριξη για βοήθεια με την κράτησή σας.",
+    "You did not start an accepted ride at its scheduled pickup time. The ride is no longer in your upcoming list.": "Δεν ξεκινήσατε μια αποδεκτή διαδρομή την προγραμματισμένη ώρα παραλαβής. Η διαδρομή δεν βρίσκεται πλέον στη λίστα με τις επερχόμενες."
   },
   "patterns": {
     "dropoff_fare": "Συνολικό κόμιστρο: €{{totalFare}} (Βασικό: €{{baseFare}} + Αναμονή: €{{waitingCharge}})",

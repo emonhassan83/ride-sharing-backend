@@ -15,6 +15,7 @@ import { calculateDistance } from './location.utils';
 import { resolveUserLanguage, translateText } from '../i18n/i18n';
 import { getDriverLiveState } from './driverAvailability.utils';
 import { getRedisClient } from '../config/redis.config';
+import { getDepartureDateTime } from './rideSchedule.utils';
 
 /** Socket (if online) + in-app notification + FCM push for a new ride request (both online & offline drivers). */
 export async function emitNewRideRequestToDriver(
@@ -35,6 +36,17 @@ export async function emitNewRideRequestToDriver(
     !driver.isKycVerified
   ) {
     return false;
+  }
+
+  if (!ridePayload.departureAt && ridePayload.departureDate && ridePayload.departureTime) {
+    try {
+      ridePayload.departureAt = getDepartureDateTime(
+        ridePayload.departureDate,
+        ridePayload.departureTime,
+      ).toISOString();
+    } catch {
+      /* the wall-clock strings are still in the payload */
+    }
   }
 
   // One emit. The driver socket is in both rooms; two emits would deliver the event twice.
@@ -668,4 +680,27 @@ async function markDriverNotifiedForPassengerOnce(
   const added = await redis.sadd(key, driverId);
   await redis.expire(key, 7 * 24 * 60 * 60);
   return Number(added) === 1;
+}
+
+/**
+ * A driver who has just cancelled or finished a trip is free again, but the
+ * re-notify sweep (noDriverFound job) only revisits a waiting ride once per
+ * renotify interval. Dropping the per-ride throttle lets the next run of that
+ * job (within a minute) offer the waiting rides to the freed driver.
+ */
+export async function releaseRematchThrottle(): Promise<void> {
+  try {
+    const redis = getRedisClient();
+    const waiting = await Ride.find({
+      status: 'pending',
+      $or: [{ driverId: { $exists: false } }, { driverId: null }],
+    })
+      .select('_id')
+      .limit(200)
+      .lean();
+    if (!waiting.length) return;
+    await redis.del(...waiting.map((ride) => `ride:matching:renotify:${ride._id}`));
+  } catch (error: any) {
+    console.error('releaseRematchThrottle failed:', error?.message || error);
+  }
 }
