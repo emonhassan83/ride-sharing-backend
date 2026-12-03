@@ -4,10 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "build": "tsc",
-    "start": "node dist/server.js",
+    "build": "node init && tsc",
+    "start": "node init && node dist/server.js",
     "seeder": "ts-node src/app/seeder/seed.ts",
-    "dev": "ts-node-dev --respawn --transpile-only --poll --exit-child src/server.ts",
+    "dev": "node init && ts-node-dev --respawn --transpile-only --poll --exit-child src/server.ts",
     "lint:check": "eslint --ignore-path .eslintignore --ext .js,.ts",
     "lint:fix": "lint . --fix",
     "prettier:check": "prettier --ignore-path .gitignore --write \"**/*.+(js|ts|json)\"",

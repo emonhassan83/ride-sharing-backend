@@ -77,6 +77,14 @@ export const recordLiveLog = (
             error: {
               name: sanitizeLogText(entry.error.name || 'Error'),
               message: sanitizeLogText(entry.error.message || ''),
+              ...(entry.error.details?.length
+                ? {
+                    details: entry.error.details.slice(0, 10).map((d) => ({
+                      path: sanitizeLogText(d?.path || ''),
+                      message: sanitizeLogText(d?.message || ''),
+                    })),
+                  }
+                : {}),
             },
           }
         : {}),

@@ -10,7 +10,7 @@ RUN apk add --no-cache tzdata
 COPY package*.json ./
 
 # Install all dependencies (including dev dependencies)
-RUN npm install
+RUN npm install --no-audit --no-fund
 
 # Copy tsconfig and source files
 COPY tsconfig.json ./

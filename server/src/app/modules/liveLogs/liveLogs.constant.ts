@@ -9,7 +9,8 @@ export const LIVE_LOG_KEYS = {
 } as const;
 
 export const LIVE_LOG_RECENT_LIMIT = 1000;
-export const LIVE_LOG_INITIAL_REPLAY = 100;
+// A new viewer gets the whole recent list, so the dashboard shows all stored logs.
+export const LIVE_LOG_INITIAL_REPLAY = LIVE_LOG_RECENT_LIMIT;
 export const LIVE_LOG_HEARTBEAT_TTL_SECONDS = 60;
 export const LIVE_LOG_HEARTBEAT_INTERVAL_MS = 20_000;
 export const LIVE_LOG_SSE_PING_MS = 15_000;
@@ -41,7 +42,12 @@ export type TLiveLogEntry = {
   statusCode?: number;
   durationMs?: number;
   requestId?: string;
-  error?: { name?: string; message?: string };
+  error?: {
+    name?: string;
+    message?: string;
+    // Field-level problems (e.g. validation errors), sanitized.
+    details?: Array<{ path?: string; message?: string }>;
+  };
 };
 
 // INCR id -> prepend {"id":N,...} to the capped list -> bump counters -> publish.

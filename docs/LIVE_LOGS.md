@@ -5,20 +5,17 @@ dependencies or deploy changes are needed: everything uses the existing Redis cl
 
 | Endpoint | Returns |
 |---|---|
-| `GET /api/internal/logs/stream` | Server-Sent Events (`event: log`). A browser tab gets a small live viewer page from the same URL. |
-| `GET /api/internal/logs/stats` | Pretty-printed JSON counters, rates and service health. |
+| `GET /api/internal/logs/stream` | Server-Sent Events (`event: log`). Supports `Last-Event-ID` replay. |
+| `GET /api/internal/logs/stats` | JSON counters, rates and service health. |
+| `GET /api/internal/logs/errors` | Recent warn/error entries. Filters: `level`, `service`, `statusCode`, `endpoint`, `requestId`, `limit`. |
+| `GET /api/internal/logs/:traceId` | Every log entry for one request id (`X-Request-Id`) plus a summary. |
 
 ## Access
 
-**Currently public (no authentication), by request, as a temporary setting.** Anyone who can reach
-the API can open both URLs:
-
-- `https://<api-domain>/api/internal/logs/stream`
-- `https://<api-domain>/api/internal/logs/stats`
-
-To restrict them to admins again, add `auth(USER_ROLE.admin)` to both routes in
-`liveLogs.routes.ts`, plus a `?token=` fallback, because browser tabs and EventSource cannot send
-an `Authorization` header. Sanitization (below) stays active either way. Responses carry
+**Admin only.** Every route requires `Authorization: Bearer <admin access token>`. There is no
+`?token=` fallback, so tokens never end up in URLs, proxy logs or browser history. Browser
+`EventSource` cannot send that header, so the admin dashboard reads the stream with `fetch` and
+reconnects with `Last-Event-ID`. Sanitization (below) stays active. Responses carry
 `Cache-Control: no-store` and `Referrer-Policy: no-referrer`.
 
 ## What is recorded
@@ -59,7 +56,7 @@ in the worker; keep both sides in sync. To reset counters: `DEL logs:live:stats`
 
 ## Stream behaviour
 
-- On connect: the last 100 events, then live events. On reconnect, `Last-Event-ID` (sent
+- On connect: all stored events (up to 1000), then live events. On reconnect, `Last-Event-ID` (sent
   automatically by `EventSource`) replays exactly the missed events from the 1000-entry list.
 - `retry: 3000` and a `: ping` comment every 15 s keep proxies from closing idle streams.
 - One Redis subscriber per server process is shared by all viewers; it is closed when the last
