@@ -372,7 +372,7 @@ const PATTERN_RULES: PatternRule[] = [
     extract: (m) => ({ eta: m[1] }),
   },
   {
-    regex: /^Your ride is confirmed for (\S+) at (\S+)\.$/i,
+    regex: /^Your ride is confirmed for (\S+) at (.+)\.$/i,
     patternKey: 'ride_confirmed_scheduled',
     extract: (m) => ({ date: m[1], time: m[2] }),
   },

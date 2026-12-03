@@ -21,7 +21,7 @@ import { BOOKING_STATUS, PAYMENT_STATUS } from '../modules/booking/booking.const
 import { REFUND_STATUS, REFUND_TYPE } from '../modules/refund/refund.constant';
 import { refundToWallet } from '../utils/splitFare.utils';
 import { PaymentService } from '../modules/payment/payment.service';
-import { formatRideLocalDate, getDepartureDateTime } from '../utils/rideSchedule.utils';
+import { formatRideLocalDate, resolveDepartureAt } from '../utils/rideSchedule.utils';
 import { toLuggageFyiView } from '../utils/luggage.utils';
 import Stripe from 'stripe';
 import { config } from '../config/env.config';
@@ -72,14 +72,14 @@ const expireUnacceptedPassengersOnAssignedRides = async (io: any, now: Date) => 
     rideId: { $ne: null },
     departureDate: { $lte: today },
   })
-    .select('_id userId rideId departureDate departureTime')
+    .select('_id userId rideId departureDate departureTime departureAt')
     .sort({ departureDate: 1, departureTime: 1 })
     .limit(BATCH_SIZE)
     .lean();
 
   for (const p of candidates) {
     try {
-      if (getDepartureDateTime(p.departureDate as any, p.departureTime as any).getTime() > now.getTime()) {
+      if (resolveDepartureAt(p as any).getTime() > now.getTime()) {
         continue;
       }
       const ride = await Ride.findById(p.rideId).select('status driverId').lean();
@@ -203,7 +203,7 @@ export const checkNoDriverFound = async () => {
   const cancelRideIds: string[] = [];
 
   for (const ride of pendingRides) {
-    const departureDateTime = getDepartureDateTime(ride.departureDate, ride.departureTime);
+    const departureDateTime = resolveDepartureAt(ride as any);
     const hoursUntilDeparture = (departureDateTime.getTime() - now.getTime()) / 3600000;
 
     if (hoursUntilDeparture <= 0) {

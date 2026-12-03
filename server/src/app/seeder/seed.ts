@@ -27,7 +27,9 @@ const adminSeeder = async () => {
       status: USER_STATUS.active,
       isSignUpOtpVerified: true,
       isLoginOTPVerified: true,
-      expireAt: undefined, // never expire
+      // null, not undefined: undefined falls back to the schema default
+      // (30 minutes), and the TTL index then deletes the admin.
+      expireAt: null as any,
     });
       console.log('✅ Admin user created');
   } else {

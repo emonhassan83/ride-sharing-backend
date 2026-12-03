@@ -1,4 +1,5 @@
 import mongoose, { Query, Schema } from 'mongoose';
+import { getDepartureDateTime } from '../../utils/rideSchedule.utils';
 import { TRide, TRideModel } from './ride.interface';
 import { CANCELLED_BY, RIDE_STATUS, RIDE_TYPE } from './ride.constant';
 import { generateCryptoString } from '../../utils/generateCryptoString';
@@ -54,6 +55,7 @@ const rideSchema = new Schema<TRide>(
 
     departureDate: { type: String, required: true },
     departureTime: { type: String, required: true },
+    departureAt: { type: Date },
 
     // Route geometry (GeoJSON LineString)
     routeGeometry: {
@@ -111,6 +113,7 @@ const rideSchema = new Schema<TRide>(
       enum: Object.values(CANCELLED_BY),
     },
     reNotifiedAt: { type: Date },
+    overdueNotifiedAt: { type: Date, default: null },
     isDeleted: { type: Boolean, default: false },
     deletedAt: { type: Date },
   },
@@ -119,6 +122,20 @@ const rideSchema = new Schema<TRide>(
     versionKey: false,
   }
 );
+
+// The pickup instant is fixed when the ride is created, so every later check
+// (auto-cancel, reminders) compares against the same absolute time regardless
+// of the time zone the checking process is configured with.
+rideSchema.pre('validate', function () {
+  const doc = this as any;
+  if (!doc.departureAt && doc.departureDate && doc.departureTime) {
+    try {
+      doc.departureAt = getDepartureDateTime(doc.departureDate, doc.departureTime);
+    } catch {
+      /* invalid schedule is reported by the request validation */
+    }
+  }
+});
 
 // Indexes
 rideSchema.index({ driverId: 1, status: 1 });

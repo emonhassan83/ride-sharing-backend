@@ -22,13 +22,13 @@ export const updateGeneralsZodSchema = z.object({
     .object({
       // Access & validation ride
       bookingMaxDaysAhead: z.number().optional(),
-      splitRideMinBookingHours: z.number().optional(),
+      splitRideMinBookingHours: z.number().min(0).optional(),
       splitRideMinDistanceKm: z.number().optional(),
       splitRidePickupMatchRadiusKm: z.number().optional(),
       splitRideDestinationMatchRadiusKm: z.number().optional(),
       splitRideMatchingTimeWindowMinutes: z.number().optional(),
       splitRideRefundRestrictionHours: z.number().optional(),
-      privateRideMinBookingHours: z.number().optional(),
+      privateRideMinBookingHours: z.number().min(0).optional(),
       privateRideRefundRestrictionHours: z.number().optional(),
       matchingNoDriverNotifyHours: z.number().optional(),
       matchingLastNotifyHours: z.number().optional(),

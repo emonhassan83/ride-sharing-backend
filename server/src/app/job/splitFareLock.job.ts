@@ -4,7 +4,7 @@ import { Ride } from '../modules/ride/ride.model';
 import { getIO } from '../socket/socket.init';
 import {
   formatRideLocalDate,
-  getDepartureDateTime,
+  resolveDepartureAt,
 } from '../utils/rideSchedule.utils';
 import { lockSplitRideFare } from '../utils/splitFare.utils';
 
@@ -22,15 +22,12 @@ export const checkSplitFareLock = async (): Promise<void> => {
       status: { $in: [RIDE_STATUS.pending, RIDE_STATUS.accepted] },
       departureDate: { $lte: todayLocal },
     })
-      .select('_id departureDate departureTime')
+      .select('_id departureDate departureTime departureAt')
       .limit(BATCH_SIZE)
       .lean();
 
     for (const ride of rides) {
-      const departureDateTime = getDepartureDateTime(
-        ride.departureDate,
-        ride.departureTime
-      );
+      const departureDateTime = resolveDepartureAt(ride as any);
 
       if (departureDateTime.getTime() <= now.getTime()) {
         await lockSplitRideFare(ride._id.toString(), 'departure_time', io);

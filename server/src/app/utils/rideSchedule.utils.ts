@@ -182,6 +182,23 @@ export const getDepartureDateTime = (
   return guess;
 };
 
+/**
+ * Pickup instant of a ride or passenger. Prefers the absolute `departureAt`
+ * stored at booking time; documents created before that field existed fall
+ * back to the wall-clock date and time.
+ */
+export const resolveDepartureAt = (doc: {
+  departureAt?: Date | string | null;
+  departureDate: string;
+  departureTime: string;
+}): Date => {
+  if (doc.departureAt) {
+    const stored = new Date(doc.departureAt);
+    if (!Number.isNaN(stored.getTime())) return stored;
+  }
+  return getDepartureDateTime(doc.departureDate, doc.departureTime);
+};
+
 export const getHoursUntilDeparture = (departureDateTime: Date): number =>
   (departureDateTime.getTime() - Date.now()) / 3600000;
 
@@ -194,28 +211,28 @@ const getNumericSetting = async (key: string, fallback: number): Promise<number>
   return value > 0 ? value : fallback;
 };
 
+/** Like getNumericSetting, but 0 is a real value (for example "no minimum lead time"). */
+const getNonNegativeSetting = async (key: string, fallback: number): Promise<number> => {
+  const setting = await Setting.findOne({ key }).lean();
+  const raw = (setting as any)?.value;
+  if (raw === undefined || raw === null || raw === '') return fallback;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 ? value : fallback;
+};
+
 export const getMinBookingLeadHours = async (
   rideType: string
 ): Promise<number> => {
   const normalized = normalizeRideType(rideType);
   if (normalized === 'split') {
-    const value = await getNumericSetting(
+    // The admin's value is used as stored, including 24 and 0.
+    return getNonNegativeSetting(
       'splitRideMinBookingHours',
       DEFAULT_SPLIT_MIN_BOOKING_HOURS,
     );
-    // Migrate legacy default (24h) to client-required 3h.
-    if (value === 24) {
-      await Setting.findOneAndUpdate(
-        { key: 'splitRideMinBookingHours' },
-        { $set: { value: DEFAULT_SPLIT_MIN_BOOKING_HOURS } },
-        { upsert: true },
-      );
-      return DEFAULT_SPLIT_MIN_BOOKING_HOURS;
-    }
-    return value;
   }
 
-  return getNumericSetting(
+  return getNonNegativeSetting(
     'privateRideMinBookingHours',
     DEFAULT_PRIVATE_MIN_BOOKING_HOURS,
   );
@@ -297,6 +314,14 @@ export const getCancellationFeePercents = async (): Promise<{
   return { early, late };
 };
 
+/** "3 hours", "1 hour", "6 minutes" — a 0.1 hour setting must not read "0.1 hours". */
+export const formatLeadTime = (hours: number): string => {
+  if (hours >= 1 && Number.isInteger(hours)) return `${hours} hour${hours === 1 ? '' : 's'}`;
+  const minutes = Math.max(1, Math.round(hours * 60));
+  if (minutes % 60 === 0) return `${minutes / 60} hour${minutes === 60 ? '' : 's'}`;
+  return `${minutes} minute${minutes === 1 ? '' : 's'}`;
+};
+
 export const assertMinimumBookingLeadTime = async (
   departureDate: string,
   departureTime: string,
@@ -306,10 +331,14 @@ export const assertMinimumBookingLeadTime = async (
   const hoursUntilDeparture = getHoursUntilDeparture(departureDateTime);
   const minLeadHours = await getMinBookingLeadHours(rideType);
 
+  if (hoursUntilDeparture <= 0) {
+    throw new ApiError(StatusCodes.BAD_REQUEST, 'Pickup time must be in the future.');
+  }
+
   if (hoursUntilDeparture < minLeadHours) {
     throw new ApiError(
       StatusCodes.BAD_REQUEST,
-      `${normalizeRideType(rideType) === 'split' ? 'Split' : 'Private'} ride must be scheduled at least ${minLeadHours} hour${minLeadHours === 1 ? '' : 's'} before pickup time.`
+      `${normalizeRideType(rideType) === 'split' ? 'Split' : 'Private'} ride must be scheduled at least ${formatLeadTime(minLeadHours)} before pickup time.`
     );
   }
 
