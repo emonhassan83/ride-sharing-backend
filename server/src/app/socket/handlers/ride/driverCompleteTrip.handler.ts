@@ -14,6 +14,7 @@ import { WITHDRAW_STATUS } from '../../../modules/withdraw/withdraw.constant';
 import { User } from '../../../modules/user/user.model';
 import { loadFareSettings } from '../../../utils/fareCalculator';
 import { computeDriverPayoutFromPassengerTotal, roundMoney } from '../../../utils/fareMath.utils';
+import { claimCancellationFeesForCompletion } from '../../../utils/cancellationFee.utils';
 import { saveLocationsToDatabase } from '../../../utils/location.db.utils';
 import { TSocket } from '../../interface/index.interface';
 import { getIO } from '../../socket.init';
@@ -305,8 +306,18 @@ export const driverCompleteTripHandler = eventHandler<any>(
           );
         }
 
-        if (creditedRide && driverEarningAmount > 0) {
-          await User.findByIdAndUpdate(driverId, { $inc: { wallet: driverEarningAmount } });
+        // Fees from riders who left this ride late go to the driver in full,
+        // on top of the trip earning (no commission, not part of the collected fares).
+        const cancellationFees = creditedRide
+          ? await claimCancellationFeesForCompletion(rideId)
+          : 0;
+        const driverCreditAmount = roundMoney(driverEarningAmount + cancellationFees);
+        if (cancellationFees > 0) {
+          await Ride.updateOne({ _id: rideId }, { $set: { driverEarningAmount: driverCreditAmount } });
+        }
+
+        if (creditedRide && driverCreditAmount > 0) {
+          await User.findByIdAndUpdate(driverId, { $inc: { wallet: driverCreditAmount } });
           await Withdraw.findOneAndUpdate(
             { user: driverId, ride: ride._id },
             {
@@ -315,7 +326,7 @@ export const driverCompleteTripHandler = eventHandler<any>(
                 ride: ride._id,
                 booking: completedBookings[0]?._id || null,
                 payment: null,
-                amount: driverEarningAmount,
+                amount: driverCreditAmount,
                 status: WITHDRAW_STATUS.pending,
                 note: `Auto-created from completed split ride ${ride.id}`,
               },

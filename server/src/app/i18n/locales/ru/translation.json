@@ -168,6 +168,7 @@
     "Another passenger cancelled their booking.": "Другой пассажир отменил своё бронирование.",
     "Another passenger cancelled.": "Другой пассажир отменил поездку.",
     "Another passenger has cancelled. Your fare may be updated.": "Другой пассажир отменил поездку. Стоимость вашей поездки может измениться.",
+    "Another passenger has cancelled. Your fare stays the same.": "Другой пассажир отменил поездку. Стоимость вашей поездки не изменилась.",
     "Another rider is joining this split ride. Please try again.": "Другой пассажир присоединяется к этой совместной поездке. Пожалуйста, попробуйте снова.",
     "Arrival marked and Ride Start OTP sent to passenger notification and email.": "Прибытие отмечено, OTP-код для начала поездки отправлен пассажиру.",
     "At least 1 car paper is required": "Требуется хотя бы 1 документ на автомобиль",
@@ -738,6 +739,7 @@
     "validation_unexpected_field": "Неожиданное поле: {{field}}.",
     "ride_confirmed_scheduled": "Ваша поездка подтверждена на {{date}} в {{time}}.",
     "ride_cancelled_refunded_wallet": "Ваша поездка отменена. €{{amount}} возвращены на ваш кошелёк.",
+    "ride_cancelled_fee_charged": "Ваша поездка отменена. Списана плата за отмену €{{amount}}.",
     "no_driver_cancelled_refunded": "Ни один водитель не принял вашу поездку до времени посадки. Ваше бронирование отменено, €{{amount}} возвращены на ваш кошелёк."
   }
 }

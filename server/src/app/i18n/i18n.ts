@@ -382,6 +382,11 @@ const PATTERN_RULES: PatternRule[] = [
     extract: (m) => ({ amount: m[1] }),
   },
   {
+    regex: /^Your ride has been cancelled\.\s*A cancellation fee of €([0-9.]+) was charged\.$/i,
+    patternKey: 'ride_cancelled_fee_charged',
+    extract: (m) => ({ amount: m[1] }),
+  },
+  {
     regex: /^No driver accepted your ride before pickup time\.\s*Your booking has been cancelled and €([0-9.]+) has been refunded to your wallet\.$/i,
     patternKey: 'no_driver_cancelled_refunded',
     extract: (m) => ({ amount: m[1] }),

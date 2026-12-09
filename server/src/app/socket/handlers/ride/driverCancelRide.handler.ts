@@ -27,6 +27,7 @@ import { TSocket } from '../../interface/index.interface';
 import { getIO } from '../../socket.init';
 import eventHandler from '../../utils/eventHandler';
 import { refundToWallet } from '../../../utils/splitFare.utils';
+import { settleCancellationFeesOnRideCancel } from '../../../utils/cancellationFee.utils';
 
 const ACTIVE_PASSENGER_STATUSES = [
   PASSENGER_STATUS.confirmed,
@@ -190,6 +191,8 @@ const cancelEntireRide = async (
     cancelledBy: CANCELLED_BY.driver,
     cancelledAt: new Date(),
   });
+  // The driver ended the ride: late-cancellation fees go back to the riders.
+  await settleCancellationFeesOnRideCancel(rideId, 'riders', io);
 
   // Redis cleanup
   await Promise.all([
@@ -286,6 +289,8 @@ export const driverCancelRideHandler = eventHandler<any>(
         cancelledBy: CANCELLED_BY.driver,
         cancelledAt: new Date(),
       });
+      // The driver ended the ride: late-cancellation fees go back to the riders.
+      await settleCancellationFeesOnRideCancel(rideId, 'riders', io);
 
       await redis.hincrby(
         `driver:${driverId}:details`,
@@ -413,6 +418,8 @@ export const driverCancelRideHandler = eventHandler<any>(
           cancelledBy: CANCELLED_BY.driver,
           cancelledAt: new Date(),
         });
+        // The driver ended the ride: late-cancellation fees go back to the riders.
+        await settleCancellationFeesOnRideCancel(rideId, 'riders', io);
         await redisCleanup();
         rideCancelled = true;
       } else {

@@ -48,6 +48,7 @@ export interface TPassenger {
   surchargeAmount: number;
   paidAmount: number; // actually charged
   refundAmount: number; // total refunded so far
+  cancellationFeeAmount?: number; // kept when the rider cancelled late
 
   // ── Payment status (new) ──────────────────────────────────────────────────
   paymentStatus: TPaymentStatus

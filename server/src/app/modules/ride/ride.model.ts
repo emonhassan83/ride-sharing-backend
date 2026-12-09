@@ -96,8 +96,14 @@ const rideSchema = new Schema<TRide>(
     splitFareLockedAt: { type: Date },
     splitFareLockReason: {
       type: String,
-      enum: ['departure_time', 'trip_start'],
+      enum: ['departure_time', 'trip_start', 'late_cancellation'],
     },
+    // Fees kept from riders who left a matched split ride late. Owed to the
+    // driver in full; paid out with the trip earning (or returned to the
+    // riders if the driver cancels).
+    cancellationFeeAmount: { type: Number, default: 0 },
+    cancellationFeeSettled: { type: Boolean, default: false },
+    cancellationFeeSettledTo: { type: String, enum: ['driver', 'riders'] },
 
     status: {
       type: String,

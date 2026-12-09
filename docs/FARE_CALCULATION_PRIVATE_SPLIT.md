@@ -144,3 +144,24 @@ Each rider’s solo initial upfront = **€60** (same as private example above).
 
 ---
 
+
+---
+
+## 3. Late cancellation on a matched split ride
+
+Applies when a rider cancels an accepted split ride **inside the refund restriction window** and at least one other rider stays on it. Code: `server/src/app/utils/cancellationFee.utils.ts`.
+
+- **Fee** = total sharing discount on the ride = sum of `(solo fare − shared fare)` over every rider on it, including the one leaving. It is limited to what the leaving rider has on hold or has paid.
+- **The riders who stay** keep their fare. The ride is locked (no recalculation, no new riders) and is not cancelled even if one rider remains.
+- **The driver** receives the whole fee, without platform commission, together with the trip earning.
+
+### Example — day, 50 km
+
+| Riders | Shared fare | Discount each | Total discount | Hold of the leaver | Fee |
+| ------ | ----------- | ------------- | -------------- | ------------------ | --- |
+| 2      | €40         | €20           | €40            | €40                | **€40** |
+| 3      | €30         | €30           | €90            | €30                | **€30** (limited) |
+
+Two riders, A leaves late: A pays €40, B still pays €40, the driver's ride is worth €80 as planned.
+
+Rides at the €20 minimum fare have no discount, so the fee is €0. Outside the window the older rules apply (free cancellation, fares recalculated).

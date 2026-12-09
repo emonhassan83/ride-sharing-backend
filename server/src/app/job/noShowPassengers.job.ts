@@ -11,6 +11,7 @@ import { notifyUserPush } from '../utils/notifyUser.utils';
 import { modeType } from '../modules/notification/notification.interface';
 import { Booking } from '../modules/booking/booking.model';
 import { PaymentService } from '../modules/payment/payment.service';
+import { settleCancellationFeesOnRideCancel } from '../utils/cancellationFee.utils';
 
 const BATCH_SIZE = 50;
 
@@ -147,6 +148,7 @@ export const checkNoShowPassengers = async (): Promise<void> => {
             status: RIDE_STATUS.cancelled,
             cancellationReason: isLast ? 'all_passengers_no_show' : 'Only one passenger remaining. Ride cancelled.',
           });
+          await settleCancellationFeesOnRideCancel(passenger.rideId, 'driver', io);
 
           const redis = getRedisClient();
           await Promise.all([

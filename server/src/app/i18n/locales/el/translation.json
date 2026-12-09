@@ -168,6 +168,7 @@
     "Another passenger cancelled their booking.": "Ένας άλλος επιβάτης ακύρωσε την κράτησή του.",
     "Another passenger cancelled.": "Ένας άλλος επιβάτης ακύρωσε.",
     "Another passenger has cancelled. Your fare may be updated.": "Ένας άλλος επιβάτης ακύρωσε. Το κόμιστρό σας ενδέχεται να ενημερωθεί.",
+    "Another passenger has cancelled. Your fare stays the same.": "Ένας άλλος επιβάτης ακύρωσε. Το κόμιστρό σας παραμένει το ίδιο.",
     "Another rider is joining this split ride. Please try again.": "Ένας άλλος επιβάτης συμμετέχει σε αυτήν την κοινή διαδρομή. Δοκιμάστε ξανά.",
     "Arrival marked and Ride Start OTP sent to passenger notification and email.": "Η άφιξη καταχωρήθηκε και ο κωδικός OTP έναρξης στάλθηκε στον επιβάτη.",
     "At least 1 car paper is required": "Απαιτείται τουλάχιστον 1 έγγραφο οχήματος",
@@ -738,6 +739,7 @@
     "validation_unexpected_field": "Μη αναμενόμενο πεδίο: {{field}}.",
     "ride_confirmed_scheduled": "Η διαδρομή σας επιβεβαιώθηκε για {{date}} στις {{time}}.",
     "ride_cancelled_refunded_wallet": "Η διαδρομή σας ακυρώθηκε. €{{amount}} επιστράφηκαν στο πορτοφόλι σας.",
+    "ride_cancelled_fee_charged": "Η διαδρομή σας ακυρώθηκε. Χρεώθηκε τέλος ακύρωσης €{{amount}}.",
     "no_driver_cancelled_refunded": "Κανένας οδηγός δεν αποδέχτηκε τη διαδρομή σας πριν από την ώρα παραλαβής. Η κράτησή σας ακυρώθηκε και €{{amount}} επιστράφηκαν στο πορτοφόλι σας."
   }
 }

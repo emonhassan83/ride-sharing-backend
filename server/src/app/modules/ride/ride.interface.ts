@@ -58,7 +58,10 @@ export interface TRide {
   driverVatAmount?: number
   splitFareLocked: boolean
   splitFareLockedAt?: Date
-  splitFareLockReason?: 'departure_time' | 'trip_start'
+  splitFareLockReason?: 'departure_time' | 'trip_start' | 'late_cancellation'
+  cancellationFeeAmount?: number
+  cancellationFeeSettled?: boolean
+  cancellationFeeSettledTo?: 'driver' | 'riders'
 
   status: TRideStatus;
   cancellationReason: string;

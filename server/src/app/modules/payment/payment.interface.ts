@@ -16,6 +16,7 @@ export type TPayment = {
   authorizedAmount?: number
   amountToCapture?: number
   authorizationExpiresAt?: Date
+  isCancellationFee?: boolean
   status: TPaymentStatus
   isPaid: boolean
   isDeleted: boolean

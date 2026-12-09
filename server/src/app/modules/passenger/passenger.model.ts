@@ -68,6 +68,7 @@ const passengerSchema = new Schema<TPassenger>(
     surchargeAmount: { type: Number, default: 0 },
     paidAmount: { type: Number, default: 0 }, // actually charged
     refundAmount: { type: Number, default: 0 }, // total refunded so far
+    cancellationFeeAmount: { type: Number, default: 0 }, // kept when the rider cancelled late
 
     // ── Payment status (new) ──────────────────────────────────────────────────
     paymentStatus: {

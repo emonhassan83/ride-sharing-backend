@@ -25,6 +25,8 @@ const paymentSchema = new Schema<TPayment>(
     authorizedAmount: { type: Number, min: 0, default: 0 },
     amountToCapture: { type: Number, min: 0, default: 0 },
     authorizationExpiresAt: { type: Date, default: null },
+    // True when `amount` is a late-cancellation fee, not a fare.
+    isCancellationFee: { type: Boolean, default: false },
     status: {
       type: String,
       enum: Object.values(PAYMENT_STATUS),

@@ -168,6 +168,7 @@
     "Another passenger cancelled their booking.": "Another passenger cancelled their booking.",
     "Another passenger cancelled.": "Another passenger cancelled.",
     "Another passenger has cancelled. Your fare may be updated.": "Another passenger has cancelled. Your fare may be updated.",
+    "Another passenger has cancelled. Your fare stays the same.": "Another passenger has cancelled. Your fare stays the same.",
     "Another rider is joining this split ride. Please try again.": "Another rider is joining this split ride. Please try again.",
     "Arrival marked and Ride Start OTP sent to passenger notification and email.": "Arrival marked and Ride Start OTP sent to passenger notification and email.",
     "At least 1 car paper is required": "At least 1 car paper is required",
@@ -734,6 +735,7 @@
     "validation_unexpected_field": "Unexpected field: {{field}}.",
     "ride_confirmed_scheduled": "Your ride is confirmed for {{date}} at {{time}}.",
     "ride_cancelled_refunded_wallet": "Your ride has been cancelled. €{{amount}} has been refunded to your wallet.",
+    "ride_cancelled_fee_charged": "Your ride has been cancelled. A cancellation fee of €{{amount}} was charged.",
     "no_driver_cancelled_refunded": "No driver accepted your ride before pickup time. Your booking has been cancelled and €{{amount}} has been refunded to your wallet."
   }
 }

@@ -7,6 +7,30 @@
 - Checked on phones: overdue notice (V4-15) arrives at pickup + `UPCOMING_GRACE_MINUTES` (120); a delayed duplicate `confirm-payment` returns 502 (Mongo write conflict) and the app's retry then succeeds.
 - Website (issue 14): admin booking / payment / refund lists refetch every 15 s (`src/lib/admin-list.ts`).
 
+Date/Session: 2026-12-09 (split ride late cancellation fee, branch fix/qa-v4, uncommitted, NOT deployed)
+
+Client rule: "Cancellation fee should be the equivalent of the total amount discounted from both riders which would then be used to subsidize the loss. Rider B should not be affected. Cancellation fee goes to the driver."
+
+Completed Tasks:
+- New `utils/cancellationFee.utils.ts`. When a rider cancels an accepted/started SPLIT ride inside the refund restriction window (`splitRideRefundRestrictionHours`) and at least one other rider is still on it:
+  - fee = sum over all riders on the ride of (solo fare - shared fare), limited to the leaving rider's card hold or paid amount;
+  - card hold: the fee is captured with a partial Stripe capture (the rest of the hold is released); a failed capture or a hold that needs re-authorization releases the whole hold and charges nothing, so the rider can always cancel;
+  - already paid (wallet / captured): the fee is kept on the payment, the rest goes to the wallet;
+  - the ride is NOT cancelled when one rider remains and fares are NOT recalculated; the ride is locked (`splitFareLocked`, reason `late_cancellation`), which also stops new riders joining;
+  - the fee is stored on `Ride.cancellationFeeAmount`, `Passenger.cancellationFeeAmount` and on the payment (`isCancellationFee`, `providerEarning` = fee, `platformCommission` = 0).
+- Driver payout: `driverCompleteTrip` adds the fee in full to the driver's wallet credit, `Ride.driverEarningAmount` and the Withdraw row (`totalCollectedAmount` stays fares only, so invoice VAT is unchanged). If the ride is later cancelled by the riders or the no-show job, the driver is credited straight away; if the driver cancels, the fee goes back to the riders' wallets (`settleCancellationFeesOnRideCancel`).
+- `GET /ride/:id/cancellation-quote` returns the same fee, plus `releaseAmount` and `feeRecipient`. The cancel ack/`ride:cancelled` carry `feeRecipient` and `totalDiscount`.
+- New messages in all five locales: "Another passenger has cancelled. Your fare stays the same." and the pattern `ride_cancelled_fee_charged`.
+- Unchanged on purpose (owner's decisions): outside the window cancellation is still free and still recalculates / cancels the ride as before; private rides are untouched.
+- `npx tsc --noEmit` clean, `npm test` 1256/1256 (8 new tests in `rideCancelAfterAccept.handler.test.ts`).
+
+Next Steps:
+- Not run against real Stripe or on phones; not deployed. Test a late cancel with a card hold end to end (partial capture) before deploy.
+- Open questions for the client: (1) rides at the EUR 20 minimum fare have no sharing discount, so the fee is 0 and the driver is not compensated; (2) a rider who already paid used to lose 100% inside the window, now only the discount total; (3) should the rule also apply outside the window, where a 2-rider ride is still cancelled for rider B?
+- Admin panel does not show `cancellationFeeAmount` yet.
+
+---
+
 Date/Session: 2026-12-02 (QA "Bugs V4": early auto-cancel root cause, branch fix/qa-v4, uncommitted)
 
 Completed Tasks:
@@ -464,3 +488,11 @@ Key Changes:
 
 Pending/Next Steps:
 - None.
+
+## 5 Dec 2026 — main merged, time zone audit
+
+- `origin/main` was force-pushed on 3 Dec: the merge commit was rewritten (08ae48e, same author/date as the original 48aaf26) with the `init` loader and `node init &&` script hooks re-injected, then cleaned by e154b2f. Merged locally with the `ours` strategy because the only real difference left on main is a 4-line `createRequire` leftover in `server/tests/load/scripts/rest.js` plus CRLF line endings in both `package.json` files. Not pushed.
+- Time zone audit: no hard-coded Asia/Dhaka in server, worker, Docker or deploy files. The default is `Europe/Nicosia` (`server/src/app/config/env.config.ts`, `worker/src/env.ts`); "dhaka" only exists as an accepted alias for `TIME_ZONE` and in `fareCalculator.ts` (holiday country lookup). History: the Dockerfiles and compose files hard-coded `TZ=Asia/Dhaka` / `TIME_ZONE=Asia/Dhaka` from a1d5ce4 (13 Aug 2026) until c7e7a4b (3 Nov 2026), so a container built from an image of that period still runs on Dhaka time whatever the current code says.
+- Local `worker/.env` has `TIME_ZONE=UTC`; set it to `Europe/Nicosia` before running the worker.
+- 5 Dec 2026, second job runner located: `http://72.244.153.29:8080` (the app's old server address) is a running backend on the live database (settings response identical to live including `_id`s), started from source in a container (`/app/src`), without the `X-Ride-Time-Zone` header, so on code from before d1cdb5a. Live is 135.181.221.233 (`/app/dist`). Stop it, give it its own database, or deploy current code there with `DISABLE_BACKGROUND_JOBS=true`. Details in the app repo `docs/QA_ISSUES_V4.md`.
+- 5 Dec 2026, later: the owner switched off the backend on `72.244.153.29:8080`. Verified on live: a ride booked 13 minutes ahead was no longer cancelled early and was cancelled exactly at pickup time with `ride:no-driver-found` from the live server. Never start that server again on the live database; use a separate database or `DISABLE_BACKGROUND_JOBS=true`.
