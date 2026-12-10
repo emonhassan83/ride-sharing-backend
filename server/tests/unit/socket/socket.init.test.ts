@@ -45,6 +45,8 @@ vi.mock('@src/app/modules/passenger/passenger.service', () => ({
 import initializeSocketIO from '@src/app/socket/socket.init';
 import registerSocketEvents from '@src/app/socket/socket.event';
 import { User } from '@src/app/modules/user/user.model';
+import { Ride } from '@src/app/modules/ride/ride.model';
+import { Passenger } from '@src/app/modules/passenger/passenger.model';
 import { PassengerService } from '@src/app/modules/passenger/passenger.service';
 import { fakeRedis } from '@tests/helpers/fakeRedis';
 import { mockQuery, oidStr } from '@tests/helpers/mongoose';
@@ -187,5 +189,55 @@ describe('ISSUES 58 / 63: socket.init.ts after the fix', () => {
 
     expect(client.eventsNamed('driver:status')).toEqual([]);
     expect(await fakeRedis.sismember('users:online', riderId)).toBe(1);
+  });
+});
+
+describe('plan P0.2: the active ride room is rejoined without waiting for the driver restore', () => {
+  it('a reconnecting driver is in ride:<id> while the slow driver lookup is still running', async () => {
+    const driverId = oidStr();
+    const rideId = oidStr();
+    vi.mocked(User.findById).mockReturnValue(slowQuery({ _id: driverId, isOnline: true }) as any);
+    vi.mocked(Ride.findOne).mockReturnValue(mockQuery({ _id: rideId }) as any);
+    let io: any;
+    await startServer((srv) => (io = initializeSocketIO(srv)));
+
+    client = connectRawClient(port, { userId: driverId, role: 'provider' });
+    await client.connected;
+    await wait(50); // well inside the 200 ms driver lookup
+
+    expect(io.sockets.adapter.rooms.get(`ride:${rideId}`)?.size).toBe(1);
+    expect(client.eventsNamed('driver:status')).toEqual([]); // restore not finished yet
+    await wait(DB_DELAY_MS + 200);
+    expect(client.eventsNamed('driver:status')).toEqual([{ isOnline: true }]);
+    expect(io.sockets.adapter.rooms.get(`ride:${rideId}`)?.size).toBe(1);
+  });
+
+  it('a reconnecting rider with an active passenger record rejoins ride:<id>', async () => {
+    const riderId = oidStr();
+    const rideId = oidStr();
+    vi.mocked(Passenger.findOne).mockReturnValue(mockQuery({ rideId }) as any);
+    let io: any;
+    await startServer((srv) => (io = initializeSocketIO(srv)));
+
+    client = connectRawClient(port, { userId: riderId, role: 'user' });
+    await client.connected;
+    await wait(100);
+
+    expect(io.sockets.adapter.rooms.get(`ride:${rideId}`)?.size).toBe(1);
+    expect(Ride.findOne).not.toHaveBeenCalled();
+  });
+
+  it('no active ride: no ride room is joined', async () => {
+    const driverId = oidStr();
+    vi.mocked(User.findById).mockReturnValue(mockQuery({ _id: driverId, isOnline: false }) as any);
+    let io: any;
+    await startServer((srv) => (io = initializeSocketIO(srv)));
+
+    client = connectRawClient(port, { userId: driverId, role: 'provider' });
+    await client.connected;
+    await wait(100);
+
+    const rideRooms = [...io.sockets.adapter.rooms.keys()].filter((r: string) => r.startsWith('ride:'));
+    expect(rideRooms).toEqual([]);
   });
 });

@@ -23,6 +23,22 @@ const disconnectHandler = async (socket: TSocket) => {
     const redis = getRedisClient();
     const io    = getIO();
 
+    // Plan P1.2: another socket of this user is still connected (second device,
+    // or an older socket whose drop is not detected yet). Socket.io has already
+    // removed THIS socket from its rooms, so `user:<id>` holds only the others.
+    // Point onlineUsers at one of them and keep the user online: no offline
+    // bookkeeping, no "driver lost connection", no chat-presence reset.
+    // Checked before the first await, so it sees the room as socket.io left it.
+    const others = [...(io.sockets.adapter.rooms.get(`user:${userId}`) ?? [])]
+      .filter((id) => id !== socket.id)
+      .map((id) => io.sockets.sockets.get(id))
+      .filter((s): s is NonNullable<typeof s> => !!s && s.connected);
+    if (others.length > 0) {
+      onlineUsers[userId] = others[others.length - 1] as unknown as TSocket;
+      console.log(`↪️ Disconnected one of ${others.length + 1} sockets: userId=${userId} stays online`);
+      return;
+    }
+
     // ── 0. Clear active chat presence keys (chat:active:<chatId>:<userId>) ───
     await clearAllActiveChatsForUser(userId);
 

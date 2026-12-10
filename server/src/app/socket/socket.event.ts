@@ -48,6 +48,10 @@ import {
   verifyRideStartOtp,
 } from '../utils/rideStartOtp.utils';
 import eventHandler from './utils/eventHandler';
+import { withAckLog } from './utils/socketDiagnostics';
+import { normalizeLanguage, translateText } from '../i18n/i18n';
+import ApiError from '../errors/ApiError';
+import { recordAppError } from '../modules/liveLogs/liveLogs.utils';
 import { getCancellationQuote } from '../utils/cancellationQuote.utils';
 
 const cancelQuoteHandler = eventHandler<any>(async (socket, data, callback) => {
@@ -108,10 +112,10 @@ export const registerSocketEvents = (socket: Socket) => {
   // ---------- DRIVER EVENTS ----------
   // Driver Online/Offline
   tSocket.on('driver:go-online', (data, callback) =>
-    driverGoOnlineHandler.call(tSocket, data, callback)
+    driverGoOnlineHandler.call(tSocket, data, withAckLog('driver:go-online', tSocket, callback))
   );
   tSocket.on('driver:go-offline', (data, callback) =>
-    driverGoOfflineSocketHandler.call(tSocket, data, callback)
+    driverGoOfflineSocketHandler.call(tSocket, data, withAckLog('driver:go-offline', tSocket, callback))
   );
 
   // Driver Location
@@ -121,18 +125,42 @@ export const registerSocketEvents = (socket: Socket) => {
 
   // Driver Ride Actions
   tSocket.on('driver:accept-ride', (data, callback) =>
-    driverAcceptRideHandler.call(tSocket, data, callback)
+    driverAcceptRideHandler.call(tSocket, data, withAckLog('driver:accept-ride', tSocket, callback))
   );
   tSocket.on('driver:reject-ride', (data, callback) =>
-    driverRejectRideHandler.call(tSocket, data, callback)
+    driverRejectRideHandler.call(tSocket, data, withAckLog('driver:reject-ride', tSocket, callback))
   );
   tSocket.on('driver:cancel-ride', (data, callback) =>
-    driverCancelRideHandler.call(tSocket, data, rematchOnSuccess(callback))
+    driverCancelRideHandler.call(tSocket, data, rematchOnSuccess(withAckLog('driver:cancel-ride', tSocket, callback)))
   );
   tSocket.on('driver:arrived-pickup', (data, callback) =>
-    driverArrivedHandler.call(tSocket, data, callback)
+    driverArrivedHandler.call(tSocket, data, withAckLog('driver:arrived-pickup', tSocket, callback))
   );
-  const handleSendStartOtp = async (data: any, callback: any) => {
+  /**
+   * Plan P2.3: these two handlers do not go through `eventHandler`, so their ack
+   * messages were never translated (the strings exist in every locale file).
+   * Only the ack is localized; the work runs exactly as before, so push / SMS /
+   * email language for the rider is unchanged. A non-ApiError (internal) failure
+   * no longer sends its raw text to the app (same rule as handleSocketError, B-22);
+   * it is recorded as an app error instead.
+   */
+  const startOtpLanguage = () =>
+    normalizeLanguage(
+      (tSocket as any)?.auth?.language ||
+        tSocket.handshake?.auth?.language ||
+        (tSocket.handshake?.headers?.['language'] as string) ||
+        (tSocket.handshake?.headers?.['accept-language'] as string),
+    );
+  const localizedStartOtpAck = (callback: any) => (res: { success: boolean; message: string; data?: unknown }) =>
+    callback?.({ ...res, message: translateText(res.message, startOtpLanguage()) });
+  const startOtpFailureMessage = (err: any, fallback: string) => {
+    if (err instanceof ApiError && Number(err.code) < 500 && err.message) return err.message;
+    recordAppError('socket', `${fallback} (unexpected error)`, err);
+    return fallback;
+  };
+
+  const handleSendStartOtp = async (data: any, rawCallback: any) => {
+    const callback = localizedStartOtpAck(rawCallback);
     try {
       const result = await sendRideStartOtp({
         rideId: data?.rideId,
@@ -143,20 +171,21 @@ export const registerSocketEvents = (socket: Socket) => {
         // code itself is reused while it is still valid.
         resend: data?.resend === true || data?.resend === 'true',
       });
-      callback?.({
+      callback({
         success: true,
         message: 'Ride start OTP sent to passenger phone, notification, and email successfully.',
         data: result,
       });
     } catch (err: any) {
-      callback?.({
+      callback({
         success: false,
-        message: err?.message || 'Failed to send ride start OTP',
+        message: startOtpFailureMessage(err, 'Failed to send ride start OTP'),
       });
     }
   };
 
-  const handleVerifyStartOtp = async (data: any, callback: any) => {
+  const handleVerifyStartOtp = async (data: any, rawCallback: any) => {
+    const callback = localizedStartOtpAck(rawCallback);
     try {
       const result = await verifyRideStartOtp({
         rideId: data?.rideId,
@@ -165,40 +194,48 @@ export const registerSocketEvents = (socket: Socket) => {
         requesterId: tSocket.auth?._id?.toString(),
         requesterRole: tSocket.auth?.role,
       });
-      callback?.({
+      callback({
         success: true,
         message: 'Ride start OTP verified successfully. Ride is approved to start.',
         data: result,
       });
     } catch (err: any) {
-      callback?.({
+      callback({
         success: false,
-        message: err?.message || 'Failed to verify ride start OTP',
+        message: startOtpFailureMessage(err, 'Failed to verify ride start OTP'),
       });
     }
   };
 
-  tSocket.on('driver:send-start-otp', handleSendStartOtp);
-  tSocket.on('passenger:send-start-otp', handleSendStartOtp);
-  tSocket.on('driver:verify-start-otp', handleVerifyStartOtp);
-  tSocket.on('passenger:verify-start-otp', handleVerifyStartOtp);
+  tSocket.on('driver:send-start-otp', (data: any, callback: any) =>
+    handleSendStartOtp(data, withAckLog('driver:send-start-otp', tSocket, callback))
+  );
+  tSocket.on('passenger:send-start-otp', (data: any, callback: any) =>
+    handleSendStartOtp(data, withAckLog('passenger:send-start-otp', tSocket, callback))
+  );
+  tSocket.on('driver:verify-start-otp', (data: any, callback: any) =>
+    handleVerifyStartOtp(data, withAckLog('driver:verify-start-otp', tSocket, callback))
+  );
+  tSocket.on('passenger:verify-start-otp', (data: any, callback: any) =>
+    handleVerifyStartOtp(data, withAckLog('passenger:verify-start-otp', tSocket, callback))
+  );
   tSocket.on('driver:start-trip', (data, callback) =>
-    driverStartTripHandler.call(tSocket, data, callback)
+    driverStartTripHandler.call(tSocket, data, withAckLog('driver:start-trip', tSocket, callback))
   );
   tSocket.on('driver:ride-passenger', (data, callback) =>
     getRidePassengersHandler.call(tSocket, data, callback)
   );
   tSocket.on('driver:pickup-ride', (data, callback) =>
-    pickUpRideHandler.call(tSocket, data, callback)
+    pickUpRideHandler.call(tSocket, data, withAckLog('driver:pickup-ride', tSocket, callback))
   );
   tSocket.on('driver:drop-off-passenger', (data, callback) =>
-    driverDropOffPassengerHandler.call(tSocket, data, callback)
+    driverDropOffPassengerHandler.call(tSocket, data, withAckLog('driver:drop-off-passenger', tSocket, callback))
   );
   tSocket.on('driver:complete-trip', (data, callback) =>
-    driverCompleteTripHandler.call(tSocket, data, rematchOnSuccess(callback))
+    driverCompleteTripHandler.call(tSocket, data, rematchOnSuccess(withAckLog('driver:complete-trip', tSocket, callback)))
   );
   tSocket.on('driver:rate-passenger', (data, callback) =>
-    ratePassengerHandler.call(tSocket, data, callback)
+    ratePassengerHandler.call(tSocket, data, withAckLog('driver:rate-passenger', tSocket, callback))
   );
 
   // ---------- PASSENGER/RIDER EVENTS ----------
@@ -210,20 +247,20 @@ export const registerSocketEvents = (socket: Socket) => {
     fareBreakdownHandler.call(tSocket, data, callback)
   );
   tSocket.on('ride:request', (data, callback) =>
-    rideRequestHandler.call(tSocket, data, callback)
+    rideRequestHandler.call(tSocket, data, withAckLog('ride:request', tSocket, callback))
   );
   tSocket.on('ride:cancel-before-accept', (data, callback) =>
-    rideCancelBeforeAcceptHandler.call(tSocket, data, callback)
+    rideCancelBeforeAcceptHandler.call(tSocket, data, withAckLog('ride:cancel-before-accept', tSocket, callback))
   );
   tSocket.on('ride:cancel-after-accept', (data, callback) =>
-    rideCancelAfterAcceptHandler.call(tSocket, data, callback)
+    rideCancelAfterAcceptHandler.call(tSocket, data, withAckLog('ride:cancel-after-accept', tSocket, callback))
   );
   // B-04: the real fee/refund before the rider confirms a cancellation.
   tSocket.on('ride:cancel-quote', (data, callback) =>
     cancelQuoteHandler.call(tSocket, data, callback)
   );
   tSocket.on('ride:submit-rating', (data, callback) =>
-    submitRatingHandler.call(tSocket, data, callback)
+    submitRatingHandler.call(tSocket, data, withAckLog('ride:submit-rating', tSocket, callback))
   );
 
   /**
@@ -236,7 +273,7 @@ export const registerSocketEvents = (socket: Socket) => {
     findNearbySplitRideHandler.call(tSocket, data, callback)
   );
   tSocket.on('ride:join-split-ride', (data, callback) =>
-    joinSplitRideRequestHandler.call(tSocket, data, callback)
+    joinSplitRideRequestHandler.call(tSocket, data, withAckLog('ride:join-split-ride', tSocket, callback))
   );
 
   // ==================== DISCONNECT ====================

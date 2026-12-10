@@ -8,6 +8,7 @@ import { Vehicle } from '../../modules/vehicle/vehicle.model';
 import { USER_ROLE, USER_STATUS } from '../../modules/user/user.constant';
 import { normalizeLanguage } from '../../i18n/i18n';
 import { isTokenRevoked, SESSION_ENDED_MESSAGE } from '../../modules/auth/auth.utils';
+import { logSocketAuthRejected } from './socketDiagnostics';
 
 // NOTE: Socket.IO middleware `use` does NOT support async directly.
 // But we can use a wrapper that calls next() after async operations.
@@ -15,6 +16,7 @@ export const socketAuth = async (socket: Socket, next: (err?: Error) => void) =>
   try {
     const token = socket.handshake.auth?.token || socket.handshake.headers?.token;
     if (!token) {
+      logSocketAuthRejected('NO_TOKEN');
       return next(new ApiError(httpStatus.UNAUTHORIZED, 'you are not authorized!'));
     }
     
@@ -23,24 +25,35 @@ export const socketAuth = async (socket: Socket, next: (err?: Error) => void) =>
     try {
       decoded = jwt.verify(token, config.jwt.accessSecret as string);
     } catch (err) {
+      logSocketAuthRejected('INVALID_TOKEN');
       return next(new ApiError(httpStatus.UNAUTHORIZED, 'Invalid token!'));
     }
     
 
     if (!decoded || !decoded.userId) {
+      logSocketAuthRejected('INVALID_PAYLOAD');
       return next(new ApiError(httpStatus.UNAUTHORIZED, 'Invalid token payload'));
     }
 
-    // 2. Fetch user from DB (without password)
-    const user = await User.findById(decoded.userId)
-      .select('_id email role name phone profileImage location avgRating language tokensValidAfter status')
-      .lean();
+    // 2. Fetch user from DB (without password). For a driver token, the default
+    // vehicle is read in parallel: one round trip instead of two (plan P0.2). It is
+    // only used once the DB confirms the role below.
+    const vehicleQuery = (userId: any) =>
+      Vehicle.findOne({ userId, isDefault: true }).select('name number year seats color').lean();
+    const [user, prefetchedVehicle] = await Promise.all([
+      User.findById(decoded.userId)
+        .select('_id email role name phone profileImage location avgRating language tokensValidAfter status')
+        .lean(),
+      decoded.role === USER_ROLE.provider ? vehicleQuery(decoded.userId) : Promise.resolve(null),
+    ]);
 
     if (!user) {
+      logSocketAuthRejected('USER_NOT_FOUND', String(decoded.userId));
       return next(new ApiError(httpStatus.NOT_FOUND, 'User not found'));
     }
 
     if (user.status === USER_STATUS.blocked) {
+      logSocketAuthRejected('BLOCKED', String(user._id));
       return next(
         new ApiError(httpStatus.FORBIDDEN, 'Your account has been blocked. Please contact support.')
       );
@@ -48,6 +61,7 @@ export const socketAuth = async (socket: Socket, next: (err?: Error) => void) =>
 
     // Issue 15: a token from before the last logout cannot reconnect.
     if (isTokenRevoked(decoded, user.tokensValidAfter)) {
+      logSocketAuthRejected('TOKEN_REVOKED', String(user._id));
       return next(new ApiError(httpStatus.UNAUTHORIZED, SESSION_ENDED_MESSAGE));
     }
 
@@ -69,9 +83,8 @@ export const socketAuth = async (socket: Socket, next: (err?: Error) => void) =>
     // 3. If driver, fetch default vehicle
     let vehicleInfo = null;
     if (user.role === USER_ROLE.provider) {
-      const vehicle = await Vehicle.findOne({ userId: user._id, isDefault: true })
-        .select('name number year seats color')
-        .lean();
+      const vehicle =
+        decoded.role === USER_ROLE.provider ? prefetchedVehicle : await vehicleQuery(user._id);
       if (vehicle) {
         vehicleInfo = {
           model: vehicle.name,
@@ -109,6 +122,7 @@ export const socketAuth = async (socket: Socket, next: (err?: Error) => void) =>
     next();
   } catch (err) {
     console.error('Socket auth error:', err);
+    logSocketAuthRejected('AUTH_ERROR');
     next(new ApiError(httpStatus.INTERNAL_SERVER_ERROR, 'Authentication failed'));
   }
 };

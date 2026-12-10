@@ -10,6 +10,8 @@ import { startBackgroundJobs } from './app/job/jobScheduler';
 import { syncVehicleIndexes } from './app/modules/vehicle/vehicle.model';
 import { initChatPushWorker } from './app/queues/chatPush.queue';
 import { recordAppError, startApiHeartbeat } from './app/modules/liveLogs/liveLogs.utils';
+import { startSystemMonitor } from './app/modules/liveLogs/liveLogs.monitor';
+import { handleUnhandledRejection } from './app/utils/processErrorHandlers';
 
 // ✅ One server, created once, never reassigned
 const server: Server = createServer(app);
@@ -57,6 +59,7 @@ async function main() {
       startBackgroundJobs();
       initChatPushWorker();
       startApiHeartbeat();
+      startSystemMonitor();
     });
 
     // @ts-ignore
@@ -69,17 +72,8 @@ async function main() {
 
 main();
 
-process.on('unhandledRejection', (err) => {
-  console.log(`😈 unhandledRejection is detected , shutting down ...`, err);
-  errorLogger.error(err);
-  recordAppError('api', 'Unhandled promise rejection', err);
-  if (server) {
-    server.close(() => {
-      process.exit(1);
-    });
-  }
-  process.exit(1);
-});
+// Plan P2.1: logged and counted, no longer exits (see processErrorHandlers.ts).
+process.on('unhandledRejection', handleUnhandledRejection);
 
 process.on('uncaughtException', (err) => {
   console.log(`😈 uncaughtException is detected , shutting down ...`);

@@ -14,7 +14,6 @@ import { getRealDistanceAndETA } from '../../../utils/maps.utils';
 import { hasDriverRideAtDateTime } from '../../../utils/geo.utils';
 import { TSocket } from '../../interface/index.interface';
 import { getIO } from '../../socket.init';
-import onlineUsers from '../../utils/onlineUsers';
 import eventHandler from '../../utils/eventHandler';
 import { ILatLng } from '../../interface/ride';
 import { sendNotification } from '../../../utils/sentPushNotification';
@@ -70,9 +69,18 @@ export const buildAcceptedPushDescription = (
 
 type TAck = { success: boolean; message: string; data?: Record<string, any> };
 
-const ensureRiderInRoom =(userId: string, rideId: string) => {
-  const riderSocket = onlineUsers[userId];
-  if (riderSocket) riderSocket.join(`ride:${rideId}`);
+/**
+ * Puts EVERY connected socket of the rider into the ride room (plan P1.1).
+ * `onlineUsers` holds one socket per user, so a rider with two devices, or whose
+ * newest socket is not the one in the map, used to miss ride-room events until a
+ * reconnect. `user:<id>` holds all of the rider's sockets.
+ */
+const ensureRiderInRoom = (userId: string, rideId: string) => {
+  try {
+    getIO().in(`user:${userId}`).socketsJoin(`ride:${rideId}`);
+  } catch (err: any) {
+    console.error(`ensureRiderInRoom failed for ride ${rideId}:`, err?.message);
+  }
 };
 
 const getDriverLocation = async (

@@ -1,3 +1,15 @@
+Date/Session: 2026-12-10 (admin server monitor: CPU/RAM analysis for the admin portal; local only, NOT committed, NOT deployed)
+
+Completed Tasks:
+- `liveLogs.monitor.ts` (new): in-process sampler started in `server.listen()` (`startSystemMonitor`). Every 5 s it records machine CPU (os.cpus deltas, plus per core), this process's CPU (`process.cpuUsage`), container CPU (cgroup v2 `cpu.stat` / `cpu.max`), RAM from `/proc/meminfo` MemAvailable (excludes page cache) with swap, RSS/heap, event loop delay p99/max (`monitorEventLoopDelay`) and utilisation (`eventLoopUtilization`), Socket.io client count (`global.socketio.engine.clientsCount`), network KB/s (`/proc/net/dev`, non-loopback), and HTTP req/s, 5xx count, p95 latency (`recordRequestMetric`, called from `requestLogger`). Keeps 60 min (720 samples) in memory; history resets on restart.
+- `liveLogs.analysis.ts` (new, pure): min/avg/p95/max (+ time of peak) per metric for 5m/15m/1h, least-squares trends with r², threshold alerts on sustained values (CPU, RAM, swap, container memory, disk, event loop delay/busy, 5xx rate, p95 latency, load per core, Mongo/Redis state), heap-leak suspicion (steady growth for 30+ min, r² >= 0.8) and a RAM time-to-full projection. `downsample` keeps the worst event-loop delay per bucket.
+- `GET /api/internal/logs/system` no longer sleeps 500 ms when a sample exists; it adds `processPercent`, `perCore`, `availableMB`, `swap`, `eventLoop`, `network`, `sockets`, `requests`, `sample`, `analysis`, `monitor` (old fields unchanged). New `GET /api/internal/logs/system/history?minutes=1..60&points=10..1000` (admin only).
+- Tests: `tests/unit/modules/liveLogs/liveLogs.analysis.test.ts` (13). `npx tsc --noEmit` clean; `npm test` 1303/1303; `npm run test:types` clean.
+
+Next steps: commit and deploy together with the portal changes. On Windows the event loop p99 reads 15-35 ms because of coarse timers; on the Linux VPS it is accurate.
+
+---
+
 Date/Session: 2026-12-10 (live test with two phones after the server pulled `main` 5754e23; one fix, pushed to `main`, NOT deployed)
 
 Setup: live server, Stripe test mode, debug builds of the app with the live addresses, accounts QA Rider Live, QA Rider Two and QA Driver Live, rides in Dhaka. Scripts, screenshots, recordings: `~/Samim/extra projects/splitride-live-test-2026-12-10/`. Full result list: app repo `docs/QA_ISSUES_V4.md`, section "Live test of 10 Dec".

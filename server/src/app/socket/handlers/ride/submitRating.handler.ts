@@ -177,8 +177,8 @@ export const submitRatingHandler = eventHandler<any>(
       };
 
       const io = getIO();
-      io.to(`driver:${driverId}`).emit('ride:rating-received', ratingPayload);
-      io.to(`user:${driverId}`).emit('ride:rating-received', ratingPayload);
+      // Plan P2.2: the driver socket is in both rooms; one emit, delivered once.
+      io.to([`driver:${driverId}`, `user:${driverId}`]).emit('ride:rating-received', ratingPayload);
 
       // 8. Push Notification to Driver (Mobile)
       const driverUser = await User.findById(driverId).select('fcmToken name').lean();

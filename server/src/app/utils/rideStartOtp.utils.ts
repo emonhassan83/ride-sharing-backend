@@ -201,8 +201,9 @@ export const sendRideStartOtp = async (params: {
         requestedByDriver: true,
         message: `Your ride start OTP is ${otp}. Share this code with your driver when boarding.`,
       };
-      io.to(`user:${uid}`).emit('ride:start-otp', otpSocketPayload);
-      io.to(`passenger:${pid}`).emit('ride:start-otp', otpSocketPayload);
+      // Plan P2.2: one emit to both rooms. The rider's socket is usually in
+      // both, and two emits delivered the code popup twice.
+      io.to([`user:${uid}`, `passenger:${pid}`]).emit('ride:start-otp', otpSocketPayload);
       io.to(`user:${uid}`).emit('passenger:start-otp', otpSocketPayload);
       io.to(`user:${uid}`).emit('driver:send-start-otp', otpSocketPayload);
     }
@@ -449,16 +450,15 @@ export const verifyRideStartOtp = async (params: {
     };
 
     // Both sides: passenger socket rooms
-    io.to(`user:${uid}`).emit('ride:start-otp-verified', eventPayload);
-    io.to(`passenger:${pid}`).emit('ride:start-otp-verified', eventPayload);
+    // Plan P2.2: one emit per event to the union of rooms (no duplicates).
+    io.to([`user:${uid}`, `passenger:${pid}`]).emit('ride:start-otp-verified', eventPayload);
     io.to(`user:${uid}`).emit('driver:verify-start-otp', eventPayload);
     io.to(`user:${uid}`).emit('driver:start-otp-verified', eventPayload);
 
     // Both sides: driver socket rooms
     if (ride.driverId) {
       const did = ride.driverId.toString();
-      io.to(`driver:${did}`).emit('ride:start-otp-verified', eventPayload);
-      io.to(`user:${did}`).emit('ride:start-otp-verified', eventPayload);
+      io.to([`driver:${did}`, `user:${did}`]).emit('ride:start-otp-verified', eventPayload);
       io.to(`driver:${did}`).emit('driver:verify-start-otp', eventPayload);
       io.to(`driver:${did}`).emit('driver:start-otp-verified', eventPayload);
     }

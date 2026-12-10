@@ -13,7 +13,34 @@ import { RIDE_STATUS } from '../modules/ride/ride.constant';
 import { getRedisClient } from '../config/redis.config';
 import { Vehicle } from '../modules/vehicle/vehicle.model';
 import { syncDriverState } from './utils/driverSync';
-import { recordLiveLog } from '../modules/liveLogs/liveLogs.utils';
+import { recordAppError } from '../modules/liveLogs/liveLogs.utils';
+import { logSocketConnected, logSocketDisconnected } from './utils/socketDiagnostics';
+
+const ACTIVE_PASSENGER_STATUSES = [
+  PASSENGER_STATUS.pending,
+  PASSENGER_STATUS.confirmed,
+  PASSENGER_STATUS.driver_arrived,
+  PASSENGER_STATUS.in_progress,
+  PASSENGER_STATUS.picked_up,
+];
+const ACTIVE_DRIVER_RIDE_STATUSES = [RIDE_STATUS.pending, RIDE_STATUS.accepted, RIDE_STATUS.started];
+
+/**
+ * The ride room this user should be in after (re)connecting, or null.
+ * Rider: their active passenger record. Driver: their active ride.
+ */
+const findActiveRideRoom = async (userId: string, isDriver: boolean): Promise<string | null> => {
+  if (isDriver) {
+    const ride = await Ride.findOne({ driverId: userId, status: { $in: ACTIVE_DRIVER_RIDE_STATUSES } })
+      .select('_id')
+      .lean();
+    return ride?._id ? `ride:${ride._id}` : null;
+  }
+  const passenger = await Passenger.findOne({ userId, status: { $in: ACTIVE_PASSENGER_STATUSES } })
+    .select('rideId')
+    .lean();
+  return passenger?.rideId ? `ride:${passenger.rideId}` : null;
+};
 
 let ioInstance: Server | null = null;
 
@@ -55,10 +82,31 @@ const initializeSocketIO = (server: HttpServer) => {
       // that window never ran the disconnect handler.
       registerSocketEvents(tSocket);
 
-      recordLiveLog({ level: 'info', service: 'socket', message: `Socket connected (${userRole || 'unknown'})` });
+      const connectedAt = Date.now();
+      logSocketConnected(tSocket as any, userRole, userId);
       tSocket.on('disconnect', (reason: string) => {
-        recordLiveLog({ level: 'info', service: 'socket', message: `Socket disconnected (${userRole || 'unknown'}): ${reason}` });
+        logSocketDisconnected({
+          socket: tSocket as any,
+          role: userRole,
+          userId,
+          reason,
+          connectedAt,
+          otherSockets: ioInstance?.sockets.adapter.rooms.get(`user:${userId}`)?.size ?? 0,
+        });
       });
+
+      // ── Rejoin the active ride room as early as possible (plan P0.2) ──────
+      // Started now, in parallel with the driver restore below, and joined the
+      // moment it resolves: ride-room events sent while the restore and the
+      // pending-request replay are still running reach this socket too.
+      const rejoinRideRoom = findActiveRideRoom(userId, isDriver).then((room) => {
+        if (room && tSocket.connected) {
+          tSocket.join(room);
+          console.log(`✅ ${isDriver ? 'Driver' : 'Rider'} rejoined room: ${room}`);
+        }
+      });
+      // Observed below; this only stops an "unhandled rejection" before then.
+      rejoinRideRoom.catch(() => {});
 
       // ── Restore online state on reconnect ─────────────────────────────────
       const redis = getRedisClient();
@@ -114,56 +162,11 @@ const initializeSocketIO = (server: HttpServer) => {
         await redis.sadd('users:online', userId);
       }
 
-      // ── Rejoin active ride room ───────────────────────────────────────────
-      const isRider     = !isDriver;
-
-      const [activePassenger, activeRide] = await Promise.all([
-        // Rider: find active passenger record
-        isRider
-          ? Passenger.findOne({
-              userId,
-              status: {
-                $in: [
-                  PASSENGER_STATUS.pending,
-                  PASSENGER_STATUS.confirmed,
-                  PASSENGER_STATUS.driver_arrived,
-                  PASSENGER_STATUS.in_progress,
-                  PASSENGER_STATUS.picked_up,
-                ],
-              },
-            })
-              .select('rideId')
-              .lean()
-          : null,
-
-        // Driver: find active ride
-        isDriver
-          ? Ride.findOne({
-              driverId: userId,
-              status: {
-                $in: [
-                  RIDE_STATUS.pending,
-                  RIDE_STATUS.accepted,
-                  RIDE_STATUS.started,
-                ],
-              },
-            })
-              .select('_id')
-              .lean()
-          : null,
-      ]);
-
-      if (activePassenger?.rideId) {
-        tSocket.join(`ride:${activePassenger.rideId}`);
-        console.log(`✅ Rider rejoined room: ride:${activePassenger.rideId}`);
-      }
-
-      if (activeRide?._id) {
-        tSocket.join(`ride:${activeRide._id}`);
-        console.log(`✅ Driver rejoined room: ride:${activeRide._id}`);
-      }
+      // Same failure handling as before: an error here disconnects the socket.
+      await rejoinRideRoom;
     } catch (err: any) {
       console.error('Connection error:', err.message);
+      recordAppError('socket', 'Socket connection setup failed', err);
       socket.disconnect();
     }
   });

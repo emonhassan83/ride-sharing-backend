@@ -122,6 +122,11 @@ describe('ISSUE 8: driver accepts a private ride', () => {
     expect(io.emittedTo(`driver:${otherDriver}`, 'ride:already-taken')).toHaveLength(1);
   });
 
+  it('plan P1.1: every socket of the rider joins the ride room (not only the one in onlineUsers)', async () => {
+    expect((await accept()).success).toBe(true);
+    expect(io.joined).toContainEqual({ rooms: [`user:${riderId}`], join: [`ride:${rideId}`] });
+  });
+
   it('capture fails and NO money moved: ride goes back to searching, rider is told, other drivers are NOT told "taken"', async () => {
     vi.mocked(PaymentService.captureAuthorizedBookingPayment).mockRejectedValue(
       new Error('Payment requires re-authorization before this ride can be started'),

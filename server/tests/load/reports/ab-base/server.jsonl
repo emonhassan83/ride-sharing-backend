@@ -1,0 +1,3 @@
+{"t":1796901089783,"cpuPct":98.7,"rssMB":367.8,"heapUsedMB":201.6,"extMB":27.3,"elP50":0,"elP99":0,"elMax":0,"handles":1,"mapsDistanceMatrix":0,"mapsDirections":0,"pushSent":0,"sms":0,"stripeCalls":0,"blockedNet":0}
+{"t":1796901091791,"cpuPct":15.5,"rssMB":370.9,"heapUsedMB":206.4,"extMB":27.3,"elP50":15.46,"elP99":140.12,"elMax":141.16,"handles":22,"mapsDistanceMatrix":0,"mapsDirections":0,"pushSent":0,"sms":0,"stripeCalls":0,"blockedNet":0}
+{"t":1796901093806,"cpuPct":0,"rssMB":370.9,"heapUsedMB":206.4,"extMB":27.3,"elP50":15.37,"elP99":17.15,"elMax":18.92,"handles":22,"mapsDistanceMatrix":0,"mapsDirections":0,"pushSent":0,"sms":0,"stripeCalls":0,"blockedNet":0}

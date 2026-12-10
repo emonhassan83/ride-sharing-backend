@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import catchAsync from '../../utils/catchAsync';
 import { LiveLogService } from './liveLogs.service';
+import { getSystemHistory, getSystemStats } from './liveLogs.system';
 
 const noStore = (res: Response) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -35,6 +36,18 @@ const stats = catchAsync(async (_req: Request, res: Response) => {
   noStore(res);
   const result = await LiveLogService.getStats();
   res.status(200).type('json').send(JSON.stringify(result, null, 2));
+});
+
+const system = catchAsync(async (_req: Request, res: Response) => {
+  noStore(res);
+  const result = await getSystemStats();
+  res.status(200).type('json').send(JSON.stringify(result, null, 2));
+});
+
+const systemHistory = catchAsync(async (req: Request, res: Response) => {
+  noStore(res);
+  const result = getSystemHistory(Number(req.query.minutes) || 15, Number(req.query.points) || 240);
+  res.status(200).type('json').send(JSON.stringify(result));
 });
 
 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, 200) : undefined);
@@ -79,4 +92,4 @@ const byTraceId = catchAsync(async (req: Request, res: Response) => {
   res.status(200).type('json').send(JSON.stringify(result, null, 2));
 });
 
-export const LiveLogController = { stream, stats, errors, byTraceId };
+export const LiveLogController = { stream, stats, system, systemHistory, errors, byTraceId };

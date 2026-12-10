@@ -1,0 +1,199 @@
+{
+  "label": "socket-e2e-full",
+  "config": {
+    "soakDrivers": 250,
+    "soakRiders": 300,
+    "rides": 20,
+    "durationS": 240
+  },
+  "lifecycles": {
+    "ok": 0,
+    "failed": [
+      {
+        "i": 0,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r0: event ride:driver-accepted not received"
+        ]
+      },
+      {
+        "i": 1,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r1: event ride:driver-accepted not received"
+        ]
+      },
+      {
+        "i": 2,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r2: event ride:driver-accepted not received"
+        ]
+      },
+      {
+        "i": 3,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r3: event ride:driver-accepted not received"
+        ]
+      },
+      {
+        "i": 4,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r4: event ride:driver-accepted not received"
+        ]
+      },
+      {
+        "i": 5,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r5: event ride:driver-accepted not received"
+        ]
+      },
+      {
+        "i": 6,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r6: event ride:driver-accepted not received"
+        ]
+      },
+      {
+        "i": 7,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r7: event ride:driver-accepted not received"
+        ]
+      },
+      {
+        "i": 8,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r8: event ride:driver-accepted not received"
+        ]
+      },
+      {
+        "i": 9,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r9: event ride:driver-accepted not received"
+        ]
+      },
+      {
+        "i": 10,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r10: event ride:driver-accepted not received"
+        ]
+      },
+      {
+        "i": 11,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r11: event ride:driver-accepted not received"
+        ]
+      },
+      {
+        "i": 12,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r12: event ride:driver-accepted not received"
+        ]
+      },
+      {
+        "i": 13,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r13: event ride:driver-accepted not received"
+        ]
+      },
+      {
+        "i": 14,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r14: event ride:driver-accepted not received"
+        ]
+      },
+      {
+        "i": 15,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r15: event ride:driver-accepted not received"
+        ]
+      },
+      {
+        "i": 16,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r16: event ride:driver-accepted not received"
+        ]
+      },
+      {
+        "i": 17,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r17: event ride:driver-accepted not received"
+        ]
+      },
+      {
+        "i": 18,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r18: event ride:driver-accepted not received"
+        ]
+      },
+      {
+        "i": 19,
+        "errors": [
+          "accept: CLIENT_ACK_TIMEOUT",
+          "lc-r19: event ride:driver-accepted not received"
+        ]
+      }
+    ]
+  },
+  "counters": {
+    "connectOk": 590,
+    "connectFail": 0,
+    "unexpectedClose": 0,
+    "ackTimeout": 271,
+    "ackFail": {},
+    "pings": 6025
+  },
+  "latencyMs": {
+    "connect": {
+      "n": 590,
+      "p50": 130,
+      "p95": 1977,
+      "p99": 2780,
+      "max": 2841
+    },
+    "ack:driver:go-online": {
+      "n": 270,
+      "p50": 254,
+      "p95": 7081,
+      "p99": 7360,
+      "max": 7703
+    },
+    "ack:driver:location-update": {
+      "n": 13076,
+      "p50": 320,
+      "p95": 4378,
+      "p99": 4951,
+      "max": 5351
+    },
+    "soak:location-update": {
+      "n": 13076,
+      "p50": 320,
+      "p95": 4378,
+      "p99": 4951,
+      "max": 5352
+    },
+    "ack:ride:get-nearby-drivers": {
+      "n": 419,
+      "p50": 6654,
+      "p95": 11978,
+      "p99": 13439,
+      "max": 14834
+    }
+  }
+}

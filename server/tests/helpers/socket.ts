@@ -23,6 +23,8 @@ const toArray = (r: string | string[]): string[] => (Array.isArray(r) ? r : [r])
 
 export function createMockIo() {
   const emitted: EmitRecord[] = [];
+  /** `io.in(rooms).socketsJoin(join)` calls, in order. */
+  const joined: Array<{ rooms: string[]; join: string[] }> = [];
 
   const makeOp = (rooms: string[]): any => {
     const op: any = {
@@ -34,12 +36,17 @@ export function createMockIo() {
         return true;
       }),
       fetchSockets: vi.fn(async () => []),
+      socketsJoin: vi.fn((room: string | string[]) => {
+        joined.push({ rooms, join: toArray(room) });
+      }),
+      socketsLeave: vi.fn(),
     };
     return op;
   };
 
   const io: any = {
     emitted,
+    joined,
     to: vi.fn((room: string | string[]) => makeOp(toArray(room))),
     in: vi.fn((room: string | string[]) => makeOp(toArray(room))),
     emit: vi.fn((event: string, ...payload: unknown[]) => {
