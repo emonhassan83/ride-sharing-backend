@@ -56,8 +56,21 @@ export const sendRideStartOtp = async (params: {
   requesterRole?: string;
   /** Explicit "Resend" from the app: re-deliver the code even inside the cooldown. */
   resend?: boolean;
+  /**
+   * false = do not open the code popup in the rider's app (the code still goes
+   * out by push, SMS and email). Used on arrival: the app shows the Wait Time
+   * Notice then, and the code popup only once the driver asks for the code.
+   */
+  inApp?: boolean;
 }) => {
-  const { rideId, passengerId, requesterId, requesterRole, resend = false } = params;
+  const {
+    rideId,
+    passengerId,
+    requesterId,
+    requesterRole,
+    resend = false,
+    inApp = true,
+  } = params;
   if (!rideId) {
     throw new ApiError(StatusCodes.BAD_REQUEST, 'rideId is required');
   }
@@ -177,12 +190,15 @@ export const sendRideStartOtp = async (params: {
       .lean();
 
     // 1. Real-time socket events to passenger listener (ensuring passenger receives it)
-    if (io) {
+    if (io && inApp) {
       const otpSocketPayload = {
         rideId: String(ride._id),
         passengerId: pid,
         otp,
         expiresInSeconds,
+        // The driver opened the code entry ("Pick up ride"): the app shows the
+        // code right away, in place of the Wait Time Notice.
+        requestedByDriver: true,
         message: `Your ride start OTP is ${otp}. Share this code with your driver when boarding.`,
       };
       io.to(`user:${uid}`).emit('ride:start-otp', otpSocketPayload);

@@ -325,7 +325,6 @@ export const driverCompleteTripHandler = eventHandler<any>(
                 user: driverId,
                 ride: ride._id,
                 booking: completedBookings[0]?._id || null,
-                payment: null,
                 amount: driverCreditAmount,
                 status: WITHDRAW_STATUS.pending,
                 note: `Auto-created from completed split ride ${ride.id}`,

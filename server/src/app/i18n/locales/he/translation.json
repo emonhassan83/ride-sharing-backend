@@ -198,6 +198,7 @@
     "Chat retrieved successfully": "הצ'אט נשלף בהצלחה",
     "Chat updated successfully": "הצ'אט עודכן בהצלחה",
     "Co-passenger Cancelled": "נוסע שותף ביטל",
+    "Fare Updated": "התעריף עודכן",
     "Co-passenger Picked Up": "נוסע שותף נאסף",
     "Company name is too long": "שם החברה ארוך מדי",
     "Company name must be at least 3 characters long": "שם החברה חייב להכיל לפחות 3 תווים",
@@ -333,6 +334,7 @@
     "No driver assigned to this ride": "לא שויך נהג לנסיעה זו",
     "No drivers available within 10 km for the selected date and time.": "אין נהגים זמינים בטווח של 10 ק\"מ עבור התאריך והשעה שנבחרו.",
     "No matching split ride found yet. Complete payment and we will keep looking for a ride partner until 1 hour before pickup. If no partner is found by then, your ride continues as a Solo ride.": "עדיין לא נמצאה נסיעה משותפת מתאימה. השלם את התשלום ונמשיך לחפש שותף לנסיעה עד שעה לפני האיסוף. אם לא יימצא שותף עד אז, הנסיעה שלך תמשיך כנסיעה פרטית (Solo).",
+    "No matching split ride found, and pickup is too soon to keep looking for a ride partner. Complete payment and your ride continues as a Solo ride.": "לא נמצאה נסיעה משותפת מתאימה, והאיסוף קרוב מדי כדי להמשיך לחפש שותף לנסיעה. השלם את התשלום והנסיעה שלך תמשיך כנסיעה פרטית (Solo).",
     "No matching split ride was found. Booking has been cancelled.": "לא נמצאה נסיעה משותפת מתאימה. ההזמנה בוטלה.",
     "No matching split ride was found. Your booking has been cancelled.": "לא נמצאה נסיעה משותפת מתאימה. הזמנתך בוטלה.",
     "No messages found for this chat": "לא נמצאו הודעות עבור צ'אט זה",
@@ -647,6 +649,7 @@
     "No driver accepted your ride before pickup time. Your booking has been cancelled and the payment hold on your card has been released.": "אף נהג לא אישר את הנסיעה שלך לפני שעת האיסוף. ההזמנה שלך בוטלה והחסימה של הסכום בכרטיס שלך שוחררה.",
     "No driver accepted your ride before pickup time. Your booking has been cancelled.": "אף נהג לא אישר את הנסיעה שלך לפני שעת האיסוף. ההזמנה שלך בוטלה.",
     "You cannot cancel a ride after a passenger has been picked up.": "לא ניתן לבטל נסיעה לאחר שנוסע נאסף.",
+    "You cannot cancel a ride after you have been picked up.": "לא ניתן לבטל נסיעה לאחר שנאספת.",
     "It is too early to start this trip.": "מוקדם מדי להתחיל את הנסיעה הזו.",
     "Too many wrong OTP attempts. Please wait for the code to expire and request a new one.": "יותר מדי ניסיונות OTP שגויים. המתן שהקוד יפוג ובקש קוד חדש.",
     "You do not have access to this ride": "אין לך גישה לנסיעה זו",
@@ -740,6 +743,8 @@
     "ride_confirmed_scheduled": "הנסיעה שלך אושרה ל-{{date}} בשעה {{time}}.",
     "ride_cancelled_refunded_wallet": "הנסיעה שלך בוטלה. €{{amount}} הוחזרו לארנק שלך.",
     "ride_cancelled_fee_charged": "הנסיעה שלך בוטלה. חויבת בדמי ביטול בסך €{{amount}}.",
+    "co_passenger_cancelled_fare_now": "נוסע אחר ביטל. התעריף שלך כעת €{{newFare}} (היה €{{oldFare}}).",
+    "split_search_until": "עדיין לא נמצאה נסיעה משותפת מתאימה. השלם את התשלום ונמשיך לחפש שותף לנסיעה עד {{time}}. אם לא יימצא שותף עד אז, הנסיעה שלך תמשיך כנסיעה פרטית (Solo).",
     "no_driver_cancelled_refunded": "אף נהג לא אישר את הנסיעה שלך לפני שעת האיסוף. ההזמנה שלך בוטלה ו-€{{amount}} הוחזרו לארנק שלך."
   }
 }

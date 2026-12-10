@@ -387,9 +387,19 @@ const PATTERN_RULES: PatternRule[] = [
     extract: (m) => ({ amount: m[1] }),
   },
   {
+    regex: /^Another passenger has cancelled\. Your fare is now €([0-9.]+) \(was €([0-9.]+)\)\.$/i,
+    patternKey: 'co_passenger_cancelled_fare_now',
+    extract: (m) => ({ newFare: m[1], oldFare: m[2] }),
+  },
+  {
     regex: /^No driver accepted your ride before pickup time\.\s*Your booking has been cancelled and €([0-9.]+) has been refunded to your wallet\.$/i,
     patternKey: 'no_driver_cancelled_refunded',
     extract: (m) => ({ amount: m[1] }),
+  },
+  {
+    regex: /^No matching split ride found yet\. Complete payment and we will keep looking for a ride partner until (\d{1,2}:\d{2} [AP]M(?:, \d{2}\/\d{2})?)\. If no partner is found by then, your ride continues as a Solo ride\.$/i,
+    patternKey: 'split_search_until',
+    extract: (m) => ({ time: m[1] }),
   },
   {
     regex: /^(\d+)\s*matching split ride\(s\)\s*found$/i,

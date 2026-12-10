@@ -314,10 +314,22 @@ const getSingleUser = async (
             $match: {
               driverId: userObjectId,
               type: RIDE_TYPE.split,
-              status: RIDE_STATUS.completed,
-              driverEarningCredited: true,
               driverEarningAmount: { $gt: 0 },
-              completedAt: { $gte: todayStart, $lte: todayEnd },
+              $or: [
+                {
+                  status: RIDE_STATUS.completed,
+                  driverEarningCredited: true,
+                  completedAt: { $gte: todayStart, $lte: todayEnd },
+                },
+                // Every rider cancelled after the trip started: the driver was
+                // paid the cancellation fees (settleCancellationFeesOnRideCancel).
+                {
+                  status: RIDE_STATUS.cancelled,
+                  cancellationFeeSettled: true,
+                  cancellationFeeSettledTo: 'driver',
+                  cancelledAt: { $gte: todayStart, $lte: todayEnd },
+                },
+              ],
             },
           },
           { $group: { _id: null, total: { $sum: '$driverEarningAmount' } } },
@@ -344,9 +356,15 @@ const getSingleUser = async (
             $match: {
               driverId: userObjectId,
               type: RIDE_TYPE.split,
-              status: RIDE_STATUS.completed,
-              driverEarningCredited: true,
               driverEarningAmount: { $gt: 0 },
+              $or: [
+                { status: RIDE_STATUS.completed, driverEarningCredited: true },
+                {
+                  status: RIDE_STATUS.cancelled,
+                  cancellationFeeSettled: true,
+                  cancellationFeeSettledTo: 'driver',
+                },
+              ],
             },
           },
           { $group: { _id: null, total: { $sum: '$driverEarningAmount' } } },

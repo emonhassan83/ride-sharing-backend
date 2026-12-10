@@ -198,6 +198,7 @@
     "Chat retrieved successfully": "Chat retrieved successfully",
     "Chat updated successfully": "Chat updated successfully",
     "Co-passenger Cancelled": "Co-passenger Cancelled",
+    "Fare Updated": "Fare Updated",
     "Co-passenger Picked Up": "Co-passenger Picked Up",
     "Company name is too long": "Company name is too long",
     "Company name must be at least 3 characters long": "Company name must be at least 3 characters long",
@@ -333,6 +334,7 @@
     "No driver assigned to this ride": "No driver assigned to this ride",
     "No drivers available within 10 km for the selected date and time.": "No drivers available within 10 km for the selected date and time.",
     "No matching split ride found yet. Complete payment and we will keep looking for a ride partner until 1 hour before pickup. If no partner is found by then, your ride continues as a Solo ride.": "No matching split ride found yet. Complete payment and we will keep looking for a ride partner until 1 hour before pickup. If no partner is found by then, your ride continues as a Solo ride.",
+    "No matching split ride found, and pickup is too soon to keep looking for a ride partner. Complete payment and your ride continues as a Solo ride.": "No matching split ride found, and pickup is too soon to keep looking for a ride partner. Complete payment and your ride continues as a Solo ride.",
     "No matching split ride was found. Booking has been cancelled.": "No matching split ride was found. Booking has been cancelled.",
     "No matching split ride was found. Your booking has been cancelled.": "No matching split ride was found. Your booking has been cancelled.",
     "No messages found for this chat": "No messages found for this chat",
@@ -647,6 +649,7 @@
     "No driver accepted your ride before pickup time. Your booking has been cancelled and the payment hold on your card has been released.": "No driver accepted your ride before pickup time. Your booking has been cancelled and the payment hold on your card has been released.",
     "No driver accepted your ride before pickup time. Your booking has been cancelled.": "No driver accepted your ride before pickup time. Your booking has been cancelled.",
     "You cannot cancel a ride after a passenger has been picked up.": "You cannot cancel a ride after a passenger has been picked up.",
+    "You cannot cancel a ride after you have been picked up.": "You cannot cancel a ride after you have been picked up.",
     "It is too early to start this trip.": "It is too early to start this trip.",
     "Too many wrong OTP attempts. Please wait for the code to expire and request a new one.": "Too many wrong OTP attempts. Please wait for the code to expire and request a new one.",
     "You do not have access to this ride": "You do not have access to this ride",
@@ -736,6 +739,8 @@
     "ride_confirmed_scheduled": "Your ride is confirmed for {{date}} at {{time}}.",
     "ride_cancelled_refunded_wallet": "Your ride has been cancelled. €{{amount}} has been refunded to your wallet.",
     "ride_cancelled_fee_charged": "Your ride has been cancelled. A cancellation fee of €{{amount}} was charged.",
+    "co_passenger_cancelled_fare_now": "Another passenger has cancelled. Your fare is now €{{newFare}} (was €{{oldFare}}).",
+    "split_search_until": "No matching split ride found yet. Complete payment and we will keep looking for a ride partner until {{time}}. If no partner is found by then, your ride continues as a Solo ride.",
     "no_driver_cancelled_refunded": "No driver accepted your ride before pickup time. Your booking has been cancelled and €{{amount}} has been refunded to your wallet."
   }
 }

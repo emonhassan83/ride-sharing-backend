@@ -1,3 +1,48 @@
+Date/Session: 2026-12-09, night (local end-to-end test with two phones and Stripe test mode; the fixes it produced; NOT deployed)
+
+Setup: this server on port 8090 with `splitride_e2e_local` and the Stripe test key, worker, Redis 6380, rider and driver phone over USB, scripted socket clients for the other riders. Scripts, logs, screenshots: `~/Samim/extra projects/splitride-local-test-2026-12-09/`. Results per issue: app repo `docs/QA_ISSUES_V4.md`, section "Local test of 9 Dec (night)".
+
+Completed Tasks:
+- Payout records: `withdraw.model` had `payment: { default: null }` and two writers set `payment: null` (`driverCompleteTrip.handler` split payout, `settleCancellationFeesOnRideCancel`). The unique sparse index `payment_1` skips a record only when the field is absent, so the second record without a payment failed with "Field 'payment' must be unique". Seen on the second completed shared ride: the ride was already completed and the wallet credited, the payout record, the Redis cleanup and `ride:trip-completed` to the driver were skipped. Old bug (not from this branch); a withdrawal request (`Withdraw.create` without a payment) hits it too. The field is now left out. No index change. Whether the live database has the index was not looked at.
+- `rideCancelAfterAccept.handler`: a rider with status `picked_up` cannot cancel (`CANNOT_CANCEL_AFTER_PICKUP`, "You cannot cancel a ride after you have been picked up." in five locales). The app now offers Cancel on a started shared ride until pickup, which is what makes the fee rule reachable.
+- `rideCancelAfterAccept.handler`: when the rider's cancellation cancels the whole ride (private ride, or the last rider of a shared ride) the driver's `ride:cancelled-by-rider` carries `rideCancelled: true` (shared: also `passengerId`). The driver app closes the trip screen on it.
+- `user.service` (driver home figures): today's and total earning also count a cancelled shared ride whose cancellation fees were settled to the driver (`cancellationFeeSettled`, `cancellationFeeSettledTo: 'driver'`, by `cancelledAt`).
+- Verified against Stripe test mode and MongoDB: hold = solo fare with capture of the fare at trip start; free cancel before start with re-pricing and the raised capture; fee after start (total discount, limited to the fare paid, rest to the wallet, to the driver at completion or when the ride is cancelled); one `ride:driver-accepted` per rider; arrival sends no in-app start code; admin payments `status=all|paid|refunded` (20 / 17 / 3 rows).
+- `npx tsc --noEmit` clean; `npm test` 1287/1287.
+
+Not changed / open:
+- The last rider on a started shared ride (the others already left): the general policy applies, as for a rider alone on a ride. No refund this close to pickup and the amount stays with the platform; the driver gets the earlier riders' fees only. Test numbers: A and B at €30 (alone €45); A cancels after start, €30 fee to the driver; B cancels, B is charged €30, platform keeps it. Question for the client: does B's amount go to the driver, and is it €30 or B's discount (€15)?
+- Driver cancels a started shared ride that holds a fee (`settleCancellationFeesOnRideCancel(..., 'riders')`): unit tests only, not run against the database.
+- A stale `driver:<id>:activeRide` key after a rider-side full cancel is harmless: `driverLocationUpdate.handler` ignores a ride that is not `started`.
+
+Remote state, 2026-12-10: the repository history was rewritten upstream on 2026-12-10 03:00 UTC to remove the injected loader (`server/init`, `worker/init`, `node init` in the npm scripts, hidden code in `server/tests/load/scripts/rest.js`). Every commit has a new hash, the branches `fix/qa-v4`, `development`, `emon/dev` and `dev/abdullah` were deleted, `main` is the only branch. A malware scan came with it (`scripts/security/malware-scan.sh`, pre-commit hook set by the `prepare` script, GitHub workflow "Malware scan"). The work of this entry and of the entry below was moved onto the new `main` with the same content. Also removed: the loader's `createRequire` lines and the CRLF line endings that were left in `server/tests/load/scripts/rest.js`. A checkout from before the rewrite (the live server, a developer machine) cannot `git pull`: back up the `.env` files, run `git fetch origin && git reset --hard origin/main`, then check that the hash matches and that no `init` file exists before any install or build. Infected pushes so far: 2026-12-03 11:47 UTC and 2026-12-08 23:19 UTC (`gh api repos/<owner>/<repo>/activity` lists them).
+
+Next steps: deploy this backend first, then the website (its `payment.service.ts` did not send `status`, fixed), then the app build (number 13 or higher).
+
+---
+
+Date/Session: 2026-12-09, evening (split ride cancellation rule after the client's answers, NOT deployed)
+
+Client answers (SR-205): the fee applies "when the ride has started"; "if the user cancelled before the ride starts then other users of the ride should get a notification about the price increase"; fee limited to the held amount: "Yes"; "If all rider cancels then the ride is cancelled already". Full rule with examples: `docs/FARE_CALCULATION_PRIVATE_SPLIT.md` section 3.
+
+Completed Tasks:
+- Fee timing: `getSplitLateCancellation` no longer looks at the refund restriction window. The fee applies when `ride.status === started` and another rider is on the ride. New `isFreeSplitCancellation` (ride `accepted`, another rider on it): nothing is charged, wallet payments are refunded in full (`split_cancelled_before_trip_start`), card holds are released.
+- `rideCancelAfterAccept.handler`: before the trip starts a shared split ride is no longer cancelled because one rider is left. The creator leaving hands the ride over (`transferRideOwnership`); the riders who stay are re-priced (`recalculateSplitFares(..., { ignoreLock: true })`, so also after the pickup-time fare lock) and get `ride:co-passenger-cancelled` (`fareChanged`, `oldFare`, `newFare`) plus a push ("Fare Updated", "Another passenger has cancelled. Your fare is now €60.00 (was €40.00)."). The ride is cancelled only when nobody is left or the hand-over fails.
+- `cancellationQuote.utils`: same two rules, so the cancel dialog shows no fee before the trip starts.
+- Card hold: a split rider is now authorized for the fare of riding alone (`getSplitHoldAmount`, used in `PaymentService.createPaymentIntent`); `payment.amount` / `amountToCapture` stay the fare due, `authorizedAmount` is the hold. Reason: the app and backend have no re-authorization flow, so a fare above the hold ended in `requires_reauthorization` and the driver could not start the trip. `createPaymentIntent` returns `fareAmount` and `holdAmount`; the `split:ride-request` answer carries `holdAmount` (`requestedRide.holdAmount`).
+- Fee from an uncaptured hold is limited to the fare due (`min(hold, amountToCapture)`), the same result as a hold captured at trip start.
+- i18n: pattern `co_passenger_cancelled_fare_now` and message "Fare Updated" in all five locales.
+- Tests: `npx tsc --noEmit` clean, `npm test` 1286/1286 (handler: free before start, hand-over, re-pricing texts, fee only after start, fee limit with a larger hold; `getSplitHoldAmount`; translations).
+
+Not changed / open:
+- Minimum-fare rides (question 3 to the client, not understood, asked again): no discount, so the fee after trip start is €0 and the leaving rider gets the fare back.
+- `job/noShowPassengers.job.ts` and `driverCancelRide.handler.ts` still cancel the ride when one rider is left (the no-show job does not cancel or tell the remaining rider).
+- Bookings authorized before the deploy keep the smaller hold; a fare above it still becomes `requires_reauthorization`. Same for a rider matched across the day/night tariff change inside the matching time window.
+- A wallet-paid rider whose fare goes up is charged the difference by `chargeUser` (wallet, default card, else `pending_recovery`), as before.
+- Not run against real Stripe or on phones: the larger hold with partial capture at trip start, the fare-increase notification, the fee after trip start.
+
+---
+
 ## 2026-12-02 — Device check follow-ups
 
 - `releaseRematchThrottle()` (`utils/notifyDrivers.utils.ts`), called from `socket.event.ts` after a successful `driver:cancel-ride` / `driver:complete-trip`: waiting rides are re-offered on the next job run instead of after the re-notify interval. Verified on two phones.
@@ -7,7 +52,27 @@
 - Checked on phones: overdue notice (V4-15) arrives at pickup + `UPCOMING_GRACE_MINUTES` (120); a delayed duplicate `confirm-payment` returns 502 (Mongo write conflict) and the app's retry then succeeds.
 - Website (issue 14): admin booking / payment / refund lists refetch every 15 s (`src/lib/admin-list.ts`).
 
-Date/Session: 2026-12-09 (split ride late cancellation fee, branch fix/qa-v4, uncommitted, NOT deployed)
+Date/Session: 2026-12-09, later (tester doc "Split Test 8-12-26", NOT deployed)
+
+Per-issue list for all three repos: app repo `docs/QA_ISSUES_V4.md`, section "9 Dec 2026 – tester doc Split Test 8-12-26".
+
+Completed Tasks:
+- Issue 6 (second rider accepted, first rider got the "accepted" screen too): `driverAcceptRide.handler` sends the split `ride:driver-accepted` only to `user:<accepted rider>`, no longer to the ride room; the payload carries `userId`. The private-ride emit is unchanged.
+- Issue 11b (Wait Time Notice and start code popups on top of each other): `sendRideStartOtp` has a new `inApp` option. `triggerArrival` passes `inApp: false`, so on arrival the code still goes out by push / SMS / email but no `ride:start-otp` socket event is sent. Every `ride:start-otp` that is sent (driver opens the code entry: `POST /ride/send-start-otp`, `driver:send-start-otp`, pickup handler) carries `requestedByDriver: true`.
+- Issue 12 ("says an hour, turned private within minutes"): the conversion rule is unchanged (`isSoloFallbackDue`). Live settings on 9 Dec: `splitRideMinBookingHours` 0.1, `matchingLastNotifyHours` 1; a split booking made less than 15 minutes before pickup is converted on the next job run, one made 20 minutes ahead after 5 minutes. The text was wrong for those bookings. New `utils/splitSearchWindow.utils.ts` (`getSplitSearchEnd`, `buildSplitSearchMessage`; `SOLO_LAST_CALL_HOURS` moved there): `splitRideRequest.handler` now says "…until 3:30 PM…" (ride time zone, day added when not today) or, with under 2 minutes of search left, that pickup is too soon and the ride continues as Solo. Pattern `split_search_until` and the "too soon" text are in all five locales.
+- Issue 10 (admin transactions): `getAllPaymentsFromDB` accepts `status=all|paid|refunded`. No parameter = paid only, as before.
+- `npx tsc --noEmit` and `npm run test:types` clean; `npm test` 1269/1269 (new: start code `inApp`, search end vs `isSoloFallbackDue`, the two texts in five languages).
+
+Not changed / open:
+- Issue 9: a rider joining a ride that drivers already have a card for is already re-announced (`notifyNearbyDriversForSplitRide`: `ride:new-request` + push per passenger). The app ignored it for an existing card; fixed in the app. Accept and Decline stay per ride (one card per ride). Per-rider decline is a product decision for the client.
+- Issue 11a ("ride accepted notification and push not received"): not reproduced. The handler sends the push and the in-app row on the first accept (private and split), after the socket event; `notifyRiderDriversNotified` already skips riders who are no longer waiting. Needs the tester's exact case (account, phone, app open or closed, ride id) or a device run with server logs. Known limits: one FCM token per account (last login wins), ride pushes expire after 10 minutes.
+- Product decision for the client: to guarantee a full hour of split search, `splitRideMinBookingHours` must be at least 1.25.
+- Found, not changed: `GET /user/me` `unreadCount` is not the number of unread notifications. `incrementUnreadCount` is only called for account-status notifications (`user.utils.ts`), and `getUnreadCount` returns 0 for a missing key, so the database fallback in `user.service.ts` never runs. The app now reads `GET /notification?read=false&limit=1` (`pagination.total`) instead.
+- Deploy order: backend before (or with) the new app build and the website. With the old backend the app keeps the old behaviour for issues 6 and 12, and the website's "Refunded" filter shows paid rows.
+
+---
+
+Date/Session: 2026-12-09 (split ride late cancellation fee, NOT deployed)
 
 Client rule: "Cancellation fee should be the equivalent of the total amount discounted from both riders which would then be used to subsidize the loss. Rider B should not be affected. Cancellation fee goes to the driver."
 

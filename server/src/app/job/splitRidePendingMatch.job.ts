@@ -45,21 +45,16 @@ import {
 import { sendNotification } from '../utils/sentPushNotification';
 import { getRouteGeometry } from '../utils/maps.utils';
 import { toLuggageFyiView } from '../utils/luggage.utils';
+import { SOLO_LAST_CALL_HOURS } from '../utils/splitSearchWindow.utils';
 
 const BATCH_SIZE = 25;
-
-/**
- * Last-call Solo cutoff: an unmatched split rider is converted no later than
- * this long before pickup, even if the full `releaseHours` search has not run.
- * Must be > 0 — `checkNoDriverFound` cancels any driverless ride at pickup,
- * so a conversion at/after pickup would be cancelled in the same minute.
- */
-const SOLO_LAST_CALL_HOURS = 0.25;
 
 /**
  * Solo fallback is due once pickup is inside the `releaseHours` window AND
  * either the rider has had the full `releaseHours` of split search (SPLIT-015:
  * no early conversion) or pickup is within SOLO_LAST_CALL_HOURS.
+ * `getSplitSearchEnd` (splitSearchWindow.utils) is the same rule as a time and
+ * is what the rider is told; keep the two in step.
  *
  * Without the last-call branch, a ride booked less than ~`releaseHours` + a
  * few minutes ahead (e.g. booked 12:35 for 13:45) had a 10-minute window or

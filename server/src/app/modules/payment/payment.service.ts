@@ -28,7 +28,7 @@ import {
   notifyRiderDriversNotified,
 } from '../../utils/notifyDrivers.utils';
 import { getRedisClient } from '../../config/redis.config';
-import { recalculateSplitFares } from '../../utils/splitFare.utils';
+import { getSplitHoldAmount, recalculateSplitFares } from '../../utils/splitFare.utils';
 import {
   acquireSplitJoinLock,
   enforceSplitMaxRidersAfterJoin,
@@ -397,8 +397,21 @@ const createPaymentIntent = async (payload: {
     throw new ApiError(StatusCodes.BAD_REQUEST, 'Invalid payment amount');
   }
 
+  // Split riders are authorized for their solo fare (see getSplitHoldAmount);
+  // `totalFare` stays the amount that is captured.
+  const holdAmount =
+    rideTypeForSchedule === RIDE_TYPE.split
+      ? await getSplitHoldAmount({
+          fareDue: totalFare,
+          distanceKm: (passenger as any).estimatedDistanceKm,
+          requestedSeats: (passenger as any).requestedSeats,
+          departureTime: scheduleSource.departureTime,
+          departureAt: departureDateTime,
+        })
+      : totalFare;
+
   console.log(
-    `💰 Fare: ${totalFare} | Commission (${commissionPercent}%): ${platformCommission} | Provider: ${providerEarning}`
+    `💰 Fare: ${totalFare} | Hold: ${holdAmount} | Commission (${commissionPercent}%): ${platformCommission} | Provider: ${providerEarning}`
   );
 
   // ── 5. Check existing unpaid payment ──────────────────────────────────────
@@ -421,7 +434,7 @@ const createPaymentIntent = async (payload: {
       method: PAYMENT_METHOD.card,
       transactionId,
       amount: totalFare,
-      authorizedAmount: totalFare,
+      authorizedAmount: holdAmount,
       amountToCapture: totalFare,
       authorizationExpiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
       platformCommission,
@@ -432,7 +445,7 @@ const createPaymentIntent = async (payload: {
   } else {
     payment.transactionId = transactionId;
     payment.amount = totalFare;
-    payment.authorizedAmount = totalFare;
+    payment.authorizedAmount = holdAmount;
     payment.amountToCapture = totalFare;
     payment.authorizationExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
     payment.platformCommission = platformCommission;
@@ -443,7 +456,7 @@ const createPaymentIntent = async (payload: {
 
   // ── 6. Create Stripe PaymentIntent for frontend Stripe SDK ────────────────
   const paymentIntent = await stripe.paymentIntents.create({
-    amount: Math.round(totalFare * 100),
+    amount: Math.round(holdAmount * 100),
     currency: 'eur',
     customer: customerId,
     payment_method_types: ['card'],
@@ -460,12 +473,14 @@ const createPaymentIntent = async (payload: {
   });
 
   payment.paymentIntentId = paymentIntent.id;
-  payment.authorizedAmount = totalFare;
+  payment.authorizedAmount = holdAmount;
   payment.amountToCapture = totalFare;
   payment.authorizationExpiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
   await payment.save();
 
   return {
+    fareAmount: totalFare,
+    holdAmount,
     clientSecret: paymentIntent.client_secret,
     paymentIntentId: paymentIntent.id,
     paymentStatus: paymentIntent.status,
@@ -1293,6 +1308,26 @@ const getAllPaymentsFromDB = async (query: Record<string, any>) => {
     isDeleted: { $ne: true },
   };
 
+  // Optional status filter (admin transactions page). Without it the list is
+  // paid payments only, as before. "all" adds the refunded ones; `$and` keeps
+  // the search `$or` below free.
+  const statusParam = typeof query.status === 'string' ? query.status : '';
+  if (statusParam === 'all') {
+    delete filter.status;
+    delete filter.isPaid;
+    filter.$and = [
+      {
+        $or: [
+          { status: PAYMENT_STATUS.paid, isPaid: true },
+          { status: PAYMENT_STATUS.refunded },
+        ],
+      },
+    ];
+  } else if (statusParam === PAYMENT_STATUS.refunded) {
+    filter.status = PAYMENT_STATUS.refunded;
+    delete filter.isPaid;
+  }
+
   // Date range in Cyprus wall-clock (Europe/Nicosia), not raw UTC midnight
   if (query.dateFrom || query.dateTo) {
     filter.createdAt = {};
@@ -1359,6 +1394,7 @@ const getAllPaymentsFromDB = async (query: Record<string, any>) => {
     dateTo: _to,
     searchTerm: _search,
     role: _role,
+    status: _status,
     ...builderQuery
   } = query;
 

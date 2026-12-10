@@ -1,16 +1,23 @@
 // utils/cancellationFee.utils.ts
 //
-// Late cancellation on a MATCHED split ride (client rule, Dec 2026):
+// A rider leaves a MATCHED split ride (client rule, Dec 2026).
+//
+// Once the driver has STARTED the trip:
 //   - the rider who leaves pays a fee equal to the total discount all riders
 //     on the ride got from sharing (solo fare - shared fare, summed),
 //   - the riders who stay keep their shared fare (no recalculation),
 //   - the whole fee goes to the driver, no platform commission.
 // The fee is limited to what the leaving rider has on hold or has paid.
-// Outside the refund restriction window, and on rides with no other rider,
-// the older policy (calculateCancellationRefund) still applies.
+//
+// Before the trip starts there is no fee: the leaving rider gets everything
+// back and the riders who stay are re-priced and told their new fare
+// (rideCancelAfterAccept.handler).
+//
+// A rider who is alone on the ride falls under the general policy
+// (calculateCancellationRefund).
 import StripeService from '../config/stripe.config';
 import { Ride } from '../modules/ride/ride.model';
-import { RIDE_TYPE } from '../modules/ride/ride.constant';
+import { RIDE_STATUS, RIDE_TYPE } from '../modules/ride/ride.constant';
 import { Passenger } from '../modules/passenger/passenger.model';
 import { PASSENGER_STATUS } from '../modules/passenger/passenger.constant';
 import { Booking } from '../modules/booking/booking.model';
@@ -23,10 +30,11 @@ import { Withdraw } from '../modules/withdraw/withdraw.model';
 import { WITHDRAW_STATUS } from '../modules/withdraw/withdraw.constant';
 import { calculateFareBreakdown } from './fareCalculator';
 import { roundMoney } from './fareMath.utils';
-import { getDepartureDateTime, getRefundRestrictionHours } from './rideSchedule.utils';
+import { getDepartureDateTime } from './rideSchedule.utils';
 import { refundToWallet } from './splitFare.utils';
 
 export const SPLIT_LATE_CANCELLATION_REASON = 'split_late_cancellation_fee';
+export const SPLIT_FREE_CANCELLATION_REASON = 'split_cancelled_before_trip_start';
 
 /** Riders whose seat still counts on the ride. */
 const RIDERS_ON_RIDE = [
@@ -65,27 +73,43 @@ export type TSplitLateCancellation = {
 };
 
 /**
- * Does the late-cancellation rule apply to this rider right now, and what is
- * the total discount on the ride? `null` means: use the older policy.
+ * A rider leaves a split ride the driver has NOT started yet while other riders
+ * stay on it: nothing is charged, whatever the payment method. The riders who
+ * stay are re-priced instead.
+ */
+export const isFreeSplitCancellation = async (params: {
+  ride: { _id: any; type: string; status?: string };
+  passengerId: any;
+}): Promise<boolean> => {
+  const { ride, passengerId } = params;
+  if (ride.type !== RIDE_TYPE.split || ride.status !== RIDE_STATUS.accepted) return false;
+  const others = await Passenger.countDocuments({
+    rideId: ride._id,
+    _id: { $ne: passengerId },
+    status: { $in: RIDERS_ON_RIDE },
+  });
+  return others > 0;
+};
+
+/**
+ * Does the cancellation fee apply to this rider right now, and what is the
+ * total discount on the ride? It applies once the driver has started the trip
+ * and at least one other rider is on the ride. `null` means: no such fee.
  */
 export const getSplitLateCancellation = async (params: {
   ride: {
     _id: any;
     type: string;
+    status?: string;
     departureDate: any;
     departureTime: any;
   };
   passengerId: any;
-  now?: Date;
 }): Promise<TSplitLateCancellation | null> => {
   const { ride, passengerId } = params;
-  if (ride.type !== RIDE_TYPE.split) return null;
+  if (ride.type !== RIDE_TYPE.split || ride.status !== RIDE_STATUS.started) return null;
 
   const departureAt = getDepartureDateTime(ride.departureDate, ride.departureTime);
-  const restrictionHours = await getRefundRestrictionHours('split');
-  const now = params.now ?? new Date();
-  const hoursBeforeDeparture = (departureAt.getTime() - now.getTime()) / 3600000;
-  if (hoursBeforeDeparture > restrictionHours) return null;
 
   const riders = await Passenger.find({ rideId: ride._id, status: { $in: RIDERS_ON_RIDE } })
     .select('_id estimatedFare estimatedDistanceKm requestedSeats')
@@ -256,7 +280,6 @@ export const settleCancellationFeesOnRideCancel = async (
           user: driverId,
           ride: rideId,
           booking: null,
-          payment: null,
           amount: total,
           status: WITHDRAW_STATUS.pending,
           note: `Cancellation fees of cancelled split ride ${(ride as any).id}`,

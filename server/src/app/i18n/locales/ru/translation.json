@@ -198,6 +198,7 @@
     "Chat retrieved successfully": "Чат успешно получен",
     "Chat updated successfully": "Чат успешно обновлён",
     "Co-passenger Cancelled": "Попутчик отменил поездку",
+    "Fare Updated": "Стоимость поездки изменилась",
     "Co-passenger Picked Up": "Попутчик сел в машину",
     "Company name is too long": "Название компании слишком длинное",
     "Company name must be at least 3 characters long": "Название компании должно содержать минимум 3 символа",
@@ -333,6 +334,7 @@
     "No driver assigned to this ride": "На эту поездку не назначен водитель",
     "No drivers available within 10 km for the selected date and time.": "В радиусе 10 км нет доступных водителей на выбранные дату и время.",
     "No matching split ride found yet. Complete payment and we will keep looking for a ride partner until 1 hour before pickup. If no partner is found by then, your ride continues as a Solo ride.": "Подходящая совместная поездка пока не найдена. Завершите оплату, и мы продолжим искать попутчика до момента за 1 час до посадки. Если к тому времени попутчик не найдётся, поездка продолжится как индивидуальная (Solo).",
+    "No matching split ride found, and pickup is too soon to keep looking for a ride partner. Complete payment and your ride continues as a Solo ride.": "Подходящая совместная поездка не найдена, а до посадки осталось слишком мало времени, чтобы продолжать поиск попутчика. Завершите оплату, и поездка продолжится как индивидуальная (Solo).",
     "No matching split ride was found. Booking has been cancelled.": "Подходящая совместная поездка не найдена. Бронирование отменено.",
     "No matching split ride was found. Your booking has been cancelled.": "Подходящая совместная поездка не найдена. Ваше бронирование отменено.",
     "No messages found for this chat": "Сообщений в этом чате не найдено",
@@ -647,6 +649,7 @@
     "No driver accepted your ride before pickup time. Your booking has been cancelled and the payment hold on your card has been released.": "Ни один водитель не принял вашу поездку до времени посадки. Ваше бронирование отменено, блокировка суммы на карте снята.",
     "No driver accepted your ride before pickup time. Your booking has been cancelled.": "Ни один водитель не принял вашу поездку до времени посадки. Ваше бронирование отменено.",
     "You cannot cancel a ride after a passenger has been picked up.": "Нельзя отменить поездку после того, как пассажир был забран.",
+    "You cannot cancel a ride after you have been picked up.": "Нельзя отменить поездку после того, как вас забрали.",
     "It is too early to start this trip.": "Слишком рано начинать эту поездку.",
     "Too many wrong OTP attempts. Please wait for the code to expire and request a new one.": "Слишком много неверных попыток ввода OTP. Дождитесь истечения срока кода и запросите новый.",
     "You do not have access to this ride": "У вас нет доступа к этой поездке",
@@ -740,6 +743,8 @@
     "ride_confirmed_scheduled": "Ваша поездка подтверждена на {{date}} в {{time}}.",
     "ride_cancelled_refunded_wallet": "Ваша поездка отменена. €{{amount}} возвращены на ваш кошелёк.",
     "ride_cancelled_fee_charged": "Ваша поездка отменена. Списана плата за отмену €{{amount}}.",
+    "co_passenger_cancelled_fare_now": "Другой пассажир отменил поездку. Стоимость вашей поездки теперь €{{newFare}} (было €{{oldFare}}).",
+    "split_search_until": "Подходящая совместная поездка пока не найдена. Завершите оплату, и мы продолжим искать попутчика до {{time}}. Если к тому времени попутчик не найдётся, поездка продолжится как индивидуальная (Solo).",
     "no_driver_cancelled_refunded": "Ни один водитель не принял вашу поездку до времени посадки. Ваше бронирование отменено, €{{amount}} возвращены на ваш кошелёк."
   }
 }

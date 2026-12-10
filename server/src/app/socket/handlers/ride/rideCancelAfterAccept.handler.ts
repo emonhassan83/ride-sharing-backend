@@ -24,10 +24,12 @@ import {
   transferRideOwnership,
 } from '../../../utils/splitFare.utils';
 import {
+  SPLIT_FREE_CANCELLATION_REASON,
   SPLIT_LATE_CANCELLATION_REASON,
   captureCancellationFeeFromHold,
   computeSplitDiscountFee,
   getSplitLateCancellation,
+  isFreeSplitCancellation,
   keepCancellationFeeFromPayment,
   recordCancellationFeeOnRide,
   settleCancellationFeesOnRideCancel,
@@ -61,8 +63,9 @@ const notifyDriver = async (
   });
 };
 
-// When a split ride is cancelled because too few riders remain, the riders still on it did not
-// choose to cancel: cancel them, release or fully refund their payment, and tell them.
+// When a split ride is cancelled although a rider is still on it (the ride could not be handed
+// to them), that rider did not choose to cancel: cancel them, release or fully refund their
+// payment, and tell them.
 const cancelRemainingPassengers = async (
   io: any,
   redis: any,
@@ -228,13 +231,29 @@ export const rideCancelAfterAcceptHandler = eventHandler<any>(
     if (!passenger)
       return callback?.({ success: false, message: 'No active booking found' });
 
+    // A rider who has boarded can no longer cancel (the driver has the same
+    // rule, CANNOT_CANCEL_AFTER_PICKUP). The app offers the cancel on a
+    // started ride only until pickup.
+    if (passenger.status === PASSENGER_STATUS.picked_up)
+      return callback?.({
+        success: false,
+        code: 'CANNOT_CANCEL_AFTER_PICKUP',
+        message: 'You cannot cancel a ride after you have been picked up.',
+      });
+
     const booking = await Booking.findOne({ passengerId: passenger._id });
     let paidAmount = booking?.amountPaid ?? 0;
 
-    // Late cancellation on a matched split ride: the fee is the total discount
-    // the riders got from sharing, the other riders keep their fare and the
-    // driver gets the fee. `null` = the older policy below applies.
+    // Split ride with other riders on it (client rule, Dec 2026):
+    //  - the driver has started the trip (`lateSplit`): the fee is the total
+    //    discount the riders got from sharing, the other riders keep their fare
+    //    and the driver gets the fee;
+    //  - the trip has not started (`freeSplit`): nothing is charged, the riders
+    //    who stay are re-priced further down.
+    // Neither: the general policy below applies.
     const lateSplit = await getSplitLateCancellation({ ride, passengerId: passenger._id });
+    const freeSplit =
+      !lateSplit && (await isFreeSplitCancellation({ ride, passengerId: passenger._id }));
     let lateFeeAmount = 0;
     let heldAmount = 0;
 
@@ -246,9 +265,14 @@ export const rideCancelAfterAcceptHandler = eventHandler<any>(
       ) {
         heldAmount = roundMoney(Number(payment.authorizedAmount || payment.amount || 0));
         if (lateSplit && payment.status === PAYMENT_STATUS.authorized) {
+          // The hold can be larger than the fare (a split rider is authorized
+          // for the solo fare); the fee never exceeds the rider's own fare.
+          const fareDue = roundMoney(
+            Number(payment.amountToCapture || booking.totalFare || heldAmount),
+          );
           const wanted = computeSplitDiscountFee(
             [{ soloFare: lateSplit.totalDiscount, sharedFare: 0 }],
-            heldAmount,
+            Math.min(heldAmount, fareDue),
           ).feeAmount;
           if (wanted > 0) {
             try {
@@ -292,6 +316,10 @@ export const rideCancelAfterAcceptHandler = eventHandler<any>(
         }
       }
       refundReason = SPLIT_LATE_CANCELLATION_REASON;
+    } else if (freeSplit) {
+      // Money already collected (wallet) goes back in full; a card hold was released above.
+      refundAmount = roundMoney(paidAmount);
+      refundReason = SPLIT_FREE_CANCELLATION_REASON;
     } else {
       ({ refundAmount, platformAmount, refundReason } = await calculateCancellationRefund(
         paidAmount,
@@ -438,7 +466,7 @@ export const rideCancelAfterAcceptHandler = eventHandler<any>(
           ride.driverId.toString(),
           rideId,
           reason || 'Rider cancelled the ride.',
-          { refundAmount },
+          { refundAmount, rideCancelled: true },
         );
       }
 
@@ -451,8 +479,8 @@ export const rideCancelAfterAcceptHandler = eventHandler<any>(
 
     // ── SPLIT RIDE ──
 
-    // Late cancellation with other riders on board: the ride goes on, nobody
-    // else's fare changes and the ride is never cancelled for "too few riders".
+    // The trip has started and other riders are on it: the ride goes on and
+    // nobody else's fare changes (the leaving rider paid the fee above).
     if (lateSplit) {
       if (ride.rideCreatedBy?.toString() === userId) {
         await transferRideOwnership(rideId, userId, io);
@@ -515,91 +543,32 @@ export const rideCancelAfterAcceptHandler = eventHandler<any>(
       });
     }
 
-    // Case 3: rideCreatedBy cancelled → check if only 1 passenger remains
-    if (ride.rideCreatedBy?.toString() === userId) {
-      const remainingAfterCreator = await Passenger.countDocuments({
-        rideId,
-        _id: { $ne: passenger._id },
-        status: { $nin: [PASSENGER_STATUS.cancelled, PASSENGER_STATUS.rejected] },
-      });
-
-      if (remainingAfterCreator <= 1) {
-        await Ride.findByIdAndUpdate(rideId, {
-          status: RIDE_STATUS.cancelled,
-          cancellationReason: remainingAfterCreator === 0 ? 'Creator cancelled, no passengers remaining' : 'Creator cancelled, only one passenger remaining. Ride cancelled.',
-          cancelledBy: CANCELLED_BY.user,
-          cancelledAt: new Date(),
-        });
-        await Promise.all([
-          redis.del(`ride:active:${rideId}`),
-          redis.zrem('ride:matching:queue', rideId),
-        ]);
-        await cancelRemainingPassengers(io, redis, ride, rideId, passenger._id);
-        await settleCancellationFeesOnRideCancel(rideId, 'driver', io);
-
-        // ✅ Notify driver ──- only ride:cancelled-by-rider
-        if (ride.driverId) {
-          await notifyDriver(
-            io,
-            ride.driverId.toString(),
-            rideId,
-            remainingAfterCreator === 0 ? 'Ride creator cancelled. No passengers remaining.' : 'Ride creator cancelled. Only one passenger remaining. Ride cancelled.',
-          );
-        }
-
-        return callback?.({
-          success: true,
-          message: 'Ride cancelled - only one passenger remaining.',
-          data:    { refundAmount, refundReason, ...feeInfo, rideCancelled: true },
-        });
-      }
-
-      const transferred = await transferRideOwnership(rideId, userId, io);
-      if (!transferred) {
-        await Ride.findByIdAndUpdate(rideId, {
-          status:             RIDE_STATUS.cancelled,
-          cancellationReason: 'Creator cancelled, no passengers remaining',
-          cancelledBy:        CANCELLED_BY.user,
-          cancelledAt:        new Date(),
-        });
-        await Promise.all([
-          redis.del(`ride:active:${rideId}`),
-          redis.zrem('ride:matching:queue', rideId),
-        ]);
-        // The ride is cancelled, so anyone still on it (e.g. another passenger
-        // of the same rider, which the transfer skips) must be cancelled and
-        // refunded too. Before, they were left active on a cancelled ride.
-        await cancelRemainingPassengers(io, redis, ride, rideId, passenger._id);
-        await settleCancellationFeesOnRideCancel(rideId, 'driver', io);
-
-        // ✅ Notify driver ──- only ride:cancelled-by-rider
-        if (ride.driverId) {
-          await notifyDriver(
-            io,
-            ride.driverId.toString(),
-            rideId,
-            'Ride creator cancelled. No passengers remaining.',
-          );
-        }
-
-        return callback?.({
-          success: true,
-          message: 'Ride cancelled - no other passengers.',
-          data:    { refundAmount, refundReason, ...feeInfo, rideCancelled: true },
-        });
-      }
-    }
-
-    // Check remaining passengers
-    const remainingCount = await Passenger.countDocuments({
+    // Otherwise the ride goes on for the riders who stay, at their new fare
+    // (before the trip starts: "the other riders get a notification about the
+    // price increase"). It is cancelled only when nobody is left on it.
+    const stayerFilter = {
       rideId,
+      _id:    { $ne: passenger._id },
       status: { $nin: [PASSENGER_STATUS.cancelled, PASSENGER_STATUS.rejected] },
-    });
+    };
+    const stayersBefore = await Passenger.find(stayerFilter).select('userId estimatedFare');
+    const fareBefore = new Map<string, number>(
+      stayersBefore.map((p: any) => [p._id.toString(), roundMoney(Number(p.estimatedFare || 0))]),
+    );
+    const creatorLeft = ride.rideCreatedBy?.toString() === userId;
 
-    if (remainingCount <= 1) {
+    // The creator's ride passes to the next rider. `false`: nobody else is left
+    // on it (other passengers of the same account do not count).
+    const rideGoesOn =
+      stayersBefore.length > 0 &&
+      (!creatorLeft || (await transferRideOwnership(rideId, userId, io)));
+
+    if (!rideGoesOn) {
       await Ride.findByIdAndUpdate(rideId, {
         status:             RIDE_STATUS.cancelled,
-        cancellationReason: remainingCount === 0 ? 'Last passenger cancelled' : 'Only one passenger remaining. Ride cancelled.',
+        cancellationReason: creatorLeft
+          ? 'Creator cancelled, no passengers remaining'
+          : 'Last passenger cancelled',
         cancelledBy:        CANCELLED_BY.user,
         cancelledAt:        new Date(),
       });
@@ -607,6 +576,8 @@ export const rideCancelAfterAcceptHandler = eventHandler<any>(
         redis.del(`ride:active:${rideId}`),
         redis.zrem('ride:matching:queue', rideId),
       ]);
+      // Anyone still on it (another passenger of the same rider, which the
+      // ownership transfer skips) is cancelled and refunded too.
       await cancelRemainingPassengers(io, redis, ride, rideId, passenger._id);
       await settleCancellationFeesOnRideCancel(rideId, 'driver', io);
 
@@ -616,19 +587,29 @@ export const rideCancelAfterAcceptHandler = eventHandler<any>(
           io,
           ride.driverId.toString(),
           rideId,
-          remainingCount === 0 ? 'All passengers cancelled. Ride is now cancelled.' : 'Only one passenger remaining. Ride cancelled.',
+          creatorLeft
+            ? 'Ride creator cancelled. No passengers remaining.'
+            : 'All passengers cancelled. Ride is now cancelled.',
+          // The driver app closes the trip screen on this flag.
+          { passengerId: passenger._id, rideCancelled: true },
         );
       }
 
       return callback?.({
         success: true,
-        message: 'Ride cancelled - only one passenger remaining.',
+        message: 'Ride cancelled - no other passengers.',
         data:    { refundAmount, refundReason, ...feeInfo, rideCancelled: true },
       });
     }
 
-    // Remaining passengers exist ──- recalculate + notify driver only
-    await recalculateSplitFares(rideId, 'passenger_cancelled', io);
+    // Re-price the riders who stay. Before the trip starts this also runs when
+    // the fare was already frozen at the pickup time.
+    const recalculated = await recalculateSplitFares(rideId, 'passenger_cancelled', io, {
+      ignoreLock: ride.status !== RIDE_STATUS.started,
+    });
+
+    const stayers = await Passenger.find(stayerFilter).select('userId estimatedFare');
+    const remainingCount = stayers.length;
 
     // ✅ Notify driver ──- only ride:cancelled-by-rider (not passenger-cancelled)
     if (ride.driverId) {
@@ -644,31 +625,39 @@ export const rideCancelAfterAcceptHandler = eventHandler<any>(
       );
     }
 
-    // Notify co-passengers — ride:co-passenger-cancelled
-    const others = await Passenger.find({
-      rideId,
-      _id:    { $ne: passenger._id },
-      status: { $nin: [PASSENGER_STATUS.cancelled, PASSENGER_STATUS.rejected] },
-    }).select('userId');
-
-    for (const p of others) {
+    // Tell each rider who stays what they pay now.
+    for (const p of stayers as any[]) {
       const coUserId = p.userId.toString();
+      const oldFare = fareBefore.get(p._id.toString());
+      const newFare = roundMoney(Number(p.estimatedFare || 0));
+      const fareChanged = oldFare !== undefined && Math.abs(newFare - oldFare) >= 0.01;
+      const text = fareChanged
+        ? `Another passenger has cancelled. Your fare is now €${newFare.toFixed(2)} (was €${oldFare!.toFixed(2)}).`
+        : recalculated
+          ? 'Another passenger has cancelled. Your fare stays the same.'
+          : 'Another passenger has cancelled. Your fare may be updated.';
+
       io.to(`user:${coUserId}`).emit('ride:co-passenger-cancelled', {
         rideId,
         cancelledPassengerId: passenger._id,
-        message:              'Another passenger cancelled their booking.',
+        fareChanged,
+        ...(fareChanged ? { oldFare, newFare } : {}),
+        message:              text,
       });
 
       notifyUserPushInBackground({
         userId: coUserId,
-        message: 'Co-passenger Cancelled',
-        description: 'Another passenger has cancelled. Your fare may be updated.',
+        message: fareChanged ? 'Fare Updated' : 'Co-passenger Cancelled',
+        description: text,
         reference: rideId,
         modelType: modeType.Ride,
         data: {
           type: 'CO_PASSENGER_CANCELLED',
           rideId: String(rideId),
           cancelledPassengerId: String(passenger._id),
+          ...(fareChanged
+            ? { oldFare: oldFare!.toFixed(2), newFare: newFare.toFixed(2) }
+            : {}),
         },
       });
     }

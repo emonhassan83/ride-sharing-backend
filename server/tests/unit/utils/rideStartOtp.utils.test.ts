@@ -61,7 +61,7 @@ beforeEach(() => {
   vi.mocked(messaging.sendEach).mockResolvedValue({ successCount: 1, failureCount: 0, responses: [] } as any);
 });
 
-const send = (extra: { resend?: boolean } = {}) =>
+const send = (extra: { resend?: boolean; inApp?: boolean } = {}) =>
   sendRideStartOtp({ rideId, passengerId, requesterId: driverId, requesterRole: 'provider', ...extra });
 
 // Push / SMS / email now run in the background (B-09), so let them settle.
@@ -122,6 +122,27 @@ describe('ISSUE 9: ride start OTP', () => {
     const again = await send();
 
     expect(again.passengers[0].expiresInSeconds).toBe(300);
+  });
+});
+
+// The code popup used to open together with the Wait Time Notice on arrival.
+describe('start OTP on arrival does not open the code popup', () => {
+  it('inApp:false sends the push but no socket event; the later request shows the same code', async () => {
+    const io = createMockIo();
+    vi.mocked(getIO).mockReturnValue(io as any);
+
+    const onArrival = await send({ inApp: false });
+    await flush();
+
+    expect(io.emittedEvents('ride:start-otp')).toHaveLength(0);
+    expect(messaging.sendEach).toHaveBeenCalledTimes(1);
+
+    const onPickup = await send();
+
+    expect(onPickup.otp).toBe(onArrival.otp);
+    const events = io.emittedEvents('ride:start-otp');
+    expect(events.length).toBeGreaterThan(0);
+    expect(events[0].payload[0]).toMatchObject({ otp: onArrival.otp, requestedByDriver: true });
   });
 });
 

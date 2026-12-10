@@ -80,6 +80,9 @@ export async function triggerArrival(
     // B-09: the start OTP used to be created only when the driver tapped
     // pickup / "Resend", so the passenger waited for it at the car. Issue it on
     // arrival; later sends reuse this same code (B-10).
+    // `inApp: false`: the rider already has it by push / SMS / email, but the
+    // code popup opened in the same moment as the Wait Time Notice and the two
+    // covered each other. The popup now comes when the driver asks for the code.
     Promise.resolve()
       .then(() =>
         sendRideStartOtp({
@@ -87,6 +90,7 @@ export async function triggerArrival(
           passengerId: passenger._id.toString(),
           requesterId: driverId,
           requesterRole: 'provider',
+          inApp: false,
         }),
       )
       .catch((err: any) =>

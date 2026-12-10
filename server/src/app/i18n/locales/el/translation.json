@@ -198,6 +198,7 @@
     "Chat retrieved successfully": "Η συνομιλία ανακτήθηκε με επιτυχία",
     "Chat updated successfully": "Η συνομιλία ενημερώθηκε με επιτυχία",
     "Co-passenger Cancelled": "Συνεπιβάτης ακύρωσε",
+    "Fare Updated": "Το κόμιστρο ενημερώθηκε",
     "Co-passenger Picked Up": "Συνεπιβάτης παρελήφθη",
     "Company name is too long": "Το όνομα της εταιρείας είναι πολύ μεγάλο",
     "Company name must be at least 3 characters long": "Το όνομα της εταιρείας πρέπει να έχει τουλάχιστον 3 χαρακτήρες",
@@ -333,6 +334,7 @@
     "No driver assigned to this ride": "Δεν έχει ανατεθεί οδηγός σε αυτήν τη διαδρομή",
     "No drivers available within 10 km for the selected date and time.": "Δεν υπάρχουν διαθέσιμοι οδηγοί εντός 10 χλμ. για την επιλεγμένη ημερομηνία και ώρα.",
     "No matching split ride found yet. Complete payment and we will keep looking for a ride partner until 1 hour before pickup. If no partner is found by then, your ride continues as a Solo ride.": "Δεν βρέθηκε ακόμη κοινή διαδρομή. Ολοκληρώστε την πληρωμή και θα συνεχίσουμε να αναζητούμε συνεπιβάτη έως 1 ώρα πριν από την παραλαβή. Αν δεν βρεθεί συνεπιβάτης έως τότε, η διαδρομή σας συνεχίζεται ως ιδιωτική διαδρομή (Solo).",
+    "No matching split ride found, and pickup is too soon to keep looking for a ride partner. Complete payment and your ride continues as a Solo ride.": "Δεν βρέθηκε κοινή διαδρομή και η παραλαβή είναι πολύ σύντομα για να συνεχιστεί η αναζήτηση συνεπιβάτη. Ολοκληρώστε την πληρωμή και η διαδρομή σας συνεχίζεται ως ιδιωτική διαδρομή (Solo).",
     "No matching split ride was found. Booking has been cancelled.": "Δεν βρέθηκε συμβατή κοινή διαδρομή. Η κράτηση ακυρώθηκε.",
     "No matching split ride was found. Your booking has been cancelled.": "Δεν βρέθηκε συμβατή κοινή διαδρομή. Η κράτησή σας ακυρώθηκε.",
     "No messages found for this chat": "Δεν βρέθηκαν μηνύματα για αυτήν τη συνομιλία",
@@ -647,6 +649,7 @@
     "No driver accepted your ride before pickup time. Your booking has been cancelled and the payment hold on your card has been released.": "Κανένας οδηγός δεν αποδέχτηκε τη διαδρομή σας πριν από την ώρα παραλαβής. Η κράτησή σας ακυρώθηκε και η δέσμευση του ποσού στην κάρτα σας αποδεσμεύτηκε.",
     "No driver accepted your ride before pickup time. Your booking has been cancelled.": "Κανένας οδηγός δεν αποδέχτηκε τη διαδρομή σας πριν από την ώρα παραλαβής. Η κράτησή σας ακυρώθηκε.",
     "You cannot cancel a ride after a passenger has been picked up.": "Δεν μπορείτε να ακυρώσετε μια διαδρομή αφού έχει παραληφθεί επιβάτης.",
+    "You cannot cancel a ride after you have been picked up.": "Δεν μπορείτε να ακυρώσετε μια διαδρομή αφού έχετε παραληφθεί.",
     "It is too early to start this trip.": "Είναι πολύ νωρίς για να ξεκινήσει αυτή η διαδρομή.",
     "Too many wrong OTP attempts. Please wait for the code to expire and request a new one.": "Πάρα πολλές λανθασμένες προσπάθειες OTP. Περιμένετε να λήξει ο κωδικός και ζητήστε νέο.",
     "You do not have access to this ride": "Δεν έχετε πρόσβαση σε αυτή τη διαδρομή",
@@ -740,6 +743,8 @@
     "ride_confirmed_scheduled": "Η διαδρομή σας επιβεβαιώθηκε για {{date}} στις {{time}}.",
     "ride_cancelled_refunded_wallet": "Η διαδρομή σας ακυρώθηκε. €{{amount}} επιστράφηκαν στο πορτοφόλι σας.",
     "ride_cancelled_fee_charged": "Η διαδρομή σας ακυρώθηκε. Χρεώθηκε τέλος ακύρωσης €{{amount}}.",
+    "co_passenger_cancelled_fare_now": "Ένας άλλος επιβάτης ακύρωσε. Το κόμιστρό σας είναι πλέον €{{newFare}} (ήταν €{{oldFare}}).",
+    "split_search_until": "Δεν βρέθηκε ακόμη κοινή διαδρομή. Ολοκληρώστε την πληρωμή και θα συνεχίσουμε να αναζητούμε συνεπιβάτη έως τις {{time}}. Αν δεν βρεθεί συνεπιβάτης έως τότε, η διαδρομή σας συνεχίζεται ως ιδιωτική διαδρομή (Solo).",
     "no_driver_cancelled_refunded": "Κανένας οδηγός δεν αποδέχτηκε τη διαδρομή σας πριν από την ώρα παραλαβής. Η κράτησή σας ακυρώθηκε και €{{amount}} επιστράφηκαν στο πορτοφόλι σας."
   }
 }

@@ -22,9 +22,11 @@ import {
 } from './rideSchedule.utils';
 import { roundMoney } from './fareMath.utils';
 import {
+  SPLIT_FREE_CANCELLATION_REASON,
   SPLIT_LATE_CANCELLATION_REASON,
   computeSplitDiscountFee,
   getSplitLateCancellation,
+  isFreeSplitCancellation,
 } from './cancellationFee.utils';
 
 export type TCancellationQuote = {
@@ -96,7 +98,9 @@ export const getCancellationQuote = async (params: {
     .select('_id amountPaid totalFare')
     .lean();
   const payment = booking
-    ? await Payment.findOne({ booking: booking._id }).select('status amount authorizedAmount').lean()
+    ? await Payment.findOne({ booking: booking._id })
+        .select('status amount authorizedAmount amountToCapture')
+        .lean()
     : null;
 
   const isHold =
@@ -117,20 +121,33 @@ export const getCancellationQuote = async (params: {
     ? roundMoney(Number(payment?.authorizedAmount || payment?.amount || 0))
     : 0;
 
-  const policy = isPendingRide
-    ? { refundAmount: paidAmount, platformAmount: 0, refundReason: 'cancel_before_accept' }
-    : await calculateCancellationRefund(paidAmount, departureAt, ride.type as any);
-
-  // Late cancellation of a matched split ride: the fee is the total sharing
-  // discount on the ride, limited to this rider's hold or payment, and it goes
-  // to the driver. Same function the cancel handler uses.
+  // Split ride with other riders on it, same functions as the cancel handler:
+  //  - the driver has started the trip: the fee is the total sharing discount
+  //    on the ride, limited to this rider's hold or payment, and it goes to
+  //    the driver;
+  //  - the trip has not started: nothing is charged.
   const lateSplit = isPendingRide
     ? null
     : await getSplitLateCancellation({ ride: ride as any, passengerId: passenger._id });
+  const freeSplit =
+    !isPendingRide &&
+    !lateSplit &&
+    (await isFreeSplitCancellation({ ride: ride as any, passengerId: passenger._id }));
+
+  const policy = isPendingRide
+    ? { refundAmount: paidAmount, platformAmount: 0, refundReason: 'cancel_before_accept' }
+    : freeSplit
+      ? { refundAmount: paidAmount, platformAmount: 0, refundReason: SPLIT_FREE_CANCELLATION_REASON }
+      : await calculateCancellationRefund(paidAmount, departureAt, ride.type as any);
+
   if (lateSplit) {
     // A hold that needs re-authorization cannot be captured, so no fee is taken.
+    // The hold can be larger than the fare; the fee never exceeds the rider's own fare.
     const canCapture = isHold && payment?.status === PAYMENT_STATUS.authorized;
-    const base = isHold ? (canCapture ? heldAmount : 0) : paidAmount;
+    const fareDue = roundMoney(
+      Number(payment?.amountToCapture || booking?.totalFare || heldAmount),
+    );
+    const base = isHold ? (canCapture ? Math.min(heldAmount, fareDue) : 0) : paidAmount;
     const feeAmount = computeSplitDiscountFee(
       [{ soloFare: lateSplit.totalDiscount, sharedFare: 0 }],
       base,
@@ -176,8 +193,11 @@ export const getCancellationQuote = async (params: {
     feeRecipient: 'platform',
     refundRestrictionHours: restrictionHours,
     // Only "free" when no early fee is configured; lateFeeFrom is when the late fee starts.
+    // A shared split ride is free until the driver starts the trip: no fixed time to show.
     freeCancellationUntil:
-      fees.early === 0 && Date.now() < freeUntil.getTime() ? freeUntil.toISOString() : null,
+      !freeSplit && fees.early === 0 && Date.now() < freeUntil.getTime()
+        ? freeUntil.toISOString()
+        : null,
     lateFeeFrom: freeUntil.toISOString(),
     earlyFeePercent: fees.early,
     lateFeePercent: fees.late,

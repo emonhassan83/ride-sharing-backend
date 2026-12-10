@@ -140,6 +140,8 @@ const buildAcceptedPayload = (
 ) => ({
   rideId,
   passengerId: passenger._id,
+  // Whose booking was accepted, so a co-rider's app can tell it is not theirs.
+  userId: passenger.userId?.toString?.() ?? String(passenger.userId || ''),
   bookingId: booking._id,
   driverId,
   driverName: driverDetails.name || socket.auth?.name || '',
@@ -854,9 +856,9 @@ export const driverAcceptRideHandler = eventHandler<any>(
           }
         );
 
-        io.to(`user:${passenger.userId.toString()}`)
-          .to(`ride:${rideId}`)
-          .emit('ride:driver-accepted', payload);
+        // Only to the rider who was accepted. Sent to the ride room as well, a
+        // rider already on the ride got the next rider's "accepted" screen.
+        io.to(`user:${passenger.userId.toString()}`).emit('ride:driver-accepted', payload);
         console.log(
           `Split accepted | passengerId: ${passenger._id} | remaining: ${remainingCount} | eta: ${estimatedArrival}min`
         );

@@ -359,7 +359,10 @@ export const recalculateSplitFares = async (
     | 'passenger_paid'
     | 'passenger_cancelled'
     | 'passenger_rejected',
-  io?: any
+  io?: any,
+  // ignoreLock: a rider left before the trip started. The riders who stay are
+  // re-priced even if the fare was already frozen at the pickup time.
+  options: { ignoreLock?: boolean } = {},
 ): Promise<boolean> => {
   // ── Acquire lock (Case 31) ──
   let locked = false;
@@ -404,7 +407,7 @@ export const recalculateSplitFares = async (
 
     const ride = await Ride.findById(rideId).lean();
     if (!ride) return true;
-    if ((ride as any).splitFareLocked) {
+    if ((ride as any).splitFareLocked && !options.ignoreLock) {
       console.log(`Split fare already locked | ride: ${rideId}`);
       return true;
     }
@@ -700,6 +703,32 @@ export const recalculateSplitFares = async (
   } finally {
     await releaseRecalculateLock(rideId);
   }
+};
+
+/**
+ * Amount to authorize on a split rider's card: the rider's fare as the ONLY
+ * rider on the ride, never less than the fare due now.
+ *
+ * When a co-rider leaves before the trip starts the fare goes back up, at most
+ * to this amount, so the hold always covers it and nobody has to authorize
+ * again. Only the fare due is captured; Stripe releases the rest of the hold.
+ */
+export const getSplitHoldAmount = async (params: {
+  fareDue: number;
+  distanceKm: number;
+  requestedSeats: number;
+  departureTime: string;
+  departureAt: Date;
+}): Promise<number> => {
+  const alone = await calcSplitPassengerFare(
+    Number(params.distanceKm) || 0,
+    Number(params.requestedSeats) || 1,
+    1,
+    0,
+    params.departureTime,
+    params.departureAt,
+  );
+  return Math.max(roundMoney(params.fareDue), roundMoney(alone.estimatedFare));
 };
 
 // ── Cancellation refund (Cases 20, 21) ──

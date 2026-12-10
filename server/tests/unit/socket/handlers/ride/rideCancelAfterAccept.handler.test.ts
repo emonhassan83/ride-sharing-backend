@@ -218,6 +218,7 @@ beforeEach(async () => {
   io = createMockIo();
   vi.mocked(getIO).mockReturnValue(io as any);
   vi.mocked(transferRideOwnership).mockResolvedValue(true);
+  vi.mocked(recalculateSplitFares).mockResolvedValue(true);
   setRestriction({});
   ack = vi.fn();
   riderSocket = createMockSocket({ userId: riderId, role: 'user' });
@@ -397,6 +398,7 @@ describe('ride:cancel-after-accept - PRIVATE ride refund window', () => {
       rideId,
       message: 'Changed plans',
       refundAmount: 25.5,
+      rideCancelled: true,
     });
     expect(notifyUserPush).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -560,41 +562,49 @@ describe('ride:cancel-after-accept - PRIVATE ride refund window', () => {
   });
 });
 
-describe('ride:cancel-after-accept - SPLIT ride', () => {
-  // now = 2026-03-20T07:00Z, departure 2026-03-23 10:00Z -> well outside the 24h split restriction
+// Client rule (Dec 2026): before the driver starts the trip a rider leaves a shared ride for free,
+// the ride goes on for the riders who stay and they are told their new fare.
+describe('ride:cancel-after-accept - SPLIT ride, trip not started', () => {
   const splitRide = (o: Doc = {}) => makeRide({ type: 'split', ...SPLIT_DEPARTURE, ...o });
+  const RECALC = [rideId, 'passenger_cancelled', expect.anything(), { ignoreLock: true }] as const;
 
-  it('split restriction boundary: exactly 24h before departure the late-cancellation rule applies', async () => {
-    freezeTime('2026-03-22T10:00:00Z'); // exactly 24h before the 23rd 10:00Z departure
-    const p1 = makePassenger();
+  /** The recalculation moves every rider who stays to `fare`. */
+  const repriceTo = (w: World, fare: number) =>
+    vi.mocked(recalculateSplitFares).mockImplementation((async () => {
+      for (const p of w.passengers) if (p.status !== 'cancelled') p.estimatedFare = fare;
+      return true;
+    }) as any);
+
+  it.each([
+    ['days before pickup', '2026-03-20T07:00:00Z'],
+    ['30 minutes before pickup, inside the refund restriction window', '2026-03-23T09:30:00Z'],
+    ['after the pickup time, the driver has not started yet', '2026-03-23T10:20:00Z'],
+  ])('%s: a rider who already paid gets everything back, no fee', async (_label, now) => {
+    freezeTime(now);
+    const p1 = makePassenger({ userId: oidStr() });
     const p2 = makePassenger({ userId: oidStr() });
     const p3 = makePassenger({ userId: oidStr() });
-    wire(makeWorld(splitRide({ rideCreatedBy: oidStr() }), [p1, p2, p3], [paidBooking(p2)]));
-    await run({ rideId, passengerId: p2._id }, asUser(p2.userId));
-    // Inside the window with other riders on board the fee is the sharing
-    // discount on the ride. These riders have none (minimum fare), so the
-    // rider gets everything back and the ride goes on.
-    expect(ack).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          refundAmount: 25.5,
-          feeAmount: 0,
-          refundReason: 'split_late_cancellation_fee',
-          rideCancelled: false,
-        }),
-      }),
-    );
-    expect(recalculateSplitFares).not.toHaveBeenCalled();
-  });
+    const { booking, payment } = paidBooking(p2);
+    const ride = splitRide({ rideCreatedBy: p1.userId });
+    wire(makeWorld(ride, [p1, p2, p3], [{ booking, payment }]));
 
-  it('split restriction boundary: one minute before the 24h limit gets the full refund', async () => {
-    freezeTime('2026-03-22T09:59:00Z');
-    const p1 = makePassenger();
-    const p2 = makePassenger({ userId: oidStr() });
-    const p3 = makePassenger({ userId: oidStr() });
-    wire(makeWorld(splitRide({ rideCreatedBy: oidStr() }), [p1, p2, p3], [paidBooking(p2)]));
     await run({ rideId, passengerId: p2._id }, asUser(p2.userId));
-    expect(refundToWallet).toHaveBeenCalledWith(p2.userId, 25.5, 'cancel_outside_refund_restriction_window', io);
+
+    expect(refundToWallet).toHaveBeenCalledWith(p2.userId, 25.5, 'cancel_split_cancelled_before_trip_start', io);
+    expect(booking).toMatchObject({ bookingStatus: 'cancelled', paymentStatus: 'refunded', refundAmount: 25.5 });
+    expect(payment).toMatchObject({ status: 'refunded', isPaid: false });
+    expect(ride.status).toBe('accepted');
+    const data = ack.mock.calls[0][0].data;
+    expect(data).toMatchObject({
+      refundAmount: 25.5,
+      feeAmount: 0,
+      feePercent: 0,
+      refundReason: 'split_cancelled_before_trip_start',
+      refundDestination: 'wallet',
+      rideCancelled: false,
+      remainingPassengers: 2,
+    });
+    expect(data).not.toHaveProperty('feeRecipient');
   });
 
   it('a non-creator rider leaves 3 riders: refunded, fares recalculated, driver told, co-riders notified', async () => {
@@ -602,12 +612,15 @@ describe('ride:cancel-after-accept - SPLIT ride', () => {
     const leaver = makePassenger({ userId: oidStr() });
     const other = makePassenger({ userId: oidStr() });
     const ride = splitRide({ rideCreatedBy: creator.userId });
-    wire(makeWorld(ride, [creator, leaver, other], [paidBooking(leaver)]));
+    const w = makeWorld(ride, [creator, leaver, other], [paidBooking(leaver)]);
+    wire(w);
+    repriceTo(w, 40);
 
     await run({ rideId, passengerId: leaver._id, reason: 'Changed plans' }, asUser(leaver.userId));
 
-    expect(refundToWallet).toHaveBeenCalledWith(leaver.userId, 25.5, 'cancel_outside_refund_restriction_window', io);
-    expect(recalculateSplitFares).toHaveBeenCalledWith(rideId, 'passenger_cancelled', io);
+    expect(refundToWallet).toHaveBeenCalledWith(leaver.userId, 25.5, 'cancel_split_cancelled_before_trip_start', io);
+    expect(recalculateSplitFares).toHaveBeenCalledWith(...RECALC);
+    expect(transferRideOwnership).not.toHaveBeenCalled();
     expect(io.payloadTo(`driver:${driverId}`, 'ride:cancelled-by-rider')).toEqual({
       rideId,
       message: 'A passenger cancelled. 2 passenger(s) remaining.',
@@ -618,7 +631,10 @@ describe('ride:cancel-after-accept - SPLIT ride', () => {
       expect(io.payloadTo(`user:${co.userId}`, 'ride:co-passenger-cancelled')).toEqual({
         rideId,
         cancelledPassengerId: leaver._id,
-        message: 'Another passenger cancelled their booking.',
+        fareChanged: true,
+        oldFare: 30,
+        newFare: 40,
+        message: 'Another passenger has cancelled. Your fare is now €40.00 (was €30.00).',
       });
     }
     expect(ride.status).toBe('accepted');
@@ -628,7 +644,7 @@ describe('ride:cancel-after-accept - SPLIT ride', () => {
       data: {
         passengerId: leaver._id,
         refundAmount: 25.5,
-        refundReason: 'outside_refund_restriction_window',
+        refundReason: 'split_cancelled_before_trip_start',
         paidAmount: 25.5,
         feeAmount: 0,
         feePercent: 0,
@@ -639,45 +655,90 @@ describe('ride:cancel-after-accept - SPLIT ride', () => {
     });
   });
 
-  it('a rider leaves a 2-rider ride -> ride cancelled, no fare recalculation', async () => {
-    const creator = makePassenger({ userId: oidStr() });
-    const leaver = makePassenger({ userId: oidStr() });
+  it('one of two riders leaves: the ride goes on and the rider who stays is told the new fare', async () => {
+    const creator = makePassenger({ userId: oidStr(), estimatedFare: 40 });
+    const leaver = makePassenger({ userId: oidStr(), estimatedFare: 40 });
     const ride = splitRide({ rideCreatedBy: creator.userId });
-    wire(makeWorld(ride, [creator, leaver], [paidBooking(leaver)]));
+    const w = makeWorld(ride, [creator, leaver], [paidBooking(leaver)]);
+    wire(w);
+    repriceTo(w, 60);
 
     await run({ rideId, passengerId: leaver._id }, asUser(leaver.userId));
 
-    expect(ride.status).toBe('cancelled');
-    expect(ride.cancellationReason).toBe('Only one passenger remaining. Ride cancelled.');
-    expect(recalculateSplitFares).not.toHaveBeenCalled();
+    expect(ride.status).toBe('accepted');
+    expect(creator.status).toBe('confirmed');
+    expect(recalculateSplitFares).toHaveBeenCalledWith(...RECALC);
+    expect(io.payloadTo(`user:${creator.userId}`, 'ride:co-passenger-cancelled')).toEqual({
+      rideId,
+      cancelledPassengerId: leaver._id,
+      fareChanged: true,
+      oldFare: 40,
+      newFare: 60,
+      message: 'Another passenger has cancelled. Your fare is now €60.00 (was €40.00).',
+    });
+    expect(notifyUserPush).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: creator.userId,
+        message: 'Fare Updated',
+        description: 'Another passenger has cancelled. Your fare is now €60.00 (was €40.00).',
+        data: {
+          type: 'CO_PASSENGER_CANCELLED',
+          rideId,
+          cancelledPassengerId: String(leaver._id),
+          oldFare: '40.00',
+          newFare: '60.00',
+        },
+      }),
+    );
+    // nobody is told the ride was cancelled
+    expect(io.emittedTo(`user:${creator.userId}`, 'ride:cancelled')).toHaveLength(0);
+    expect(io.payloadTo(`driver:${driverId}`, 'ride:cancelled-by-rider')).toEqual({
+      rideId,
+      message: 'A passenger cancelled. 1 passenger(s) remaining.',
+      passengerId: leaver._id,
+      remainingPassengers: 1,
+    });
     expect(ack).toHaveBeenCalledWith({
       success: true,
-      message: 'Ride cancelled - only one passenger remaining.',
+      message: 'Booking cancelled.',
       data: {
+        passengerId: leaver._id,
         refundAmount: 25.5,
-        refundReason: 'outside_refund_restriction_window',
+        refundReason: 'split_cancelled_before_trip_start',
         paidAmount: 25.5,
         feeAmount: 0,
         feePercent: 0,
         refundDestination: 'wallet',
-        rideCancelled: true,
+        rideCancelled: false,
+        remainingPassengers: 1,
       },
     });
   });
 
-  it('the ride creator leaves and ONE rider remains -> ride cancelled, creator-specific reason', async () => {
-    const creator = makePassenger({ userId: riderId });
-    const other = makePassenger({ userId: oidStr() });
+  it('the ride creator leaves a 2-rider ride: the ride passes to the rider who stays', async () => {
+    const creator = makePassenger({ userId: riderId, estimatedFare: 40 });
+    const other = makePassenger({ userId: oidStr(), estimatedFare: 40 });
     const ride = splitRide({ rideCreatedBy: riderId });
-    wire(makeWorld(ride, [creator, other], [paidBooking(creator)]));
+    const w = makeWorld(ride, [creator, other], [paidBooking(creator)]);
+    wire(w);
+    repriceTo(w, 60);
 
     await run({ rideId, passengerId: creator._id });
 
-    expect(ride.status).toBe('cancelled');
-    expect(ride.cancellationReason).toBe('Creator cancelled, only one passenger remaining. Ride cancelled.');
-    expect(transferRideOwnership).not.toHaveBeenCalled();
+    expect(transferRideOwnership).toHaveBeenCalledWith(rideId, riderId, io);
+    expect(ride.status).toBe('accepted');
+    expect(other.status).toBe('confirmed');
+    expect(io.payloadTo(`user:${other.userId}`, 'ride:co-passenger-cancelled')).toMatchObject({
+      fareChanged: true,
+      oldFare: 40,
+      newFare: 60,
+    });
     expect(ack).toHaveBeenCalledWith(
-      expect.objectContaining({ success: true, message: 'Ride cancelled - only one passenger remaining.' }),
+      expect.objectContaining({
+        success: true,
+        message: 'Booking cancelled.',
+        data: expect.objectContaining({ rideCancelled: false, remainingPassengers: 1 }),
+      }),
     );
   });
 
@@ -700,6 +761,43 @@ describe('ride:cancel-after-accept - SPLIT ride', () => {
     );
   });
 
+  it('the fare of the rider who stays does not change (minimum fare): told so, without "Fare Updated"', async () => {
+    const stayer = makePassenger({ userId: oidStr(), estimatedFare: 20 });
+    const leaver = makePassenger({ userId: oidStr(), estimatedFare: 20 });
+    wire(makeWorld(splitRide({ rideCreatedBy: stayer.userId }), [stayer, leaver], []));
+
+    await run({ rideId, passengerId: leaver._id }, asUser(leaver.userId));
+
+    expect(io.payloadTo(`user:${stayer.userId}`, 'ride:co-passenger-cancelled')).toEqual({
+      rideId,
+      cancelledPassengerId: leaver._id,
+      fareChanged: false,
+      message: 'Another passenger has cancelled. Your fare stays the same.',
+    });
+    expect(notifyUserPush).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: stayer.userId,
+        message: 'Co-passenger Cancelled',
+        description: 'Another passenger has cancelled. Your fare stays the same.',
+        data: { type: 'CO_PASSENGER_CANCELLED', rideId, cancelledPassengerId: String(leaver._id) },
+      }),
+    );
+  });
+
+  it('the recalculation could not run: the rider who stays is not told a fare that may be wrong', async () => {
+    vi.mocked(recalculateSplitFares).mockResolvedValue(false);
+    const stayer = makePassenger({ userId: oidStr(), estimatedFare: 40 });
+    const leaver = makePassenger({ userId: oidStr(), estimatedFare: 40 });
+    wire(makeWorld(splitRide({ rideCreatedBy: stayer.userId }), [stayer, leaver], []));
+
+    await run({ rideId, passengerId: leaver._id }, asUser(leaver.userId));
+
+    expect(io.payloadTo(`user:${stayer.userId}`, 'ride:co-passenger-cancelled')).toMatchObject({
+      fareChanged: false,
+      message: 'Another passenger has cancelled. Your fare may be updated.',
+    });
+  });
+
   it('a pending (not yet paid) rider leaving a split ride refunds nothing', async () => {
     const creator = makePassenger({ userId: oidStr() });
     const leaver = makePassenger({ userId: oidStr(), status: 'pending', estimatedFare: 0 });
@@ -712,6 +810,56 @@ describe('ride:cancel-after-accept - SPLIT ride', () => {
     expect(refundToWallet).not.toHaveBeenCalled();
     expect(Refund.create).not.toHaveBeenCalled();
     expect(ack).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ refundAmount: 0 }) }));
+  });
+
+  it('the only rider on the ride leaves: the ride is cancelled and the general policy applies', async () => {
+    freezeTime('2026-03-23T09:30:00Z'); // 30 minutes before pickup: inside the split restriction window
+    const lone = makePassenger();
+    const { booking, payment } = paidBooking(lone);
+    const ride = splitRide({ rideCreatedBy: oidStr() });
+    wire(makeWorld(ride, [lone], [{ booking, payment }]));
+
+    await run({ rideId, passengerId: lone._id });
+
+    expect(ride.status).toBe('cancelled');
+    expect(ride.cancellationReason).toBe('Last passenger cancelled');
+    expect(recalculateSplitFares).not.toHaveBeenCalled();
+    expect(refundToWallet).not.toHaveBeenCalled();
+    // `rideCancelled` tells the driver app to close the trip screen.
+    expect(io.payloadTo(`driver:${driverId}`, 'ride:cancelled-by-rider')).toEqual({
+      rideId,
+      message: 'All passengers cancelled. Ride is now cancelled.',
+      passengerId: lone._id,
+      rideCancelled: true,
+    });
+    expect(ack).toHaveBeenCalledWith({
+      success: true,
+      message: 'Ride cancelled - no other passengers.',
+      data: {
+        refundAmount: 0,
+        refundReason: 'split_refund_restricted_24h_before_pickup',
+        paidAmount: 25.5,
+        feeAmount: 25.5,
+        feePercent: 100,
+        refundDestination: null,
+        rideCancelled: true,
+      },
+    });
+  });
+
+  it('the creator, alone on the ride, leaves: cancelled with the creator-specific reason', async () => {
+    const creator = makePassenger();
+    const ride = splitRide({ rideCreatedBy: riderId });
+    wire(makeWorld(ride, [creator], [paidBooking(creator)]));
+
+    await run({ rideId, passengerId: creator._id });
+
+    expect(ride.status).toBe('cancelled');
+    expect(ride.cancellationReason).toBe('Creator cancelled, no passengers remaining');
+    expect(transferRideOwnership).not.toHaveBeenCalled();
+    expect(ack).toHaveBeenCalledWith(
+      expect.objectContaining({ success: true, message: 'Ride cancelled - no other passengers.' }),
+    );
   });
 });
 
@@ -750,36 +898,49 @@ describe('FIXED BUGS (regression tests)', () => {
   });
 
   // BUG-REPORT CANCEL-4 | high | rideCancelAfterAccept.handler.ts:316-335
-  // Split ride: when the rider's departure leaves ONE passenger, the ride is cancelled but the
-  // remaining passenger is neither cancelled, refunded nor notified (only the driver is told). That
-  // rider stays "confirmed" on a cancelled ride with their money captured. Same gap at lines 250-270
-  // for the creator branch. Fix: cancel/refund/notify the lone remaining passenger, as the
-  // driver-cancel and before-accept handlers already do.
-  it('BUG CANCEL-4: the lone remaining rider of a cancelled split ride must be told the ride is gone', async () => {
-    const leaver = makePassenger({ userId: oidStr() });
+  // A split ride was cancelled while a rider was still on it, and that rider was neither
+  // cancelled, refunded nor notified (only the driver was told). Since Dec 2026 a ride is only
+  // cancelled with a rider on it when it cannot be handed over; that rider must still be
+  // cancelled, refunded and told.
+  it('BUG CANCEL-4: a rider left on a split ride that gets cancelled must be told the ride is gone', async () => {
+    vi.mocked(transferRideOwnership).mockResolvedValue(false);
+    const creator = makePassenger();
     const lone = makePassenger({ userId: oidStr() });
-    const ride = makeRide({ type: 'split', ...SPLIT_DEPARTURE, rideCreatedBy: oidStr() });
-    wire(makeWorld(ride, [leaver, lone], [paidBooking(leaver)]));
+    const ride = makeRide({ type: 'split', ...SPLIT_DEPARTURE, rideCreatedBy: riderId });
+    wire(makeWorld(ride, [creator, lone], [paidBooking(creator)]));
 
-    await run({ rideId, passengerId: leaver._id }, asUser(leaver.userId));
+    await run({ rideId, passengerId: creator._id });
 
     expect(ride.status).toBe('cancelled');
-    expect(io.emittedTo(`user:${lone.userId}`).length).toBeGreaterThan(0);
+    expect(lone.status).toBe('cancelled');
+    expect(io.payloadTo(`user:${lone.userId}`, 'ride:cancelled')).toMatchObject({
+      rideId,
+      message: 'Ride was cancelled because not enough passengers remained.',
+    });
+    expect(recalculateSplitFares).not.toHaveBeenCalled();
   });
 });
 
-// Client rule (Dec 2026): a rider who leaves a MATCHED split ride late pays the total
-// sharing discount on the ride, the riders who stay keep their fare, the driver gets the fee.
+// Client rule (Dec 2026): once the driver has STARTED the trip, a rider who leaves a matched
+// split ride pays the total sharing discount on the ride, the riders who stay keep their fare
+// and the driver gets the fee. How long before pickup it happens does not matter.
 // Fares: day, 50 km -> 60.00 alone, 40.00 each for two, 30.00 each for three.
-describe('ride:cancel-after-accept - SPLIT ride, late cancellation fee', () => {
+describe('ride:cancel-after-accept - SPLIT ride, trip started: cancellation fee', () => {
   const stripe = new (Stripe as any)('sk_test');
   const splitRide = (o: Doc = {}) =>
-    makeRide({ type: 'split', ...SPLIT_DEPARTURE, rideCreatedBy: oidStr(), currentSurchargePercent: 30, ...o });
+    makeRide({
+      type: 'split',
+      status: 'started',
+      ...SPLIT_DEPARTURE,
+      rideCreatedBy: oidStr(),
+      currentSurchargePercent: 30,
+      ...o,
+    });
   const rider = (fare: number, km = 50, o: Doc = {}) =>
     makePassenger({ userId: oidStr(), estimatedFare: fare, estimatedDistanceKm: km, ...o });
 
-  /** Booking with a card hold (nothing captured yet), as on a split ride before pickup. */
-  const heldBooking = (p: Doc, held: number) => {
+  /** Booking with a card hold (nothing captured yet); `fare` is the part that is due. */
+  const heldBooking = (p: Doc, held: number, fare = held) => {
     const booking = mockDoc({
       _id: oidStr(),
       passengerId: String(p._id),
@@ -787,6 +948,7 @@ describe('ride:cancel-after-accept - SPLIT ride, late cancellation fee', () => {
       userId: p.userId,
       bookingStatus: 'accepted',
       paymentStatus: 'authorized',
+      totalFare: fare,
       amountPaid: 0,
       transactionId: 'pi_hold',
     });
@@ -796,7 +958,8 @@ describe('ride:cancel-after-accept - SPLIT ride, late cancellation fee', () => {
       status: 'authorized',
       isPaid: false,
       authorizedAmount: held,
-      amount: held,
+      amount: fare,
+      amountToCapture: fare,
       paymentIntentId: 'pi_hold',
       transactionId: 'txn_hold',
     });
@@ -810,7 +973,7 @@ describe('ride:cancel-after-accept - SPLIT ride, late cancellation fee', () => {
   };
 
   beforeEach(() => {
-    freezeTime('2026-03-23T07:00:00Z'); // 3h before the split departure: inside the 24h window
+    freezeTime('2026-03-23T09:50:00Z'); // 10 minutes before the pickup time, driver on the way
   });
 
   it('fee maths: sum of every rider\'s discount, limited to the cap', () => {
@@ -856,7 +1019,7 @@ describe('ride:cancel-after-accept - SPLIT ride, late cancellation fee', () => {
 
     // rider B: same fare, still on the ride; the ride is not cancelled and not recalculated
     expect(stayer).toMatchObject({ status: 'confirmed', estimatedFare: 40 });
-    expect(ride.status).toBe('accepted');
+    expect(ride.status).toBe('started');
     expect(recalculateSplitFares).not.toHaveBeenCalled();
     expect(refundToWallet).not.toHaveBeenCalled();
     expect(Refund.create).not.toHaveBeenCalled();
@@ -902,7 +1065,26 @@ describe('ride:cancel-after-accept - SPLIT ride, late cancellation fee', () => {
     );
   });
 
-  it('already paid (wallet): the fee is kept and only the rest is refunded', async () => {
+  // The card is reserved for the solo fare (60) while the fare due is 30: the fee stops at
+  // the fare, exactly as when the hold had been captured at trip start.
+  it('a hold larger than the fare: the fee is limited to the rider\'s own fare, the rest of the hold is released', async () => {
+    const leaver = rider(30);
+    const hold = heldBooking(leaver, 60, 30);
+    wire(makeWorld(splitRide(), [leaver, rider(30), rider(30)], [hold]));
+    holdCanBeCaptured(60, hold.booking);
+
+    await run({ rideId, passengerId: leaver._id }, asUser(leaver.userId));
+
+    expect(stripe.paymentIntents.capture).toHaveBeenCalledWith('pi_hold', { amount_to_capture: 3000 });
+    expect(hold.payment).toMatchObject({ status: 'paid', amount: 30, providerEarning: 30, isCancellationFee: true });
+    expect(ack).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ feeAmount: 30, totalDiscount: 90, remainingPassengers: 2 }),
+      }),
+    );
+  });
+
+  it('already paid (card captured at trip start, or wallet): the fee is kept and only the rest is refunded', async () => {
     const leaver = rider(40);
     const stayer = rider(20, 10); // short trip at the minimum fare: no discount
     const paid = paidBooking(leaver, 40, 0);
@@ -925,6 +1107,26 @@ describe('ride:cancel-after-accept - SPLIT ride, late cancellation fee', () => {
     );
   });
 
+  it('a rider who has been picked up cannot cancel: nothing is refunded, charged or changed', async () => {
+    const leaver = rider(40, 50, { status: 'picked_up' });
+    const stayer = rider(40);
+    const paid = paidBooking(leaver, 40, 0);
+    wire(makeWorld(splitRide(), [leaver, stayer], [paid]));
+
+    await run({ rideId, passengerId: leaver._id }, asUser(leaver.userId));
+
+    expect(ack).toHaveBeenCalledWith({
+      success: false,
+      code: 'CANNOT_CANCEL_AFTER_PICKUP',
+      message: 'You cannot cancel a ride after you have been picked up.',
+    });
+    expect(refundToWallet).not.toHaveBeenCalled();
+    expect(Refund.create).not.toHaveBeenCalled();
+    expect(leaver.status).toBe('picked_up');
+    expect(paid.booking.bookingStatus).not.toBe('cancelled');
+    expect(io.emittedTo(`user:${stayer.userId}`, 'ride:co-passenger-cancelled')).toHaveLength(0);
+  });
+
   it('no discount on the ride (minimum fares): hold released in full, no fee, the ride still goes on', async () => {
     const leaver = rider(20, 5);
     const stayer = rider(20, 5);
@@ -936,7 +1138,7 @@ describe('ride:cancel-after-accept - SPLIT ride, late cancellation fee', () => {
 
     expect(stripe.paymentIntents.capture).not.toHaveBeenCalled();
     expect(PaymentService.cancelAuthorizedBookingPayment).toHaveBeenCalledWith(String(hold.booking._id));
-    expect(ride.status).toBe('accepted');
+    expect(ride.status).toBe('started');
     expect(stayer.status).toBe('confirmed');
     expect(recalculateSplitFares).not.toHaveBeenCalled();
     expect(ack).toHaveBeenCalledWith(
@@ -960,16 +1162,51 @@ describe('ride:cancel-after-accept - SPLIT ride, late cancellation fee', () => {
     );
   });
 
-  it('outside the window nothing changes: hold released, fares recalculated as before', async () => {
-    freezeTime('2026-03-20T07:00:00Z'); // more than 24h before departure
-    const leaver = rider(30);
-    const hold = heldBooking(leaver, 30);
-    wire(makeWorld(splitRide(), [leaver, rider(30), rider(30)], [hold]));
+  it('the fee does not depend on the time before pickup: same fee days ahead', async () => {
+    freezeTime('2026-03-20T07:00:00Z'); // far outside any refund restriction window
+    const leaver = rider(40);
+    const paid = paidBooking(leaver, 40, 0);
+    wire(makeWorld(splitRide(), [leaver, rider(40)], [paid]));
+
+    await run({ rideId, passengerId: leaver._id }, asUser(leaver.userId));
+
+    expect(refundToWallet).not.toHaveBeenCalled();
+    expect(ack).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          feeAmount: 40,
+          refundAmount: 0,
+          refundReason: 'split_late_cancellation_fee',
+          feeRecipient: 'driver',
+          rideCancelled: false,
+        }),
+      }),
+    );
+  });
+
+  it('trip NOT started, minutes before pickup: no fee, the hold is released and the rider who stays is re-priced', async () => {
+    const leaver = rider(40);
+    const stayer = rider(40);
+    const hold = heldBooking(leaver, 40);
+    const ride = splitRide({ status: 'accepted' });
+    wire(makeWorld(ride, [leaver, stayer], [hold]));
 
     await run({ rideId, passengerId: leaver._id }, asUser(leaver.userId));
 
     expect(stripe.paymentIntents.capture).not.toHaveBeenCalled();
-    expect(PaymentService.cancelAuthorizedBookingPayment).toHaveBeenCalled();
-    expect(recalculateSplitFares).toHaveBeenCalledWith(rideId, 'passenger_cancelled', io);
+    expect(PaymentService.cancelAuthorizedBookingPayment).toHaveBeenCalledWith(String(hold.booking._id));
+    expect(Ride.updateOne).not.toHaveBeenCalled(); // no fee recorded, fares not frozen
+    expect(recalculateSplitFares).toHaveBeenCalledWith(rideId, 'passenger_cancelled', io, { ignoreLock: true });
+    expect(ride.status).toBe('accepted');
+    expect(stayer.status).toBe('confirmed');
+    const data = ack.mock.calls[0][0].data;
+    expect(data).toMatchObject({
+      feeAmount: 0,
+      refundAmount: 0,
+      refundReason: 'split_cancelled_before_trip_start',
+      rideCancelled: false,
+      remainingPassengers: 1,
+    });
+    expect(data).not.toHaveProperty('feeRecipient');
   });
 });

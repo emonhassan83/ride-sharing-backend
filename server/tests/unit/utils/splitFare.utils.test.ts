@@ -32,6 +32,7 @@ import {
   calculateCancellationRefund,
   chargeUser,
   computeSplitPoolKomistraBase,
+  getSplitHoldAmount,
   getSplitMaxMatchedRiders,
   lockSplitRideFare,
   recalculateSplitFares,
@@ -248,6 +249,45 @@ describe('calcSplitPassengerFare (one rider\'s split quote)', () => {
 
     expect(q.platformCommissionPercent).toBe(0);
     expect(q.platformCommissionAmount).toBe(0);
+  });
+});
+
+// A split rider's card is reserved for the fare of riding ALONE, so a co-rider leaving before
+// the trip starts (fare goes back up) never needs a second authorization.
+describe('getSplitHoldAmount (card hold of a split rider)', () => {
+  const at = { departureTime: '10:00', departureAt: DAY_DATE };
+
+  beforeEach(() => {
+    setSettingDocs([]);
+  });
+
+  it('a rider who joins a shared ride (fare 40) is reserved for the solo fare (60)', async () => {
+    expect(await getSplitHoldAmount({ fareDue: 40, distanceKm: 50, requestedSeats: 1, ...at })).toBe(60);
+    expect(await getSplitHoldAmount({ fareDue: 30, distanceKm: 50, requestedSeats: 1, ...at })).toBe(60);
+  });
+
+  it('a rider alone on the ride: the hold is the fare itself', async () => {
+    expect(await getSplitHoldAmount({ fareDue: 60, distanceKm: 50, requestedSeats: 1, ...at })).toBe(60);
+  });
+
+  it('never below the fare due, and the minimum fare needs no larger hold', async () => {
+    expect(await getSplitHoldAmount({ fareDue: 75, distanceKm: 50, requestedSeats: 1, ...at })).toBe(75);
+    expect(await getSplitHoldAmount({ fareDue: 20, distanceKm: 5, requestedSeats: 1, ...at })).toBe(20);
+  });
+
+  it('uses the tariff of the departure time (night fare is higher)', async () => {
+    expect(
+      await getSplitHoldAmount({ fareDue: 70, distanceKm: 100, requestedSeats: 1, departureTime: '20:29', departureAt: DAY_DATE }),
+    ).toBe(110);
+    expect(
+      await getSplitHoldAmount({ fareDue: 85, distanceKm: 100, requestedSeats: 1, departureTime: '20:30', departureAt: DAY_DATE }),
+    ).toBe(130);
+  });
+
+  it('the hold covers the fare the rider gets when the co-rider leaves', async () => {
+    const hold = await getSplitHoldAmount({ fareDue: 40, distanceKm: 50, requestedSeats: 1, ...at });
+    const alone = await calcSplitPassengerFare(50, 1, 1, 0, '10:00', DAY_DATE);
+    expect(hold).toBeGreaterThanOrEqual(alone.estimatedFare);
   });
 });
 

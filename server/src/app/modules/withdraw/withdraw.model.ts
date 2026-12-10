@@ -13,7 +13,11 @@ const withdrawSchema = new Schema<TWithdraw>(
     user: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     ride: { type: Schema.Types.ObjectId, ref: 'Ride', default: null },
     booking: { type: Schema.Types.ObjectId, ref: 'Booking', default: null },
-    payment: { type: Schema.Types.ObjectId, ref: 'Payment', default: null },
+    // No default on purpose: the unique sparse index below skips a record only
+    // when the field is absent. A stored `null` counts as a value, so a second
+    // record without a payment (split ride payout, withdrawal request) would be
+    // rejected as a duplicate.
+    payment: { type: Schema.Types.ObjectId, ref: 'Payment' },
     amount: { type: Number, required: true },
     ibanNumber: { type: String, trim: true, default: null },
     status: {

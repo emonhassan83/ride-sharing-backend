@@ -74,6 +74,7 @@ import { notifyNearbyDrivers } from '@src/app/utils/notifyDrivers.utils';
 import { mockDoc, mockQuery, oidStr } from '@tests/helpers/mongoose';
 import { createMockIo } from '@tests/helpers/socket';
 import { freezeTime } from '@tests/helpers/time';
+import { getSplitSearchEnd } from '@src/app/utils/splitSearchWindow.utils';
 
 const NOW = '2026-11-23T10:00:00Z';
 const minutesAgo = (m: number) => new Date(Date.parse(NOW) - m * 60_000);
@@ -89,6 +90,21 @@ describe('isSoloFallbackDue (unchanged rule, 1 h setting)', () => {
     [0, 300, false], // pickup reached: no conversion (cancelled by other jobs)
   ])('pickup in %i min, searched %i min -> %s', (untilMin, searchedMin, due) => {
     expect(isSoloFallbackDue(untilMin / 60, searchedMin / 60, 1)).toBe(due);
+  });
+});
+
+// The rider is told this time ("we keep looking until ..."), so it must be the
+// moment the job really converts the ride.
+describe('getSplitSearchEnd is the first moment isSoloFallbackDue is true', () => {
+  it.each([[300], [120], [90], [61], [40], [20], [10]])('booked %i minutes before pickup', (lead) => {
+    const created = new Date('2026-12-10T08:00:00Z').getTime();
+    const pickup = created + lead * 60000;
+    const end = getSplitSearchEnd(new Date(created), new Date(pickup), 1).getTime();
+    const due = (t: number) =>
+      isSoloFallbackDue((pickup - t) / 3600000, Math.max(0, (t - created) / 3600000), 1);
+
+    expect(due(Math.max(end, created) + 1000)).toBe(true);
+    if (end - 60000 > created) expect(due(end - 60000)).toBe(false);
   });
 });
 

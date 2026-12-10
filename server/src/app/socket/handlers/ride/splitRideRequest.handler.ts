@@ -10,7 +10,7 @@ import { calculateDistance } from '../../../utils/location.utils';
 import { getFareType } from '../../../utils/time.utils';
 import { roundTo2 } from '../../../utils/number.utils';
 import { getRealDistanceAndETA } from '../../../utils/maps.utils';
-import { calcSplitPassengerFare, computeSplitPoolKomistraBase, getSplitMaxMatchedRiders } from '../../../utils/splitFare.utils';
+import { calcSplitPassengerFare, computeSplitPoolKomistraBase, getSplitHoldAmount, getSplitMaxMatchedRiders } from '../../../utils/splitFare.utils';
 import { toRiderPriceView } from '../../../utils/riderPriceResponse.utils';
 import {
   acquireSplitJoinLock,
@@ -27,7 +27,9 @@ import {
   assertMinimumBookingLeadTime,
   assertSplitMinimumDistance,
   getDepartureDateTime,
+  getMatchingLastNotifyHours,
 } from '../../../utils/rideSchedule.utils';
+import { buildSplitSearchMessage } from '../../../utils/splitSearchWindow.utils';
 import { normalizeAndAssertLuggage } from '../../../utils/luggage.utils';
 
 export const joinSplitRideRequestHandler = eventHandler<any>(
@@ -276,6 +278,8 @@ export const joinSplitRideRequestHandler = eventHandler<any>(
         bookingId: booking._id.toString(),
         matchingStatus: PASSENGER_STATUS.split_matching,
         ...price,
+        // Card hold = the fare: this rider is alone on the ride for now.
+        holdAmount: fareBreakdown.estimatedFare,
         availableSeats: 0,
         departureDate,
         departureTime,
@@ -285,8 +289,12 @@ export const joinSplitRideRequestHandler = eventHandler<any>(
 
       return callback?.({
         success: true,
-        message:
-          'No matching split ride found yet. Complete payment and we will keep looking for a ride partner until 1 hour before pickup. If no partner is found by then, your ride continues as a Solo ride.',
+        // The real end of the search for THIS booking: a booking made shortly
+        // before pickup has only minutes of search, not the full window.
+        message: buildSplitSearchMessage(
+          departureDateTime,
+          await getMatchingLastNotifyHours(),
+        ),
         data: {
           rideId: null,
           passengerId: passenger._id.toString(),
@@ -460,6 +468,16 @@ export const joinSplitRideRequestHandler = eventHandler<any>(
         vatPercentage: fareBreakdown.platformVatPercent,
       });
 
+      // What a card payment reserves: the fare as the only rider, so a co-rider
+      // leaving before the trip starts never needs a second authorization.
+      const holdAmount = await getSplitHoldAmount({
+        fareDue: fareBreakdown.estimatedFare,
+        distanceKm: actualDistance,
+        requestedSeats,
+        departureTime,
+        departureAt: departureDateTime,
+      });
+
       const requestedRide = {
         rideId: null,
         intendedRideId,
@@ -467,6 +485,7 @@ export const joinSplitRideRequestHandler = eventHandler<any>(
         bookingId: booking._id.toString(),
         matchingStatus: PASSENGER_STATUS.split_matching,
         ...price,
+        holdAmount,
         availableSeats: selectedRide.totalSeats
           ? selectedRide.totalSeats - activeSeatsBeforeJoin - requestedSeats
           : 0,
