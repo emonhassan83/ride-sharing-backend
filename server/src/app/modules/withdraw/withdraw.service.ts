@@ -210,11 +210,20 @@ const getMyWithdrawsFromDB = async (
     Ride.find({
       driverId: userId,
       type: RIDE_TYPE.split,
-      status: RIDE_STATUS.completed,
-      driverEarningCredited: true,
       driverEarningAmount: { $gt: 0 },
+      $or: [
+        { status: RIDE_STATUS.completed, driverEarningCredited: true },
+        // Every rider cancelled after the trip started: the driver was paid
+        // the cancellation fees (settleCancellationFeesOnRideCancel). The
+        // profile already counts them in today's and total earning.
+        {
+          status: RIDE_STATUS.cancelled,
+          cancellationFeeSettled: true,
+          cancellationFeeSettledTo: 'driver',
+        },
+      ],
     })
-      .select('id pickup destination departureDate departureTime completedAt status driverEarningAmount')
+      .select('id pickup destination departureDate departureTime completedAt cancelledAt status driverEarningAmount')
       .lean(),
     Withdraw.find({ user: userId })
       .select('id ride payment booking status amount completedAt')
@@ -284,9 +293,13 @@ const getMyWithdrawsFromDB = async (
       rideTime: ride.departureTime,
       pickup: ride.pickup,
       destination: ride.destination,
+      // 'cancellation_fee': the fees of a ride that every rider cancelled.
+      // It is an earning, but not a completed ride.
+      earningType:
+        ride.status === RIDE_STATUS.cancelled ? 'cancellation_fee' : 'trip',
       amountEarned: Math.round((ride.driverEarningAmount || 0) * 100) / 100,
       status: withdraw?.status || null,
-      reportDate: ride.completedAt,
+      reportDate: ride.completedAt || ride.cancelledAt,
     };
   });
 
@@ -309,7 +322,11 @@ const getMyWithdrawsFromDB = async (
   // B-06: totalEarnings follows the selected filter (today/week/month/...), same as the list.
   const totalEarnings = sumEarnings(earnings);
   const lifetimeEarnings = sumEarnings(allEarnings);
-  const completedRideCount = new Set(earnings.map((item) => item.rideId)).size;
+  const completedRideCount = new Set(
+    earnings
+      .filter((item) => item.earningType !== 'cancellation_fee')
+      .map((item) => item.rideId),
+  ).size;
   const earningsList = earnings
     .slice(skip, skip + limit)
     .map(({ reportDate, ...item }) => item);

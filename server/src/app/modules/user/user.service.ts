@@ -119,9 +119,17 @@ const getAllUsersFromDB = async (query: Record<string, unknown>) => {
           $match: {
             driverId: { $in: providerIds },
             type: RIDE_TYPE.split,
-            status: RIDE_STATUS.completed,
-            driverEarningCredited: true,
             driverEarningAmount: { $gt: 0 },
+            $or: [
+              { status: RIDE_STATUS.completed, driverEarningCredited: true },
+              // Same rule as the driver's own profile below: the fees of a
+              // ride every rider cancelled were paid to the driver.
+              {
+                status: RIDE_STATUS.cancelled,
+                cancellationFeeSettled: true,
+                cancellationFeeSettledTo: 'driver',
+              },
+            ],
           },
         },
         { $group: { _id: '$driverId', total: { $sum: '$driverEarningAmount' } } },

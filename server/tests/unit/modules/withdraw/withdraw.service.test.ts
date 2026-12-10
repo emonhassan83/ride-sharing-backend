@@ -465,6 +465,92 @@ describe('WithdrawService.getMyWithdrawsFromDB (driver earnings report)', () => 
     });
   });
 
+  it('lists the cancellation fees of a split ride every rider cancelled, without counting it as a completed ride', async () => {
+    const cancelledRide = oid();
+    arrange({
+      splitRides: [
+        {
+          _id: splitRide,
+          id: 'R-SPLIT',
+          type: 'split',
+          status: 'completed',
+          driverEarningAmount: 20.59,
+          completedAt: new Date('2026-03-12T09:00:00Z'),
+          pickup: {},
+          destination: {},
+        },
+        {
+          _id: cancelledRide,
+          id: 'R-CANCELLED',
+          type: 'split',
+          status: 'cancelled',
+          driverEarningAmount: 10,
+          cancelledAt: new Date('2026-03-13T09:00:00Z'),
+          pickup: {},
+          destination: {},
+        },
+      ],
+      withdraws: [{ ride: cancelledRide, id: 'W-FEE', status: 'pending' }],
+    });
+
+    const { result } = await WithdrawService.getMyWithdrawsFromDB({}, driverId);
+
+    // Newest first: the fee is dated by the day the ride was cancelled.
+    expect(result.earningsList.map((e: any) => e.bookingReference)).toEqual(['R-CANCELLED', 'R-SPLIT']);
+    expect(result.earningsList[0]).toMatchObject({
+      id: 'W-FEE',
+      status: 'pending',
+      rideId: cancelledRide.toString(),
+      earningType: 'cancellation_fee',
+      amountEarned: 10,
+    });
+    expect(result.earningsList[1]).toMatchObject({ earningType: 'trip', amountEarned: 20.59 });
+    expect(result.totalEarnings).toBe(30.59);
+    expect(result.completedRideCount).toBe(1);
+  });
+
+  it('files a fee-only ride under the day it was cancelled', async () => {
+    const cancelled = (id: string, cancelledAt: string) => ({
+      _id: oid(),
+      id,
+      type: 'split',
+      status: 'cancelled',
+      driverEarningAmount: 10,
+      cancelledAt: new Date(cancelledAt),
+      pickup: {},
+      destination: {},
+    });
+    arrange({
+      splitRides: [
+        cancelled('R-13', '2026-03-13T09:00:00Z'),
+        cancelled('R-20', '2026-03-20T09:00:00Z'),
+      ],
+    });
+
+    const { result } = await WithdrawService.getMyWithdrawsFromDB(
+      { filter: 'specific_day', date: '2026-03-13' },
+      driverId,
+    );
+
+    expect(result.earningsList.map((e: any) => e.bookingReference)).toEqual(['R-13']);
+    expect(result.totalEarnings).toBe(10);
+    expect(result.lifetimeEarnings).toBe(20);
+    expect(result.completedRideCount).toBe(0);
+  });
+
+  it('asks the database for completed split rides and for cancelled ones whose fees went to the driver', async () => {
+    arrange({});
+
+    await WithdrawService.getMyWithdrawsFromDB({}, driverId);
+
+    const splitQuery = vi.mocked(Ride.find).mock.calls[1][0] as any;
+    expect(splitQuery).toMatchObject({ driverId, type: 'split', driverEarningAmount: { $gt: 0 } });
+    expect(splitQuery.$or).toEqual([
+      { status: 'completed', driverEarningCredited: true },
+      { status: 'cancelled', cancellationFeeSettled: true, cancellationFeeSettledTo: 'driver' },
+    ]);
+  });
+
   it('does not double count: a split ride found through a payment is excluded from payment-based earnings', async () => {
     arrange({
       payments: [payments()[0]],

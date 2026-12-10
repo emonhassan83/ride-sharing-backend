@@ -1,3 +1,23 @@
+Date/Session: 2026-12-10 (live test with two phones after the server pulled `main` 5754e23; one fix, pushed to `main`, NOT deployed)
+
+Setup: live server, Stripe test mode, debug builds of the app with the live addresses, accounts QA Rider Live, QA Rider Two and QA Driver Live, rides in Dhaka. Scripts, screenshots, recordings: `~/Samim/extra projects/splitride-live-test-2026-12-10/`. Full result list: app repo `docs/QA_ISSUES_V4.md`, section "Live test of 10 Dec".
+
+Live result: the server runs the new code. Card hold = solo fare with the reserve line; free cancel before trip start with re-pricing ("Fare Updated"); fee after trip start = total discount to the driver, the rest to the rider's wallet; every rider cancels after the start (the driver gets the first rider's fee, the ride is cancelled); a picked-up rider cannot cancel; private ride cancelled by the driver after accepting (full refund to the wallet); private ride to completion.
+
+Completed Tasks:
+- `withdraw.service` `getMyWithdrawsFromDB` (`GET /withdraw/my-withdraws`, the app's Driver Payments list): the cancellation fees of a shared ride that every rider cancelled (`status: cancelled`, `cancellationFeeSettled`, `cancellationFeeSettledTo: 'driver'`) were credited to the wallet and counted in today's earning (`user.service`) but missing from this list: live, ride SR-8110511930, home €74.40 against list €64.40. They are now listed with `earningType: 'cancellation_fee'` (completed rides: `'trip'`), dated by `cancelledAt`, summed in `totalEarnings` / `lifetimeEarnings` and left out of `completedRideCount`.
+- `user.service` `getAllUsersFromDB`: the per-driver total earning uses the same rule as the driver's own profile.
+- Tests: three cases in `tests/unit/modules/withdraw/withdraw.service.test.ts`. `npx tsc --noEmit` clean; `npm test` 1290/1290.
+
+Seen live, not changed:
+- Answer times: `driver:accept-ride` 6 to 13 s, `driver:start-trip` 2 s (private), 9 s (one split rider), 13 to 14 s (two split riders), `driver:complete-trip` 3 to 9 s. `driverStartTrip.handler` locks the fare and captures each rider's payment one after another (Stripe retrieve + capture + a transaction each) before the ack; capturing the riders at the same time would shorten it. The app's Start Ride wait was 10 s and is now 45 s.
+- The last rider on a started shared ride: the driver got the first rider's €10 fee, the last rider's €20 stayed with the platform (general policy, open client question).
+- `ride.service` monthly invoice counts completed rides only, so the fees of a ride that every rider cancelled are not in it. Client / accounting decision.
+
+Next steps: deploy (run `scripts/security/malware-scan.sh` on the server checkout first), then open Driver Payments of QA Driver Live: SR-8110511930 must be listed with €10, today's total on 10 Dec €74.40.
+
+---
+
 Date/Session: 2026-12-09, night (local end-to-end test with two phones and Stripe test mode; the fixes it produced; NOT deployed)
 
 Setup: this server on port 8090 with `splitride_e2e_local` and the Stripe test key, worker, Redis 6380, rider and driver phone over USB, scripted socket clients for the other riders. Scripts, logs, screenshots: `~/Samim/extra projects/splitride-local-test-2026-12-09/`. Results per issue: app repo `docs/QA_ISSUES_V4.md`, section "Local test of 9 Dec (night)".
