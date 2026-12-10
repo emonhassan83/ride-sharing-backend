@@ -3,6 +3,7 @@ import { Message } from '../../../modules/messages/messages.model';
 import { callbackFn } from '../../../utils/callbackFn';
 import { TSocket } from '../../interface/index.interface';
 import eventHandler from '../../utils/eventHandler';
+import { userRooms } from '../../utils/userRooms';
 
 export const editMessageHandler = eventHandler(
   async (socket: TSocket, { messageId, payload }: any, callback: any) => {
@@ -36,7 +37,7 @@ export const editMessageHandler = eventHandler(
         .populate('receiver', 'name profileImage _id');
 
       socket.emit('message-updated', populated);
-      socket.to(message.receiver.toString()).emit('message-updated', populated);
+      socket.to(userRooms(message.receiver)).emit('message-updated', populated);
 
       callbackFn(callback, {
         success: true,

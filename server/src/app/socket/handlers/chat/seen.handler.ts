@@ -5,6 +5,7 @@ import { Chat } from '../../../modules/chat/chat.models';
 import { chatService } from '../../../modules/chat/chat.service';
 import { Types } from 'mongoose';
 import { callbackFn } from '../../../utils/callbackFn';
+import { userRooms } from '../../utils/userRooms';
 import { Message } from '../../../modules/messages/messages.model';
 import {
   clearPendingChatPushBatch,
@@ -50,14 +51,14 @@ export const seenHandler = eventHandler(async (socket: TSocket, { chatId }: any,
     await Promise.all(
       participantIds.map(async (participantId) => {
         // update to chat user
-        socket.to(participantId).emit('chat-list', updatedSingleChat);
+        socket.to(userRooms(participantId)).emit('chat-list', updatedSingleChat);
 
         // Unread count update
         const unreadCount = await Message.countDocuments({
           receiver: participantId,
           seen: false,
         });
-        socket.to(participantId).emit('new-notifications', unreadCount);
+        socket.to(userRooms(participantId)).emit('new-notifications', unreadCount);
       })
     );
 

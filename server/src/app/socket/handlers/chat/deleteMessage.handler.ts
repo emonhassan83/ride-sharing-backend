@@ -1,6 +1,7 @@
 // src/app/socket/handlers/chat/deleteMessage.handler.ts
 import { TSocket } from '../../interface/index.interface';
 import eventHandler from '../../utils/eventHandler';
+import { userRooms } from '../../utils/userRooms';
 import { Message } from '../../../modules/messages/messages.model';
 import { callbackFn } from '../../../utils/callbackFn';
 import { getIO } from '../../socket.init';
@@ -58,7 +59,7 @@ export const deleteMessageHandler = eventHandler(
 
       // 2. receiver sent notification
       socket
-        .to(message.receiver.toString())
+        .to(userRooms(message.receiver))
         .emit('message-deleted', {
           success: true,
           message: 'A message was deleted',

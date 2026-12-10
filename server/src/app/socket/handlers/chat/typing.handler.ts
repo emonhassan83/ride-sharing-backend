@@ -1,6 +1,7 @@
 // src/app/socket/handlers/chat/typing.handler.ts
 import { TSocket } from '../../interface/index.interface';
 import eventHandler from '../../utils/eventHandler';
+import { userRooms } from '../../utils/userRooms';
 import { Chat } from '../../../modules/chat/chat.models';
 import { User } from '../../../modules/user/user.model';
 import { callbackFn } from '../../../utils/callbackFn';
@@ -52,7 +53,7 @@ export const typingHandler = eventHandler<any>(
 
       if (otherUserId) {
         // others user sent typing event
-        socket.to(otherUserId).emit('typing', {
+        socket.to(userRooms(otherUserId)).emit('typing', {
           success: true,
           message: `${userName} is typing...`,
           data: {

@@ -6,6 +6,7 @@ import httpStatus from 'http-status'
 import { TChat } from '../chat/chat.interface'
 import { chatService } from '../chat/chat.service'
 import { getIO } from '../../socket/socket.init'
+import { userRooms } from '../../socket/utils/userRooms'
 import ApiError from '../../errors/ApiError'
 
 const requesterOf = (req: Request) => ({ userId: req.user.userId, role: req.user.role })
@@ -91,8 +92,8 @@ const seenMessage = catchAsync(async (req: Request, res: Response) => {
 
   // To the two users only: io.emit broadcast both chat lists to every socket.
   const io = getIO()
-  io.to(user1.toString()).emit(user1Chat, ChatListUser1)
-  io.to(user2.toString()).emit(user2Chat, ChatListUser2)
+  io.to(userRooms(user1)).emit(user1Chat, ChatListUser1)
+  io.to(userRooms(user2)).emit(user2Chat, ChatListUser2)
 
   sendResponse(res, {
     code: 200,

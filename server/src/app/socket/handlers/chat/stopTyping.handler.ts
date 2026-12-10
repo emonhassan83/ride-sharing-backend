@@ -1,6 +1,7 @@
 // src/app/socket/handlers/chat/stopTyping.handler.ts
 import { TSocket } from '../../interface/index.interface';
 import eventHandler from '../../utils/eventHandler';
+import { userRooms } from '../../utils/userRooms';
 import { Chat } from '../../../modules/chat/chat.models';
 import { User } from '../../../modules/user/user.model';
 import { callbackFn } from '../../../utils/callbackFn';
@@ -46,7 +47,7 @@ export const stopTypingHandler = eventHandler<any>(
 
       if (otherUserId) {
         // other user sent stop typing event
-        socket.to(otherUserId).emit('stopTyping', {
+        socket.to(userRooms(otherUserId)).emit('stopTyping', {
           success: true,
           message: `${userName} stopped typing`,
           data: {

@@ -4,6 +4,7 @@ import { TMessages } from './messages.interface'
 import { Chat } from '../chat/chat.models'
 import { chatService } from '../chat/chat.service'
 import { getIO } from '../../socket/socket.init'
+import { userRooms } from '../../socket/utils/userRooms'
 import mongoose from 'mongoose'
 import { Message } from './messages.model'
 import ApiError from '../../errors/ApiError'
@@ -109,7 +110,7 @@ const createMessages = async (payload: TMessages) => {
   if (io) {
     const senderMessage = `new-message::${result.chat.toString()}`
     io.to(`chat:${result.chat.toString()}`).emit(senderMessage, result)
-    io.to(receiverIdStr).emit('new-message', result)
+    io.to(userRooms(receiverIdStr)).emit('new-message', result)
 
     const [ChatListSender, ChatListReceiver] = await Promise.all([
       chatService.getMyChatList(result.sender.toString(), {}),
@@ -117,11 +118,11 @@ const createMessages = async (payload: TMessages) => {
     ])
 
     // ✅ সঠিক user কে সঠিক chat list পাঠাও
-    io.to(result.sender.toString()).emit(
+    io.to(userRooms(result.sender)).emit(
       `chat-list::${result.sender.toString()}`,
       ChatListSender,
     )
-    io.to(result.receiver.toString()).emit(
+    io.to(userRooms(result.receiver)).emit(
       `chat-list::${result.receiver.toString()}`,
       ChatListReceiver,
     )
@@ -132,11 +133,11 @@ const createMessages = async (payload: TMessages) => {
       Message.countDocuments({ receiver: result.receiver, seen: false }),
     ])
 
-    io.to(result.sender.toString()).emit(
+    io.to(userRooms(result.sender)).emit(
       `new-notifications::${result.sender.toString()}`,
       senderUnread,
     )
-    io.to(result.receiver.toString()).emit(
+    io.to(userRooms(result.receiver)).emit(
       `new-notifications::${result.receiver.toString()}`,
       receiverUnread,
     )

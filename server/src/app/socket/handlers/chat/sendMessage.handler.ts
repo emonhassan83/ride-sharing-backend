@@ -7,6 +7,7 @@ import httpStatus from 'http-status';
 import { callbackFn } from '../../../utils/callbackFn';
 import { Message } from '../../../modules/messages/messages.model';
 import { getIO } from '../../socket.init';
+import { userRooms } from '../../utils/userRooms';
 import {
   enqueueChatPushNotification,
   isUserActiveInChat,
@@ -95,7 +96,7 @@ export const sendMessageHandler = eventHandler(
       const io = getIO();
       // emit to users (both user room and chat room)
       socket.emit('new-message', populated);
-      io.to(finalReceiverId).emit('new-message', populated);
+      io.to(userRooms(finalReceiverId)).emit('new-message', populated);
       io.to(`chat:${chat._id.toString()}`).emit(
         `new-message::${chat._id.toString()}`,
         populated
@@ -107,14 +108,14 @@ export const sendMessageHandler = eventHandler(
         chatService.getMyChatList(finalReceiverId, {}),
       ]);
       socket.emit('chat-list', senderChatList);
-      io.to(finalReceiverId).emit('chat-list', receiverChatList);
+      io.to(userRooms(finalReceiverId)).emit('chat-list', receiverChatList);
 
       // unread notification
       const unreadCount = await Message.countDocuments({
         receiver: finalReceiverId,
         seen: false,
       });
-      io.to(finalReceiverId).emit('new-notifications', unreadCount);
+      io.to(userRooms(finalReceiverId)).emit('new-notifications', unreadCount);
 
       // 7. Push Bypass Check + Redis Buffer + BullMQ Debounced Batch Push
       if (!receiverActiveInChat) {
