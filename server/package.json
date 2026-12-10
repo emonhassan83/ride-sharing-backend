@@ -4,6 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || exit 0",
     "build": "tsc",
     "start": "node dist/server.js",
     "seeder": "ts-node src/app/seeder/seed.ts",
