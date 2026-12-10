@@ -53,6 +53,8 @@ import { normalizeLanguage, translateText } from '../i18n/i18n';
 import ApiError from '../errors/ApiError';
 import { recordAppError } from '../modules/liveLogs/liveLogs.utils';
 import { getCancellationQuote } from '../utils/cancellationQuote.utils';
+import { buildRideState, findActiveRide } from './utils/rideState';
+import { USER_ROLE } from '../modules/user/user.constant';
 
 const cancelQuoteHandler = eventHandler<any>(async (socket, data, callback) => {
   const quote = await getCancellationQuote({
@@ -64,6 +66,21 @@ const cancelQuoteHandler = eventHandler<any>(async (socket, data, callback) => {
     success: true,
     message: 'Cancellation quote retrieved successfully',
     data: quote,
+  });
+});
+
+/**
+ * `ride:get-state`: the same snapshot the server sends as `ride:state` after a
+ * (re)connect, on demand. `data` is null when the user has no active ride.
+ */
+const rideGetStateHandler = eventHandler<any>(async (socket, _data, callback) => {
+  const userId = socket.auth?._id?.toString() as string;
+  const role = socket.auth?.role;
+  const active = await findActiveRide(userId, role === USER_ROLE.provider);
+  callback?.({
+    success: true,
+    message: active ? 'Ride state retrieved successfully' : 'No active ride',
+    data: active ? await buildRideState(userId, role, active, 'request') : null,
   });
 });
 
@@ -258,6 +275,9 @@ export const registerSocketEvents = (socket: Socket) => {
   // B-04: the real fee/refund before the rider confirms a cancellation.
   tSocket.on('ride:cancel-quote', (data, callback) =>
     cancelQuoteHandler.call(tSocket, data, callback)
+  );
+  tSocket.on('ride:get-state', (data, callback) =>
+    rideGetStateHandler.call(tSocket, data, callback)
   );
   tSocket.on('ride:submit-rating', (data, callback) =>
     submitRatingHandler.call(tSocket, data, withAckLog('ride:submit-rating', tSocket, callback))

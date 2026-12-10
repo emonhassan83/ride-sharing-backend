@@ -41,6 +41,9 @@ vi.mock('@src/app/modules/vehicle/vehicle.model', async () => {
 vi.mock('@src/app/modules/passenger/passenger.service', () => ({
   PassengerService: { getDriverRideRequest: vi.fn() },
 }));
+vi.mock('@src/app/modules/ride/ride.service', () => ({
+  RideService: { getRideById: vi.fn() },
+}));
 
 import initializeSocketIO from '@src/app/socket/socket.init';
 import registerSocketEvents from '@src/app/socket/socket.event';
@@ -48,6 +51,7 @@ import { User } from '@src/app/modules/user/user.model';
 import { Ride } from '@src/app/modules/ride/ride.model';
 import { Passenger } from '@src/app/modules/passenger/passenger.model';
 import { PassengerService } from '@src/app/modules/passenger/passenger.service';
+import { RideService } from '@src/app/modules/ride/ride.service';
 import { fakeRedis } from '@tests/helpers/fakeRedis';
 import { mockQuery, oidStr } from '@tests/helpers/mongoose';
 
@@ -104,6 +108,9 @@ beforeEach(() => {
   vi.mocked(registerSocketEvents).mockImplementation((socket: any) => {
     socket.on('driver:go-online', () => handled.push('driver:go-online'));
   });
+  vi.mocked(RideService.getRideById).mockImplementation(
+    async (rideId: string) => ({ _id: rideId, status: 'accepted', passengers: [] }) as any,
+  );
   vi.mocked(PassengerService.getDriverRideRequest).mockResolvedValue([
     { _id: 'p1', rideId: { _id: 'r1', type: 'private' } },
   ] as any);
@@ -239,5 +246,78 @@ describe('plan P0.2: the active ride room is rejoined without waiting for the dr
 
     const rideRooms = [...io.sockets.adapter.rooms.keys()].filter((r: string) => r.startsWith('ride:'));
     expect(rideRooms).toEqual([]);
+  });
+});
+
+describe('ride:state snapshot on (re)connect', () => {
+  it('a driver with an active ride gets exactly one ride:state with the full ride', async () => {
+    const driverId = oidStr();
+    const rideId = oidStr();
+    vi.mocked(User.findById).mockReturnValue(mockQuery({ _id: driverId, isOnline: true }) as any);
+    vi.mocked(Ride.findOne).mockReturnValue(mockQuery({ _id: rideId }) as any);
+    await startServer((srv) => initializeSocketIO(srv));
+
+    client = connectRawClient(port, { userId: driverId, role: 'provider' });
+    await client.connected;
+    await wait(200);
+
+    const states = client.eventsNamed('ride:state');
+    expect(states).toHaveLength(1);
+    expect(states[0]).toMatchObject({
+      rideId,
+      role: 'driver',
+      reason: 'connect',
+      status: 'accepted',
+      ride: { _id: rideId, status: 'accepted' },
+    });
+    expect(typeof states[0].serverTime).toBe('string');
+    expect(RideService.getRideById).toHaveBeenCalledWith(rideId, { userId: driverId, role: 'provider' });
+  });
+
+  it('a rider gets their own passenger id and status in the snapshot', async () => {
+    const riderId = oidStr();
+    const rideId = oidStr();
+    const passengerId = oidStr();
+    vi.mocked(Passenger.findOne).mockReturnValue(
+      mockQuery({ _id: passengerId, rideId, status: 'driver_arrived' }) as any,
+    );
+    await startServer((srv) => initializeSocketIO(srv));
+
+    client = connectRawClient(port, { userId: riderId, role: 'user' });
+    await client.connected;
+    await wait(200);
+
+    expect(client.eventsNamed('ride:state')).toEqual([
+      expect.objectContaining({ rideId, role: 'rider', passengerId, passengerStatus: 'driver_arrived' }),
+    ]);
+  });
+
+  it('no active ride: no ride:state is sent', async () => {
+    const riderId = oidStr();
+    vi.mocked(Passenger.findOne).mockReturnValue(mockQuery(null) as any);
+    await startServer((srv) => initializeSocketIO(srv));
+
+    client = connectRawClient(port, { userId: riderId, role: 'user' });
+    await client.connected;
+    await wait(150);
+
+    expect(client.eventsNamed('ride:state')).toEqual([]);
+    expect(RideService.getRideById).not.toHaveBeenCalled();
+  });
+
+  it('a failing snapshot is logged and the socket stays connected', async () => {
+    const riderId = oidStr();
+    const rideId = oidStr();
+    vi.mocked(Passenger.findOne).mockReturnValue(mockQuery({ rideId, status: 'pending' }) as any);
+    vi.mocked(RideService.getRideById).mockRejectedValue(new Error('db down'));
+    let io: any;
+    await startServer((srv) => (io = initializeSocketIO(srv)));
+
+    client = connectRawClient(port, { userId: riderId, role: 'user' });
+    await client.connected;
+    await wait(150);
+
+    expect(client.eventsNamed('ride:state')).toEqual([]);
+    expect(io.sockets.adapter.rooms.get(`ride:${rideId}`)?.size).toBe(1);
   });
 });

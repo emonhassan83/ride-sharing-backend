@@ -1,0 +1,25 @@
+# Development override: live reload for server and worker.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build
+#
+# It swaps the production images for Dockerfile.dev (ts-node-dev / nodemon),
+# mounts server/src and sets NODE_ENV=development (mock OTPs, no real
+# SMS). Never use it on a public server: every file change restarts the process
+# and drops every connected socket.
+
+services:
+  worker:
+    build:
+      context: ./worker
+      dockerfile: Dockerfile.dev
+    environment:
+      NODE_ENV: development
+
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile.dev
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./server/src:/app/src

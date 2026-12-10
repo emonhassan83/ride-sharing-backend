@@ -5,42 +5,13 @@ import onlineUsers from './utils/onlineUsers';
 import { TSocket } from './interface/index.interface';
 import registerSocketEvents from './socket.event';
 import { User } from '../modules/user/user.model';
-import { Passenger } from '../modules/passenger/passenger.model';
-import { Ride } from '../modules/ride/ride.model';
 import { USER_ROLE } from '../modules/user/user.constant';
-import { PASSENGER_STATUS } from '../modules/passenger/passenger.constant';
-import { RIDE_STATUS } from '../modules/ride/ride.constant';
 import { getRedisClient } from '../config/redis.config';
 import { Vehicle } from '../modules/vehicle/vehicle.model';
 import { syncDriverState } from './utils/driverSync';
 import { recordAppError } from '../modules/liveLogs/liveLogs.utils';
 import { logSocketConnected, logSocketDisconnected } from './utils/socketDiagnostics';
-
-const ACTIVE_PASSENGER_STATUSES = [
-  PASSENGER_STATUS.pending,
-  PASSENGER_STATUS.confirmed,
-  PASSENGER_STATUS.driver_arrived,
-  PASSENGER_STATUS.in_progress,
-  PASSENGER_STATUS.picked_up,
-];
-const ACTIVE_DRIVER_RIDE_STATUSES = [RIDE_STATUS.pending, RIDE_STATUS.accepted, RIDE_STATUS.started];
-
-/**
- * The ride room this user should be in after (re)connecting, or null.
- * Rider: their active passenger record. Driver: their active ride.
- */
-const findActiveRideRoom = async (userId: string, isDriver: boolean): Promise<string | null> => {
-  if (isDriver) {
-    const ride = await Ride.findOne({ driverId: userId, status: { $in: ACTIVE_DRIVER_RIDE_STATUSES } })
-      .select('_id')
-      .lean();
-    return ride?._id ? `ride:${ride._id}` : null;
-  }
-  const passenger = await Passenger.findOne({ userId, status: { $in: ACTIVE_PASSENGER_STATUSES } })
-    .select('rideId')
-    .lean();
-  return passenger?.rideId ? `ride:${passenger.rideId}` : null;
-};
+import { emitRideState, findActiveRide } from './utils/rideState';
 
 let ioInstance: Server | null = null;
 
@@ -99,11 +70,15 @@ const initializeSocketIO = (server: HttpServer) => {
       // Started now, in parallel with the driver restore below, and joined the
       // moment it resolves: ride-room events sent while the restore and the
       // pending-request replay are still running reach this socket too.
-      const rejoinRideRoom = findActiveRideRoom(userId, isDriver).then((room) => {
-        if (room && tSocket.connected) {
-          tSocket.join(room);
-          console.log(`✅ ${isDriver ? 'Driver' : 'Rider'} rejoined room: ${room}`);
-        }
+      const rejoinRideRoom = findActiveRide(userId, isDriver).then((active) => {
+        if (!active || !tSocket.connected) return;
+        const room = `ride:${active.rideId}`;
+        tSocket.join(room);
+        console.log(`✅ ${isDriver ? 'Driver' : 'Rider'} rejoined room: ${room}`);
+        // One full snapshot per (re)connect, after the room join so nothing
+        // emitted to the room from now on is missed. Not awaited: building it
+        // must not delay the rest of the setup, and its failure is only logged.
+        void emitRideState(tSocket, userId, userRole, active);
       });
       // Observed below; this only stops an "unhandled rejection" before then.
       rejoinRideRoom.catch(() => {});

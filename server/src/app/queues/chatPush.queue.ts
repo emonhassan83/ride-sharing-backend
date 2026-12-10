@@ -267,6 +267,14 @@ export const enqueueChatPushNotification = async (params: {
   return { bypassed: false, queued: true };
 };
 
+/** Graceful shutdown: let the active job finish, stop polling, close the queue. */
+export const closeChatPush = async (): Promise<void> => {
+  await _chatPushWorker?.close().catch(() => undefined);
+  await _chatPushQueue?.close().catch(() => undefined);
+  _chatPushWorker = null;
+  _chatPushQueue = null;
+};
+
 export const initChatPushWorker = (): Worker => {
   if (_chatPushWorker) {
     return _chatPushWorker;

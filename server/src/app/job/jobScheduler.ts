@@ -6,185 +6,91 @@ import { checkNoShowPassengers } from './noShowPassengers.job';
 import { syncDriverLocationsToDb } from './driverLocationSync.job';
 import { checkSplitFareLock } from './splitFareLock.job';
 import { checkSplitRidePendingMatches } from './splitRidePendingMatch.job';
-import os from 'os';
-import mongoose from 'mongoose';
 import { notifyOverdueAcceptedRides } from './overdueRide.job';
 import { getRideTimeZone } from '../utils/rideSchedule.utils';
+import {
+  INSTANCE_ID,
+  ownsBackgroundJobs,
+  startInstanceHeartbeat,
+  stopInstanceHeartbeat,
+} from './jobOwnership';
 
-const INSTANCE_ID = `${os.hostname()}:${process.pid}`;
-const INSTANCE_TTL_MS = 3 * 60 * 1000;
+type TTask = { stop: () => unknown };
+
+const tasks: TTask[] = [];
+const running = new Set<string>();
 
 /**
- * Background jobs act on every ride in the database, and their socket events
- * only reach clients connected to the process that ran them. A second server
- * pointed at the same database (a developer machine, a staging copy) therefore
- * steals ride dispatches and, with a different TIME_ZONE, expires rides early.
- * Each instance registers itself here and reports any other live instance.
+ * Registers one cron job. It runs only on the instance that owns the job lease
+ * (see jobOwnership.ts) and never overlaps with its own previous run.
  */
-async function reportOtherJobRunners(timezone: string) {
-  const db = mongoose.connection.db;
-  if (!db) return;
-  const instances = db.collection<{ _id: string; timeZone: string; seenAt: Date }>(
-    'serverinstances',
+const schedule = (name: string, expression: string, timezone: string, job: () => Promise<unknown>) => {
+  const task = cron.schedule(
+    expression,
+    async () => {
+      if (!ownsBackgroundJobs() || running.has(name)) return;
+      running.add(name);
+      try {
+        await job();
+      } catch (err) {
+        console.error(`❌ ${name} job error:`, err);
+      } finally {
+        running.delete(name);
+      }
+    },
+    { timezone },
   );
-  const now = new Date();
-  await instances.updateOne(
-    { _id: INSTANCE_ID },
-    { $set: { timeZone: timezone, seenAt: now } },
-    { upsert: true },
-  );
-  const cutoff = new Date(now.getTime() - INSTANCE_TTL_MS);
-  await instances.deleteMany({ seenAt: { $lt: cutoff } });
-  const others = await instances.find({ _id: { $ne: INSTANCE_ID } }).toArray();
-  if (others.length) {
-    console.error(
-      `🚨 ${others.length} other server instance(s) run background jobs on this database: ` +
-        others.map((o) => `${o._id} (TIME_ZONE ${o.timeZone})`).join(', ') +
-        `. Point development servers at their own database or set DISABLE_BACKGROUND_JOBS=true.`,
-    );
-  }
-}
+  tasks.push(task);
+};
 
-let locationJobRunning = false;
-let noDriverJobRunning = false;
-let noShowJobRunning = false;
-let locationSyncJobRunning = false;
-let splitFareLockJobRunning = false;
-let splitRidePendingMatchJobRunning = false;
-let overdueRideJobRunning = false;
-
-export function startBackgroundJobs() {
+export async function startBackgroundJobs(): Promise<void> {
   const timezone = getRideTimeZone();
-  if (String(process.env.DISABLE_BACKGROUND_JOBS || '').toLowerCase() === 'true') {
-    console.warn('⏸️  Background jobs are disabled on this instance (DISABLE_BACKGROUND_JOBS=true).');
+  const disabled = String(process.env.DISABLE_BACKGROUND_JOBS || '').toLowerCase() === 'true';
+
+  // Every instance registers itself, also one that does not run jobs.
+  await startInstanceHeartbeat({ timeZone: timezone, jobsEnabled: !disabled });
+
+  if (disabled) {
+    console.warn(`⏸️  Background jobs are disabled on this instance ${INSTANCE_ID} (DISABLE_BACKGROUND_JOBS=true).`);
     return;
   }
 
-  reportOtherJobRunners(timezone).catch(() => undefined);
-  cron.schedule('* * * * *', () => {
-    reportOtherJobRunners(timezone).catch(() => undefined);
-  });
+  console.log(`🕒 Starting background jobs on ${INSTANCE_ID} (TIME_ZONE: ${timezone})...`);
 
-  console.log(`🕒 Starting background jobs (TIME_ZONE: ${timezone})...`);
+  schedule('Location history', '*/2 * * * *', timezone, batchInsertLocationHistory);
+  // Poll every minute; the re-notify interval comes from settings.
+  schedule('No-driver', '* * * * *', timezone, checkNoDriverFound);
+  schedule('No-show', '*/30 * * * * *', timezone, checkNoShowPassengers);
+  schedule('Split fare lock', '*/30 * * * * *', timezone, checkSplitFareLock);
+  // Every minute: needed for the 1 h solo fallback window.
+  schedule('Split pending match', '* * * * *', timezone, checkSplitRidePendingMatches);
+  schedule('Driver location sync', '*/5 * * * *', timezone, syncDriverLocationsToDb);
+  // Accepted rides the driver never started.
+  schedule('Overdue ride', '*/5 * * * *', timezone, notifyOverdueAcceptedRides);
 
-  // 1. Location history (every 2 min)
-  cron.schedule(
-    '*/2 * * * *',
-    async () => {
-      if (locationJobRunning) return;
-      locationJobRunning = true;
-      try {
-        await batchInsertLocationHistory();
-      } catch (err) {
-        console.error('❌ Location job error:', err);
-      } finally {
-        locationJobRunning = false;
-      }
-    },
-    { timezone },
+  console.log(
+    `✅ Background jobs scheduled (TIME_ZONE: ${timezone}). ` +
+      (ownsBackgroundJobs()
+        ? `This instance ${INSTANCE_ID} runs them.`
+        : `This instance ${INSTANCE_ID} is on standby until it gets the job lease.`),
   );
+}
 
-  // 2. No driver job (poll every 1 min; re-notify interval comes from settings)
-  cron.schedule(
-    '* * * * *',
-    async () => {
-      if (noDriverJobRunning) return;
-      noDriverJobRunning = true;
-      try {
-        await checkNoDriverFound();
-      } catch (err) {
-        console.error('❌ No-driver job error:', err);
-      } finally {
-        noDriverJobRunning = false;
-      }
-    },
-    { timezone },
-  );
-
-  // 3. No-show job (every 30 sec)
-  cron.schedule(
-    '*/30 * * * * *',
-    async () => {
-      if (noShowJobRunning) return;
-      noShowJobRunning = true;
-      try {
-        await checkNoShowPassengers();
-      } catch (err) {
-        console.error('❌ No-show job error:', err);
-      } finally {
-        noShowJobRunning = false;
-      }
-    },
-    { timezone },
-  );
-
-  // 4. Split fare lock (every 30 sec)
-  cron.schedule(
-    '*/30 * * * * *',
-    async () => {
-      if (splitFareLockJobRunning) return;
-      splitFareLockJobRunning = true;
-      try {
-        await checkSplitFareLock();
-      } catch (err) {
-        console.error('Split fare lock job error:', err);
-      } finally {
-        splitFareLockJobRunning = false;
-      }
-    },
-    { timezone },
-  );
-
-  // 5. Split pending matching (every 1 min — needed for 1h solo fallback window)
-  cron.schedule(
-    '* * * * *',
-    async () => {
-      if (splitRidePendingMatchJobRunning) return;
-      splitRidePendingMatchJobRunning = true;
-      try {
-        await checkSplitRidePendingMatches();
-      } catch (err) {
-        console.error('Split pending match job error:', err);
-      } finally {
-        splitRidePendingMatchJobRunning = false;
-      }
-    },
-    { timezone },
-  );
-
-  // 6. Driver location sync (every 5 min)
-  cron.schedule(
-    '*/5 * * * *',
-    async () => {
-      if (locationSyncJobRunning) return;
-      locationSyncJobRunning = true;
-      try {
-        await syncDriverLocationsToDb();
-      } catch (err) {
-        console.error('❌ Driver location sync error:', err);
-      } finally {
-        locationSyncJobRunning = false;
-      }
-    },
-    { timezone },
-  );
-
-  // 7. Accepted rides the driver never started (every 5 min)
-  cron.schedule(
-    '*/5 * * * *',
-    async () => {
-      if (overdueRideJobRunning) return;
-      overdueRideJobRunning = true;
-      try {
-        await notifyOverdueAcceptedRides();
-      } catch (err) {
-        console.error('❌ Overdue ride job error:', err);
-      } finally {
-        overdueRideJobRunning = false;
-      }
-    },
-    { timezone },
-  );
-
-  console.log(`✅ Background jobs are now running (TIME_ZONE: ${timezone})`);
+/** Graceful shutdown: stop the schedules, wait for running jobs, free the lease. */
+export async function stopBackgroundJobs(waitMs = 5_000): Promise<void> {
+  for (const task of tasks.splice(0)) {
+    try {
+      await task.stop();
+    } catch {
+      /* already stopped */
+    }
+  }
+  const deadline = Date.now() + waitMs;
+  while (running.size > 0 && Date.now() < deadline) {
+    await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+  if (running.size > 0) {
+    console.warn(`[jobs] Still running at shutdown: ${[...running].join(', ')}`);
+  }
+  await stopInstanceHeartbeat();
 }
