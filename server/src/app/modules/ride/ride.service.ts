@@ -6,6 +6,7 @@ import QueryBuilder from '../../builder/QueryBuilder';
 import { RIDE_STATUS, RIDE_TYPE } from './ride.constant';
 import { Passenger } from '../passenger/passenger.model';
 import {
+  BOARDED_PASSENGER_STATUSES,
   DRIVER_CANCEL_BLOCKING_PASSENGER_STATUSES,
   PASSENGER_STATUS,
   PAYMENT_STATUS,
@@ -816,20 +817,37 @@ const getDriverRides = async (
   }
 
   // Boarding state, so the driver app can hide Cancel before the server refuses
-  // it. Counted over every passenger of the ride with the same statuses that
-  // driver:cancel-ride rejects (CANNOT_CANCEL_AFTER_PICKUP), not only the ones
-  // listed here.
+  // it. Counted over every passenger of the ride, not only the ones listed
+  // here. `delivered` uses the statuses that driver:cancel-ride rejects
+  // (CANNOT_CANCEL_AFTER_DROP_OFF).
   const boardedCounts = await Passenger.aggregate([
     {
       $match: {
         rideId: { $in: rideIds },
-        status: { $in: DRIVER_CANCEL_BLOCKING_PASSENGER_STATUSES },
+        status: { $in: BOARDED_PASSENGER_STATUSES },
       },
     },
-    { $group: { _id: '$rideId', count: { $sum: 1 } } },
+    {
+      $group: {
+        _id: '$rideId',
+        count: { $sum: 1 },
+        delivered: {
+          $sum: {
+            $cond: [
+              { $in: ['$status', DRIVER_CANCEL_BLOCKING_PASSENGER_STATUSES] },
+              1,
+              0,
+            ],
+          },
+        },
+      },
+    },
   ]);
   const boardedByRide = new Map<string, number>(
     boardedCounts.map((row: any) => [String(row._id), Number(row.count) || 0]),
+  );
+  const deliveredByRide = new Map<string, number>(
+    boardedCounts.map((row: any) => [String(row._id), Number(row.delivered) || 0]),
   );
 
   const passengerDetailsByRide = new Map<string, any[]>();
@@ -858,7 +876,8 @@ const getDriverRides = async (
       passengers: passengerMap.get(rideKey) || [],
       passengerDetails: passengerDetailsByRide.get(rideKey) || [],
       pickedUpCount,
-      canDriverCancel: pickedUpCount === 0,
+      // Until the first drop-off, also with riders on board.
+      canDriverCancel: (deliveredByRide.get(rideKey) || 0) === 0,
     };
   });
 
@@ -980,9 +999,32 @@ const getRiderRides = async (
     .map(p => p.rideId)
     .filter(Boolean) as any[];
 
+  // A shared ride goes on after the driver has completed one rider. That
+  // rider's trip is over: list it under History, not Ongoing, although the
+  // ride itself is still started for the others.
+  const ownPartFinishedRideIds = isPendingList
+    ? []
+    : (visiblePassengers
+        .filter(p => p.status === PASSENGER_STATUS.completed && p.rideId)
+        .map(p => p.rideId) as any[]);
+  const listsCompleted =
+    !statuses || statuses.includes(RIDE_STATUS.completed);
+  const statusOrOwnPartFinished: Record<string, unknown> | null =
+    !isPendingList && listsCompleted && rideStatusFilter.status && ownPartFinishedRideIds.length
+      ? {
+          ...(normalizedType ? { type: normalizedType } : {}),
+          $or: [
+            { status: rideStatusFilter.status },
+            { _id: { $in: ownPartFinishedRideIds } },
+          ],
+        }
+      : null;
+
   const rides = await Ride.find({
     _id: { $in: rideIds },
-    ...(isPendingList
+    ...(statusOrOwnPartFinished
+      ? statusOrOwnPartFinished
+      : isPendingList
       ? {
           // B-08: a rider who joined (and paid for) a split ride the driver had
           // already accepted is still "pending" for themselves. The old filter
@@ -1021,6 +1063,13 @@ const getRiderRides = async (
         }
       }
 
+      const ownPartFinished =
+        !isPendingList &&
+        !!ride &&
+        p.status === PASSENGER_STATUS.completed &&
+        ride.status !== RIDE_STATUS.completed;
+      if (ownPartFinished && !listsCompleted) return null;
+
       return {
         userId,
         passengerId: p._id,
@@ -1044,9 +1093,10 @@ const getRiderRides = async (
         rideShortId: (ride as any)?.id ?? null,
         cancellationReason: (p as any).cancellationReason ?? null,
         rideType: ride?.type ?? (isUnmatchedSplit ? RIDE_TYPE.split : null),
-        rideStatus:
-          ride?.status ??
-          (isPassengerCancelledOrRejected ? p.status : RIDE_STATUS.pending),
+        rideStatus: ownPartFinished
+          ? RIDE_STATUS.completed
+          : ride?.status ??
+            (isPassengerCancelledOrRejected ? p.status : RIDE_STATUS.pending),
         passengerStatus: p.status,
 
         driver: ride?.driverId || null,

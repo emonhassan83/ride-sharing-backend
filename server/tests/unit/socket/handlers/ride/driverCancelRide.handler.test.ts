@@ -618,32 +618,131 @@ describe('FIXED BUGS (regression tests)', () => {
   });
 });
 
-describe('B-23: no driver cancel once a passenger was picked up', () => {
-  const boarded = ['picked_up', 'dropped_off', 'completed'];
+describe('driver cancels an ongoing ride (client rule: allowed until the first drop-off)', () => {
+  const OWN_NOTICE =
+    'You cancelled this ride. The passengers have been notified and any payment has been refunded.';
 
-  for (const status of boarded) {
-    it(`refuses (code CANNOT_CANCEL_AFTER_PICKUP) when a passenger is ${status}, and changes nothing`, async () => {
-      const onBoard = makePassenger({ status });
-      const waiting = makePassenger({ userId: oidStr() });
+  it('private ride with the rider on board: ride cancelled, full refund, rider and driver are both told', async () => {
+    const passenger = makePassenger({ status: 'picked_up' });
+    const { booking, payment } = paidBooking(passenger, 25, 15.65);
+    const ride = makeRide({ status: 'started' });
+    wire(makeWorld(ride, [passenger], [{ booking, payment }]));
+
+    await run({ rideId, reason: 'Car broke down' });
+
+    expect(ack).toHaveBeenCalledWith(
+      expect.objectContaining({
+        success: true,
+        data: expect.objectContaining({ rideCancelled: true, refundAmount: 25 }),
+      }),
+    );
+    expect(ride.status).toBe('cancelled');
+    expect(ride.cancelledBy).toBe('driver');
+    expect(passenger.status).toBe('cancelled');
+
+    // the rider gets everything back, the driver is not paid
+    expect(refundToWallet).toHaveBeenCalledTimes(1);
+    expect(refundToWallet).toHaveBeenCalledWith(riderId, 25, 'driver_cancelled', io);
+    expect(booking.bookingStatus).toBe('cancelled');
+    expect(booking.paymentStatus).toBe('refunded');
+    expect(payment.status).toBe('refunded');
+    expect(Refund.create).toHaveBeenCalledTimes(1);
+
+    // rider: live event and a stored notification
+    expect(io.emittedTo(`user:${riderId}`, 'ride:cancelled-by-driver')).toHaveLength(1);
+    expect(notifyUserPush).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: riderId, message: 'Ride Cancelled by Driver' }),
+    );
+    // driver: the cancellation is in the driver's own notifications too
+    expect(notifyUserPush).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: driverId,
+        message: 'Ride Cancelled',
+        description: OWN_NOTICE,
+        dedupeKey: `driver-cancelled:${rideId}`,
+        data: expect.objectContaining({ type: 'RIDE_CANCELLED_BY_DRIVER', rideId }),
+      }),
+    );
+  });
+
+  it('shared ride, one rider on board and one still waiting: both refunded, ride cancelled', async () => {
+    const onBoard = makePassenger({ status: 'picked_up' });
+    const waiting = makePassenger({ userId: oidStr() });
+    const ride = makeRide({ type: 'split', status: 'started', bookedSeats: 2 });
+    wire(makeWorld(ride, [onBoard, waiting], [paidBooking(onBoard, 30, 18), paidBooking(waiting, 30, 18)]));
+
+    await run({ rideId });
+
+    expect(ack).toHaveBeenCalledWith(
+      expect.objectContaining({
+        success: true,
+        data: expect.objectContaining({ rideCancelled: true, cancelledPassengerCount: 2, totalRefunded: 60 }),
+      }),
+    );
+    expect(ride.status).toBe('cancelled');
+    expect(onBoard.status).toBe('cancelled');
+    expect(waiting.status).toBe('cancelled');
+    expect(refundToWallet).toHaveBeenCalledTimes(2);
+    expect(notifyUserPush).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: driverId, message: 'Ride Cancelled', description: OWN_NOTICE }),
+    );
+  });
+
+  it('a rider who asked to join and was not answered yet is released and told with the others', async () => {
+    const onRide = makePassenger();
+    const asked = makePassenger({ userId: oidStr(), status: 'pending' });
+    const hold = mockDoc({
+      _id: oidStr(),
+      passengerId: String(asked._id),
+      rideId,
+      userId: asked.userId,
+      paymentStatus: 'authorized',
+      amountPaid: 0,
+    });
+    const holdPayment = mockDoc({ _id: oidStr(), booking: String(hold._id), status: 'authorized', isPaid: false });
+    const ride = makeRide({ type: 'split', status: 'accepted', bookedSeats: 1 });
+    wire(makeWorld(ride, [onRide, asked], [paidBooking(onRide), { booking: hold, payment: holdPayment }]));
+
+    await run({ rideId });
+
+    expect(ride.status).toBe('cancelled');
+    expect(asked.status).toBe('cancelled');
+    expect(asked.cancelledBy).toBe('driver');
+    expect(PaymentService.cancelAuthorizedBookingPayment).toHaveBeenCalledWith(String(hold._id));
+    expect(hold.bookingStatus).toBe('cancelled');
+    expect(io.emittedTo(`user:${asked.userId}`, 'ride:cancelled-by-driver')).toHaveLength(1);
+    expect(notifyUserPush).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: asked.userId, message: 'Ride Cancelled by Driver' }),
+    );
+    // only the rider who had paid gets money back
+    expect(refundToWallet).toHaveBeenCalledTimes(1);
+  });
+
+  for (const status of ['dropped_off', 'completed']) {
+    it(`refuses (code CANNOT_CANCEL_AFTER_DROP_OFF) when a passenger is ${status}, and changes nothing`, async () => {
+      const delivered = makePassenger({ status });
+      const onBoard = makePassenger({ userId: oidStr(), status: 'picked_up' });
       const ride = makeRide({ type: 'split', status: 'started' });
-      wire(makeWorld(ride, [onBoard, waiting], [paidBooking(waiting)]));
-      vi.mocked(Passenger.exists).mockReturnValue(mockQuery({ _id: onBoard._id }) as any);
+      wire(makeWorld(ride, [delivered, onBoard], [paidBooking(onBoard)]));
+      vi.mocked(Passenger.exists).mockReturnValue(mockQuery({ _id: delivered._id }) as any);
 
       await run({ rideId });
 
       expect(ack).toHaveBeenCalledWith({
         success: false,
-        code: 'CANNOT_CANCEL_AFTER_PICKUP',
-        message: 'You cannot cancel a ride after a passenger has been picked up.',
+        code: 'CANNOT_CANCEL_AFTER_DROP_OFF',
+        message:
+          'You cannot cancel a ride after a passenger has been dropped off. Complete the ride instead.',
       });
       expect(ride.status).toBe('started');
-      expect(waiting.status).toBe('confirmed');
+      expect(onBoard.status).toBe('picked_up');
       expect(refundToWallet).not.toHaveBeenCalled();
       expect(Refund.create).not.toHaveBeenCalled();
+      expect(notifyUserPush).not.toHaveBeenCalled();
     });
   }
 
-  it('checks only boarded statuses on this ride', async () => {
+  it('checks only the delivered statuses on this ride', async () => {
     const p = makePassenger();
     wire(makeWorld(makeRide(), [p], [paidBooking(p)]));
 
@@ -651,7 +750,7 @@ describe('B-23: no driver cancel once a passenger was picked up', () => {
 
     expect(Passenger.exists).toHaveBeenCalledWith({
       rideId,
-      status: { $in: ['picked_up', 'dropped_off', 'completed'] },
+      status: { $in: ['dropped_off', 'completed'] },
     });
     expect(ack).toHaveBeenCalledWith(expect.objectContaining({ success: true }));
   });

@@ -136,6 +136,7 @@ describe('GET /ride/driver-rides boarding state', () => {
     const driver = await makeUser('provider');
     const boardedRide = await makeSplitRide(driver.id, ['picked_up', 'confirmed']);
     const waitingRide = await makeSplitRide(driver.id, ['confirmed', 'driver_arrived']);
+    const deliveredRide = await makeSplitRide(driver.id, ['dropped_off', 'picked_up']);
 
     const res = await api('/ride/driver-rides', { token: driver.token });
     expect(res.status).toBe(200);
@@ -145,7 +146,8 @@ describe('GET /ride/driver-rides boarding state', () => {
 
     const boarded = byId.get(boardedRide);
     expect(boarded.pickedUpCount).toBe(1);
-    expect(boarded.canDriverCancel).toBe(false);
+    // A rider on board does not stop the driver's cancel; a drop-off does.
+    expect(boarded.canDriverCancel).toBe(true);
     expect(boarded.passengerDetails.map((p: any) => p.status).sort()).toEqual(['confirmed', 'picked_up']);
     expect(boarded.passengerDetails[0]).toEqual(
       expect.objectContaining({ passengerId: expect.any(String), name: expect.any(String), requestedSeats: 1 }),
@@ -157,5 +159,9 @@ describe('GET /ride/driver-rides boarding state', () => {
     const waiting = byId.get(waitingRide);
     expect(waiting.pickedUpCount).toBe(0);
     expect(waiting.canDriverCancel).toBe(true);
+
+    const delivered = byId.get(deliveredRide);
+    expect(delivered.pickedUpCount).toBe(2);
+    expect(delivered.canDriverCancel).toBe(false);
   });
 });

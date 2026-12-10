@@ -6,7 +6,7 @@ import { RIDE_STATUS, RIDE_TYPE } from '../../../modules/ride/ride.constant';
 import { Ride } from '../../../modules/ride/ride.model';
 import { User } from '../../../modules/user/user.model';
 import { isDriverNearPickup, saveDriverLocation } from '../../../utils/geo.utils';
-import { buildRiderLiveUpdates, pickLeadUpdate } from '../../../utils/liveEta.utils';
+import { buildRiderLiveUpdates, getLiveEta, pickLeadUpdate } from '../../../utils/liveEta.utils';
 import { TSocket } from '../../interface/index.interface';
 import { getIO } from '../../socket.init';
 import eventHandler from '../../utils/eventHandler';
@@ -127,7 +127,14 @@ export const driverLocationUpdateHandler = eventHandler<any>(
       .select('userId status pickup destination')
       .lean();
 
-    const riderUpdates = await buildRiderLiveUpdates({ lat, lng }, activePassengers as any);
+    // The position does not wait for Maps: the ETA of each stop is looked up
+    // at most every 15 s and reused in between (see `getLiveEta`).
+    const riderUpdates = await buildRiderLiveUpdates(
+      { lat, lng },
+      activePassengers as any,
+      (origin, target) =>
+        getLiveEta(`${rideId}:${target.lat},${target.lng}`, origin, target),
+    );
     const liveBase = {
       driverId,
       lat,

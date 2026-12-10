@@ -394,19 +394,61 @@ describe('ride:cancel-after-accept - PRIVATE ride refund window', () => {
     wire(makeWorld(makeRide(), [p], [paidBooking(p)]));
     await run({ rideId, reason: 'Changed plans' });
 
+    // A fixed sentence for the driver; the rider's own words go along as `reason`.
     expect(io.payloadTo(`driver:${driverId}`, 'ride:cancelled-by-rider')).toEqual({
       rideId,
-      message: 'Changed plans',
+      message: 'Rider cancelled the ride.',
       refundAmount: 25.5,
       rideCancelled: true,
+      reason: 'Changed plans',
     });
     expect(notifyUserPush).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: driverId,
         message: 'Ride Cancelled by Rider',
-        description: 'Changed plans',
+        description: 'Rider cancelled the ride.',
         data: { type: 'RIDE_CANCELLED_BY_RIDER', rideId },
       }),
+    );
+  });
+
+  it('the rider who cancelled gets the cancellation in the notification list too (stored + push)', async () => {
+    const p = makePassenger();
+    wire(makeWorld(makeRide(), [p], [paidBooking(p)]));
+    await run({ rideId });
+
+    const text = 'Your ride has been cancelled. €25.50 has been refunded to your wallet.';
+    expect(io.payloadTo(`user:${riderId}`, 'ride:cancelled')).toEqual(
+      expect.objectContaining({ rideId, message: text, refundAmount: 25.5 }),
+    );
+    expect(notifyUserPush).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: riderId,
+        message: 'Ride Cancelled',
+        description: text,
+        dedupeKey: `rider-cancelled:${p._id}`,
+        data: expect.objectContaining({
+          type: 'RIDE_CANCELLED_BY_RIDER',
+          rideId,
+          passengerId: String(p._id),
+          screen: 'ride_details',
+        }),
+      }),
+    );
+  });
+
+  it('inside the restriction window the notification names the fee that was kept', async () => {
+    freezeTime('2026-03-20T09:00:00Z'); // 1 h before departure: no refund
+    const p = makePassenger();
+    wire(makeWorld(makeRide(), [p], [paidBooking(p)]));
+    await run({ rideId });
+
+    const text = 'Your ride has been cancelled. A cancellation fee of €25.50 was charged.';
+    expect(io.payloadTo(`user:${riderId}`, 'ride:cancelled')).toEqual(
+      expect.objectContaining({ message: text, refundAmount: 0, feeAmount: 25.5 }),
+    );
+    expect(notifyUserPush).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: riderId, message: 'Ride Cancelled', description: text }),
     );
   });
 
@@ -493,7 +535,9 @@ describe('ride:cancel-after-accept - PRIVATE ride refund window', () => {
     await run({ rideId });
     expect(refundToWallet).toHaveBeenCalledWith(riderId, 25.5, 'cancel_outside_refund_restriction_window', io);
     expect(User.findByIdAndUpdate).not.toHaveBeenCalled();
-    expect(notifyUserPush).not.toHaveBeenCalled();
+    // only the rider's own notification
+    expect(notifyUserPush).toHaveBeenCalledTimes(1);
+    expect(notifyUserPush).toHaveBeenCalledWith(expect.objectContaining({ userId: riderId, message: 'Ride Cancelled' }));
   });
 
   it('no booking at all: nothing is refunded and the ride is still cancelled', async () => {

@@ -30,10 +30,15 @@ export const getRidePassengersHandler = eventHandler<any>(
       return callback?.({ success: false, message: 'You are not assigned to this ride' });
 
     const validStatuses = [RIDE_STATUS.accepted, RIDE_STATUS.started, RIDE_STATUS.completed];
+    // `code` and `rideStatus` let the driver app leave a ride screen whose
+    // ride was cancelled while it was not listening (socket down, app in the
+    // background) instead of showing the last state it knew.
     if (!validStatuses.includes(ride.status as any))
       return callback?.({
         success: false,
+        code: 'RIDE_NOT_ACTIVE',
         message: `Cannot get passengers — ride status: ${ride.status}`,
+        data: { rideStatus: ride.status },
       });
 
     const passengers = await Passenger.find({

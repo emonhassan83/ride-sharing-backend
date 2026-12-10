@@ -150,6 +150,51 @@ const cancelBookingWithRefund = async (
   return { refundAmount, userId: passenger?.userId };
 };
 
+// Riders who asked to join an accepted ride and were not answered yet are
+// `pending` on it. When the ride is cancelled their card hold is released and
+// they are told at once; before, only the no-driver job did that, after the
+// pickup time and with the wrong reason.
+const cancelPendingJoinRequests = async (
+  rideId: string,
+  driverId: string,
+  reason: string,
+  io: any,
+) => {
+  const waiting = await Passenger.find({
+    rideId,
+    status: PASSENGER_STATUS.pending,
+  }).select('_id');
+
+  for (const passenger of waiting) {
+    await cancelBookingWithRefund(passenger._id, rideId, driverId, reason, io);
+    await Passenger.findByIdAndUpdate(passenger._id, {
+      status: PASSENGER_STATUS.cancelled,
+      cancellationReason: reason || 'Driver cancelled entire ride',
+      cancelledBy: CANCELLED_BY.driver,
+    });
+  }
+  return waiting.length;
+};
+
+// The driver's own record of the cancellation (notification list and push).
+// The riders are told in cancelBookingWithRefund.
+const notifyDriverOwnCancellation = (driverId: string, rideId: string) => {
+  notifyUserPushInBackground({
+    userId: driverId,
+    message: 'Ride Cancelled',
+    description:
+      'You cancelled this ride. The passengers have been notified and any payment has been refunded.',
+    reference: rideId,
+    modelType: modeType.Ride,
+    dedupeKey: `driver-cancelled:${rideId}`,
+    data: {
+      type: 'RIDE_CANCELLED_BY_DRIVER',
+      rideId: String(rideId),
+      screen: 'ride_details',
+    },
+  });
+};
+
 // ── Helper: cancel entire ride (all active passengers) ──
 const cancelEntireRide = async (
   rideId: string,
@@ -183,6 +228,7 @@ const cancelEntireRide = async (
       cancelledBy: CANCELLED_BY.driver,
     });
   }
+  await cancelPendingJoinRequests(rideId, driverId, reason, io);
 
   // Cancel the ride itself
   await Ride.findByIdAndUpdate(rideId, {
@@ -226,19 +272,23 @@ export const driverCancelRideHandler = eventHandler<any>(
     if (!cancellableStatuses.includes(ride.status as any))
       return callback?.({ success: false, message: 'Cannot cancel now' });
 
-    // B-23: once anyone has been picked up the trip is under way. Cancelling then
-    // refunded riders mid-trip, and on split rides it flipped the ride to
-    // "cancelled" with dropped-off riders' captured money stuck (complete-trip
-    // then refused the ride, so the driver was never paid).
-    const boardedPassenger = await Passenger.exists({
+    // Client rule (Dec 2026): the driver may cancel an ongoing ride when
+    // necessary, also with riders on board. They are refunded in full, as in
+    // every other driver cancellation, and the driver earns nothing.
+    // B-23 still holds from the first drop-off on: that rider's trip is
+    // delivered and charged, and a ride flipped to "cancelled" would leave the
+    // money stuck (complete-trip refuses a cancelled ride, so the driver was
+    // never paid). The ride then has to be completed.
+    const deliveredPassenger = await Passenger.exists({
       rideId,
       status: { $in: DRIVER_CANCEL_BLOCKING_PASSENGER_STATUSES },
     });
-    if (boardedPassenger)
+    if (deliveredPassenger)
       return callback?.({
         success: false,
-        code: 'CANNOT_CANCEL_AFTER_PICKUP',
-        message: 'You cannot cancel a ride after a passenger has been picked up.',
+        code: 'CANNOT_CANCEL_AFTER_DROP_OFF',
+        message:
+          'You cannot cancel a ride after a passenger has been dropped off. Complete the ride instead.',
       });
 
     const redis = getRedisClient();
@@ -298,6 +348,7 @@ export const driverCancelRideHandler = eventHandler<any>(
         -(passenger.requestedSeats || 1),
       );
       await redisCleanup();
+      notifyDriverOwnCancellation(driverId, rideId);
 
       return callback?.({
         success: true,
@@ -325,6 +376,7 @@ export const driverCancelRideHandler = eventHandler<any>(
           reason: reason || 'Driver cancelled entire ride',
           message: `Entire ride cancelled. ${cancelledPassengerCount} passenger(s) notified and refunded.`,
         });
+        notifyDriverOwnCancellation(driverId, rideId);
 
         return callback?.({
           success: true,
@@ -418,9 +470,16 @@ export const driverCancelRideHandler = eventHandler<any>(
           cancelledBy: CANCELLED_BY.driver,
           cancelledAt: new Date(),
         });
+        await cancelPendingJoinRequests(
+          rideId,
+          driverId,
+          reason || 'Only one passenger remaining. Ride cancelled.',
+          io,
+        );
         // The driver ended the ride: late-cancellation fees go back to the riders.
         await settleCancellationFeesOnRideCancel(rideId, 'riders', io);
         await redisCleanup();
+        notifyDriverOwnCancellation(driverId, rideId);
         rideCancelled = true;
       } else {
         // Notify co-passengers that one rider was removed

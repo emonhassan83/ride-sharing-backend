@@ -1,3 +1,70 @@
+Date/Session: 2026-12-10, late afternoon (split ride tested with three phones; drop-off distance check removed at the owner's request; rider list fix; pulled `main` and pushed)
+
+Setup: as in the entry below, plus a second rider phone (realme, local account "QA Rider Two" +357 97150871). Proof: `~/Samim/extra projects/splitride-live-test-2026-12-10/` (`proof/T01_` to `T42_`, `clips/T1_*`, `T2_*`, `T3_*`, one recording per phone).
+
+Completed Tasks:
+- Owner, 10 Dec: "the driver can drop off anywhere". The drop-off zone check of the afternoon (issue 15: `utils/dropOffZone.utils.ts`, the check in `driverDropOffPassenger.handler.ts`, `DROP_OFF_RADIUS_METERS`, the two messages and the `dropoff_too_far` pattern) was removed before it was ever committed; `driver:drop-off-passenger` is as before. The live ETA throttle (issue 13) stays.
+- `ride.service.ts` `getRiderRides`: in a shared ride the driver completes one rider while the ride goes on for the others. That rider's trip stayed under Ongoing with "Track Ride" (also after a refresh) and never reached History, because the lists filter on the ride status. A rider whose own passenger is `completed` is now left out of the started/accepted lists and listed under `completed` with `rideStatus: 'completed'` while the ride itself is still running. Checked on the phone.
+- Split ride on three phones against the local server: (T1) "Start Split Ride" + "Find Split Ride" matched at once (€25 → €20 each, "You saved €5.00!", card hold €25), driver card "QA Rider +1 · 2 Seats · €40", one accepted screen per rider, trip start captured €20 of each €25 hold (Stripe), two start codes, chat driver ↔ rider two not seen by rider one, no Cancel after the first drop-off, per-rider completion, ride €40 collected / driver €21.18 / withdraw record, ratings 5 and 4 → driver card 4.5 / 2 live; (T2) driver cancelled with one rider on board and one waiting ("Flat tyre"): both refunded €20 to the wallet, two `Refund` records, no driver payout, three notification lists; (T3) rider two cancelled after the trip started: quote and fee €10 (total discount), €10 back to the wallet, rider one told "fare stays the same", drop-off accepted 9 km from the drop-off point, driver €20.59 (10.59 + the €10 fee).
+- `npx tsc --noEmit` and `npm run test:types` clean; `npm test` 1299/1299 (the 13 drop-off zone tests went with the check).
+
+Seen, not changed:
+- Rider two gets no event when rider one is picked up (the registered pickup handler sends none; the unregistered `pickUpRide.handler.ts` had one).
+- The waiting notice on arrival says "An additional €20 may apply" with the local day waiting charge at 17 (not checked further).
+
+Next steps: deploy the backend (owner; run `scripts/security/malware-scan.sh` on the server checkout first). The app and website changes of 10 Dec are still uncommitted; the app's drop-off request still sends the driver position (ignored by the server now).
+
+---
+
+Date/Session: 2026-12-10, evening (client list "Required Updates & Issues": driver may cancel an ongoing ride, cancel notifications, ride status sync; local test with two phones; NOT committed, NOT deployed)
+
+Setup: this server on port 8090 with `splitride_e2e_local` and the Stripe test key, Redis 6380, rider and driver phone over USB with debug builds 23 and 24 of the app (local addresses). Screenshots and recordings: `~/Samim/extra projects/splitride-live-test-2026-12-10/` (`proof/S01_` to `S31_`, `clips/S_*.mp4`). Full write-up: app repo `docs/QA_ISSUES_V4.md`, section "Client list of 10 Dec (evening)".
+
+Completed Tasks:
+- Client rule "allow drivers to cancel an ongoing ride when necessary": `driver:cancel-ride` was refused once a rider was on board (`CANNOT_CANCEL_AFTER_PICKUP`). Now the driver can cancel until the first drop-off, also with riders on board: every rider is refunded in full, the driver earns nothing. After a drop-off the answer is `code: 'CANNOT_CANCEL_AFTER_DROP_OFF'` ("You cannot cancel a ride after a passenger has been dropped off. Complete the ride instead."). `passenger.constant.ts`: `BOARDED_PASSENGER_STATUSES`, `DRIVER_CANCEL_BLOCKING_PASSENGER_STATUSES` = `dropped_off`, `completed`. `ride.service.ts` (driver ride list): `canDriverCancel` is false only after a drop-off; `pickedUpCount` unchanged.
+- `driverCancelRide.handler.ts`: riders whose join request was still `pending` on the cancelled ride are cancelled and released too (`cancelPendingJoinRequests`); the driver gets their own "Ride Cancelled" entry and push (`notifyDriverOwnCancellation`, dedupe key `driver-cancelled:<rideId>`, data type `RIDE_CANCELLED_BY_DRIVER`).
+- `rideCancelAfterAccept.handler.ts`: the rider who cancels gets a stored "Ride Cancelled" notification and push (dedupe key `rider-cancelled:<passengerId>`, type `RIDE_CANCELLED_BY_RIDER`); the text names the refund ("€X has been refunded to your wallet.") or the fee that was kept ("A cancellation fee of €X was charged."). The driver's notice for a private ride is the fixed text "Rider cancelled the ride."; the rider's own words travel as `reason` in the payload.
+- `noShowPassengers.job.ts`: a shared ride was cancelled when one rider did not show up although another rider was still on it. It is cancelled only when no rider is left (`cancellationReason: 'all_passengers_no_show'`, `cancelledBy: 'system'`).
+- `getRidePassengers.handler.ts`: a ride that is no longer active answers `code: 'RIDE_NOT_ACTIVE'` with `data.rideStatus`, so the app can leave the ride screen of a cancelled ride.
+- i18n: the two new messages (drop-off refusal, the driver's own cancel notice) in the five locale files.
+- Tests: `driverCancelRide.handler.test.ts` (block "driver cancels an ongoing ride": private with the rider on board, shared with one on board and one waiting, pending join request released, refusal after `dropped_off` / `completed`), `noShowPassengers.job.test.ts`, `rideCancelAfterAccept.handler.test.ts` (rider's own notification, fee text), `appTeamFollowUp.int.test.ts` (`canDriverCancel`). `npx tsc --noEmit` and `npm run test:types` clean; `npm test` 1312/1312.
+- Verified on the phones against this server: driver cancelled a private ride with the rider on board (ride SR-2544882835): ride and passenger `cancelled`, booking and payment `refunded` (€25), `Refund` document, rider wallet credited, `driverEarningCredited: false`, both notification lists; rider cancelled after acceptance twice (SR-0196587713, SR-5191016683): driver's list emptied within seconds, rider's entry reads "A cancellation fee of €25.00 was charged.", driver's entry "Ride Cancelled by Rider"; two rides completed (SR-2224188104, SR-5106879003): no cancel after the drop-off, driver credited once.
+
+Not changed / open:
+- After the first drop-off of a shared ride the driver cannot cancel; settling a partly delivered ride is not implemented (client question if they want it).
+- A rider still cannot cancel after pickup, and nobody can end a ride before the destination except through the driver's cancel (full refund). Client question from the afternoon stays open.
+- An accepted ride the driver never starts: `overdueRide.job` only notifies after 2 hours, the ride is not cancelled or refunded (tester doc, question 1; client decision).
+- The split "no match" notice still goes through `sendNotification` directly (stored only when the push succeeds).
+- A driver cancel leaves the passenger document's own `paymentStatus` at `paid` (booking and payment are `refunded`); older behaviour.
+- The shared-ride paths (pending join request, refusal after a drop-off) are covered by unit tests only, not on the phones.
+- Local test data: ride SR-6676238061 was set to `cancelled` by hand in `splitride_e2e_local` to test the app's resync; its payment is still `paid`.
+
+Next steps: commit and push when the owner asks; deploy (run `scripts/security/malware-scan.sh` on the server checkout first). Until the deploy the live server refuses a driver cancel after pickup and sends none of the new notifications. The website's driver ride page follows the same rule (`canDriverCancel`, no cancel after a drop-off), deploy it together.
+
+---
+
+Date/Session: 2026-12-10, afternoon (tester doc "Split Test 8-12-26", issues 13 and 15; local test with two phones; NOT committed, NOT deployed)
+
+Setup: this server on port 8090 with `splitride_e2e_local` and the Stripe test key, Redis 6380, rider and driver phone over USB with debug builds 19 to 21 of the app. Screenshots and the recording: `~/Samim/extra projects/splitride-live-test-2026-12-10/` (`proof/` `Q14_`, `Q15_`, `Q16_`, `C`; `clips/`). Results per issue, the app side and the chat fix (app only): app repo `docs/QA_ISSUES_V4.md`, sections of 10 Dec.
+
+Completed Tasks:
+- Issue 15 ("I requested a 30 km ride and the driver is able to drop me off in the pickup area"): `driver:drop-off-passenger` was accepted wherever the car was. New `utils/dropOffZone.utils.ts` (`getDropOffRadiusMeters`, `resolveDriverPosition`, `checkDropOffZone`, `formatDistance`) and `driverDropOffPassenger.handler.ts` (`outsideDropOffZone`, in both branches of the handler): a drop-off is accepted only within 500 m of the passenger's `destination` (env `DROP_OFF_RADIUS_METERS`). The driver's position is `lat` / `lng` of the request (the app and the website now send them), otherwise the last one reported (`driver:<id>:current` in Redis, kept 5 minutes). Too far: `success: false`, `code: 'NOT_AT_DROP_OFF'`, message with the distance, `data.distanceMeters` / `radiusMeters`. No position at all: `code: 'DRIVER_LOCATION_UNKNOWN'`. A passenger without a stored drop-off point is not checked. Nothing else in the handler changed (the pickup check comes first, as before).
+- i18n: "Your location is not available. Turn on location and try again." under `messages` and the pattern `dropoff_too_far` ("You can drop off the passenger only at the drop-off location. You are {{distance}} away.") in the five locale files; the pattern is registered in `i18n.ts`.
+- Issue 13 ("driver location late updating"), server half: every `driver:location-update` waited for a Maps call per stop before the position went on to the riders. `utils/liveEta.utils.ts` `getLiveEta` and `driverLocationUpdate.handler.ts`: the ETA of a stop is looked up at most every 15 s (`LIVE_ETA_REFRESH_MS`) and reused in between (Redis `live:eta:<rideId>:<lat>,<lng>`, kept 5 minutes, one lookup at a time per key); only the first lookup for a stop is waited for. The app half (the last position is sent again every 5 s during a ride, also when the car stands still) is in the app repo.
+- Tests: `tests/unit/socket/handlers/ride/driverDropOffPassenger.zone.test.ts` (new, 13 cases), `tests/unit/utils/liveEta.utils.test.ts` (added cases), `driverDropOffPassenger.otp.test.ts` (mock for the new module). `npx tsc --noEmit` clean; `npm test` 1308/1308.
+- Verified on the phones against this server: at the pickup, 9.8 km from the drop-off point, the request carried the phone's position and was refused with the message, ride and passenger unchanged (`started` / `picked_up`); with the drop-off point 300 m from the phone (moved in the local database) it was accepted and the ride was completed (collected €25, driver €15.65). With the car standing for 9 minutes the driver app sent 99 position updates (average gap 5.5 s) and the rider app received all 99; the answer to an update came after about 110 ms.
+
+Not changed / open:
+- With the drop-off check a picked-up rider can leave the ride only near the drop-off point; rider and driver cannot cancel after pickup (`CANNOT_CANCEL_AFTER_PICKUP`). There is no way to end a ride early (the rider wants to get out, breakdown, closed road). To decide with the client; one way is an early drop-off the rider confirms in the app, at the full fare.
+- The position sent with the request is trusted as it comes from the driver's device, like every `driver:location-update`.
+- `driverArrivedClean.handler` has no distance check for "Arrived" at the pickup.
+- A private ride the driver has started can be cancelled by the rider on the server until pickup (general policy, the platform keeps the fee), but the app offers Cancel on a started ride for shared rides only. Asked to the owner, nothing changed.
+- Issue 13 was not seen with a moving car, and not on live.
+
+Next steps: commit and push when the owner asks; deploy (run `scripts/security/malware-scan.sh` on the server checkout first; `DROP_OFF_RADIUS_METERS` is optional, 500 without it); deploy the website (its driver page sends the browser position with a drop-off). After the deploy check on live: a drop-off away from the drop-off point is refused, one within 500 m is accepted; the Driver Payments list point of the entry below. Testers at a desk have to pick a drop-off point within 500 m of the driver phone.
+
+---
+
 Date/Session: 2026-12-10 (admin server monitor: CPU/RAM analysis for the admin portal; local only, NOT committed, NOT deployed)
 
 Completed Tasks:

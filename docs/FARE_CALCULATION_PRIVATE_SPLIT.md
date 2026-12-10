@@ -200,4 +200,4 @@ A fare that goes back up must be covered without asking the rider to authorize a
 
 - A rider who is alone on a split ride, and private rides: the general policy (`calculateCancellationRefund`, refund restriction window).
 - This includes **the last rider left on a started ride** after the others cancelled: no refund this close to pickup, and the amount stays with the platform, not the driver. Example: A and B pay €30 each (alone €45). A cancels after the start: €30 fee to the driver. B cancels too: B is charged €30, the platform keeps it, the driver has €30 in total. Open question for the client (Dec 2026): should B's amount go to the driver, and is it the full fare or B's discount (€15)?
-- No-show removal (`job/noShowPassengers.job.ts`) and the driver removing a passenger (`driverCancelRide.handler.ts`) still cancel the ride when one rider is left.
+- The driver removing a passenger (`driverCancelRide.handler.ts`) still cancels the ride when one rider is left. No-show removal (`job/noShowPassengers.job.ts`) cancels the ride only when no rider is left (since 10 Dec 2026).

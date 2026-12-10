@@ -142,11 +142,17 @@ export const checkNoShowPassengers = async (): Promise<void> => {
           status: { $nin: [PASSENGER_STATUS.cancelled, PASSENGER_STATUS.rejected] },
         });
 
-        if (remaining <= 1) {
-          const isLast = remaining === 0;
+        // Only when nobody is left. With one rider left the ride used to be
+        // set to cancelled while that rider stayed active on it (possibly in
+        // the car): not cancelled, not refunded, not told. The ride goes on
+        // for them, as it does when a co-rider cancels (the driver is told
+        // above: "You may proceed with the ride").
+        if (remaining === 0) {
           await Ride.findByIdAndUpdate(passenger.rideId, {
             status: RIDE_STATUS.cancelled,
-            cancellationReason: isLast ? 'all_passengers_no_show' : 'Only one passenger remaining. Ride cancelled.',
+            cancellationReason: 'all_passengers_no_show',
+            cancelledBy: 'system',
+            cancelledAt: new Date(),
           });
           await settleCancellationFeesOnRideCancel(passenger.rideId, 'driver', io);
 
@@ -159,9 +165,7 @@ export const checkNoShowPassengers = async (): Promise<void> => {
 
           if (ride.driverId) {
             const driverId = ride.driverId.toString();
-            const cancelMsg = isLast
-              ? 'All passengers no-show. Ride cancelled.'
-              : 'Only one passenger remaining. Ride cancelled.';
+            const cancelMsg = 'All passengers no-show. Ride cancelled.';
 
             io.to(`driver:${driverId}`).emit('ride:cancelled', {
               rideId: passenger.rideId,

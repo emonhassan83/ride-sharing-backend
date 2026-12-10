@@ -1,3 +1,4 @@
+import { getRedisClient } from '../config/redis.config';
 import { PASSENGER_STATUS } from '../modules/passenger/passenger.constant';
 import { getRealDistanceAndETA } from './maps.utils';
 
@@ -86,3 +87,71 @@ export const pickLeadUpdate = (updates: TRiderLiveUpdate[]): TRiderLiveUpdate | 
   [...updates].sort(
     (a, b) => PHASE_PRIORITY[a.phase] - PHASE_PRIORITY[b.phase] || a.eta - b.eta,
   )[0] || null;
+
+/**
+ * Tester doc "Split Test 8-12-26", issue 13 ("driver location late updating").
+ *
+ * Every `driver:location-update` waited for a Maps call (the driver is at a
+ * new spot each time, so the Maps cache never hits) before the position was
+ * sent on to the rider. The ETA to a stop changes slowly, the position does
+ * not: the ETA is now looked up at most every `LIVE_ETA_REFRESH_MS` per stop
+ * and the value in between is reused, so the position goes out at once.
+ *
+ * Only the very first lookup for a stop is waited for (the first ETA a rider
+ * sees is a real one); later lookups run behind the update.
+ */
+export const LIVE_ETA_REFRESH_MS = 15_000;
+const LIVE_ETA_KEEP_SECONDS = 300;
+
+type TLiveEta = { distanceKm: number; durationMinutes: number };
+
+const liveEtaLookups = new Map<string, Promise<TLiveEta>>();
+
+export async function getLiveEta(
+  key: string,
+  driver: { lat: number; lng: number },
+  target: { lat: number; lng: number },
+  etaFn: (
+    origin: { lat: number; lng: number },
+    destination: { lat: number; lng: number },
+  ) => Promise<TLiveEta> = getRealDistanceAndETA,
+): Promise<TLiveEta> {
+  const redis = getRedisClient();
+  const cacheKey = `live:eta:${key}`;
+
+  let cached: (TLiveEta & { at: number }) | null = null;
+  try {
+    const raw = await redis.get(cacheKey);
+    if (raw) cached = JSON.parse(raw);
+  } catch {
+    cached = null;
+  }
+
+  const lookup = (): Promise<TLiveEta> => {
+    const running = liveEtaLookups.get(cacheKey);
+    if (running) return running;
+    const job = etaFn(driver, target)
+      .then(async ({ distanceKm, durationMinutes }) => {
+        const eta = { distanceKm, durationMinutes };
+        try {
+          await redis.set(
+            cacheKey,
+            JSON.stringify({ ...eta, at: Date.now() }),
+            'EX',
+            LIVE_ETA_KEEP_SECONDS,
+          );
+        } catch {
+          // The next update simply looks it up again.
+        }
+        return eta;
+      })
+      .finally(() => liveEtaLookups.delete(cacheKey));
+    liveEtaLookups.set(cacheKey, job);
+    return job;
+  };
+
+  if (!cached) return lookup();
+  if (Date.now() - cached.at >= LIVE_ETA_REFRESH_MS) lookup().catch(() => {});
+  return { distanceKm: cached.distanceKm, durationMinutes: cached.durationMinutes };
+}
+

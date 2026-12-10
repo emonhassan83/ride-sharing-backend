@@ -430,6 +430,15 @@ export const rideCancelAfterAcceptHandler = eventHandler<any>(
     // The cancelling rider used to get only the ack, which is sent last (after
     // fare recalculation and every driver/co-rider push). Confirm the cancel
     // right away with the same numbers as the ack.
+    // `feeAmount` is the fee actually kept (see feeInfo). A private ride
+    // cancelled inside the restriction window keeps the whole payment: the
+    // rider's notification used to say only "Your ride has been cancelled."
+    const riderMessage = refundAmount > 0
+      ? `Your ride has been cancelled. €${refundAmount.toFixed(2)} has been refunded to your wallet.`
+      : feeAmount > 0
+        ? `Your ride has been cancelled. A cancellation fee of €${feeAmount.toFixed(2)} was charged.`
+        : 'Your ride has been cancelled.';
+
     io.to(`user:${userId}`).emit('ride:cancelled', {
       rideId,
       passengerId: passenger._id.toString(),
@@ -437,11 +446,26 @@ export const rideCancelAfterAcceptHandler = eventHandler<any>(
       refundAmount,
       refundReason,
       ...feeInfo,
-      message: refundAmount > 0
-        ? `Your ride has been cancelled. €${refundAmount.toFixed(2)} has been refunded to your wallet.`
-        : lateSplit && lateFeeAmount > 0
-          ? `Your ride has been cancelled. A cancellation fee of €${lateFeeAmount.toFixed(2)} was charged.`
-          : 'Your ride has been cancelled.',
+      message: riderMessage,
+    });
+
+    // The rider's own record of the cancellation (notification list and push),
+    // as before acceptance. After acceptance it existed only as the socket
+    // event above, so nothing was left in the rider's notifications.
+    notifyUserPushInBackground({
+      userId,
+      message: 'Ride Cancelled',
+      description: riderMessage,
+      reference: rideId,
+      modelType: modeType.Ride,
+      dedupeKey: `rider-cancelled:${passenger._id}`,
+      data: {
+        type: 'RIDE_CANCELLED_BY_RIDER',
+        rideId: String(rideId),
+        passengerId: String(passenger._id),
+        refundAmount: String(refundAmount),
+        screen: 'ride_details',
+      },
     });
 
     // ── PRIVATE RIDE ──
@@ -460,13 +484,15 @@ export const rideCancelAfterAcceptHandler = eventHandler<any>(
       ]);
 
       // ✅ Notify driver ──- only ride:cancelled-by-rider
+      // The text is fixed: the rider's own words (free text) used to be the
+      // whole notification. They go along as `reason`.
       if (ride.driverId) {
         await notifyDriver(
           io,
           ride.driverId.toString(),
           rideId,
-          reason || 'Rider cancelled the ride.',
-          { refundAmount, rideCancelled: true },
+          'Rider cancelled the ride.',
+          { refundAmount, rideCancelled: true, ...(reason ? { reason } : {}) },
         );
       }
 

@@ -648,6 +648,8 @@
     "Your ride has been cancelled.": "הנסיעה שלך בוטלה.",
     "No driver accepted your ride before pickup time. Your booking has been cancelled and the payment hold on your card has been released.": "אף נהג לא אישר את הנסיעה שלך לפני שעת האיסוף. ההזמנה שלך בוטלה והחסימה של הסכום בכרטיס שלך שוחררה.",
     "No driver accepted your ride before pickup time. Your booking has been cancelled.": "אף נהג לא אישר את הנסיעה שלך לפני שעת האיסוף. ההזמנה שלך בוטלה.",
+    "You cannot cancel a ride after a passenger has been dropped off. Complete the ride instead.": "לא ניתן לבטל נסיעה לאחר שנוסע הורד. יש להשלים את הנסיעה.",
+    "You cancelled this ride. The passengers have been notified and any payment has been refunded.": "ביטלת את הנסיעה הזו. הנוסעים קיבלו הודעה וכל תשלום הוחזר.",
     "You cannot cancel a ride after a passenger has been picked up.": "לא ניתן לבטל נסיעה לאחר שנוסע נאסף.",
     "You cannot cancel a ride after you have been picked up.": "לא ניתן לבטל נסיעה לאחר שנאספת.",
     "It is too early to start this trip.": "מוקדם מדי להתחיל את הנסיעה הזו.",

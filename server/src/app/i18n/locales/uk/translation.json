@@ -648,6 +648,8 @@
     "Your ride has been cancelled.": "Вашу поїздку скасовано.",
     "No driver accepted your ride before pickup time. Your booking has been cancelled and the payment hold on your card has been released.": "Жоден водій не прийняв вашу поїздку до часу посадки. Ваше бронювання скасовано, блокування суми на картці знято.",
     "No driver accepted your ride before pickup time. Your booking has been cancelled.": "Жоден водій не прийняв вашу поїздку до часу посадки. Ваше бронювання скасовано.",
+    "You cannot cancel a ride after a passenger has been dropped off. Complete the ride instead.": "Не можна скасувати поїздку після того, як пасажира висаджено. Завершіть поїздку.",
+    "You cancelled this ride. The passengers have been notified and any payment has been refunded.": "Ви скасували цю поїздку. Пасажирів сповіщено, усі платежі повернено.",
     "You cannot cancel a ride after a passenger has been picked up.": "Не можна скасувати поїздку після того, як пасажира забрано.",
     "You cannot cancel a ride after you have been picked up.": "Не можна скасувати поїздку після того, як вас забрали.",
     "It is too early to start this trip.": "Занадто рано починати цю поїздку.",

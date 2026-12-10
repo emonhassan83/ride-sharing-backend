@@ -28,7 +28,13 @@ import { Passenger } from '@src/app/modules/passenger/passenger.model';
 import { Ride } from '@src/app/modules/ride/ride.model';
 import { driverLocationUpdateHandler } from '@src/app/socket/handlers/ride/driverLocationUpdate.handler';
 import { getIO } from '@src/app/socket/socket.init';
-import { buildRiderLiveUpdates, passengerLivePhase, pickLeadUpdate } from '@src/app/utils/liveEta.utils';
+import {
+  buildRiderLiveUpdates,
+  getLiveEta,
+  LIVE_ETA_REFRESH_MS,
+  passengerLivePhase,
+  pickLeadUpdate,
+} from '@src/app/utils/liveEta.utils';
 import { getRealDistanceAndETA } from '@src/app/utils/maps.utils';
 import { fakeRedis } from '@tests/helpers/fakeRedis';
 import { mockDoc, mockQuery, oidStr } from '@tests/helpers/mongoose';
@@ -140,3 +146,112 @@ describe('ISSUE 13: what the rider actually receives on each driver location pin
     expect(getRealDistanceAndETA).toHaveBeenCalledWith({ lat: 35.17, lng: 33.36 }, { lat: 35.2, lng: 33.4 });
   });
 });
+
+/**
+ * Tester doc "Split Test 8-12-26", issue 13 ("driver location late updating"):
+ * every location ping waited for a Maps call before the rider got the position.
+ */
+describe('getLiveEta: the ETA of a stop is looked up at most every 15 s', () => {
+  const tick = () => new Promise((resolve) => setImmediate(resolve));
+  const target = { lat: 35.2, lng: 33.4 };
+
+  it('the first lookup for a stop is waited for and stored', async () => {
+    const etaFn = vi.fn(async () => ({ distanceKm: 4.2, durationMinutes: 9 }));
+
+    expect(await getLiveEta('ride-a:stop', DRIVER, target, etaFn)).toEqual({ distanceKm: 4.2, durationMinutes: 9 });
+    expect(etaFn).toHaveBeenCalledTimes(1);
+    expect(etaFn).toHaveBeenCalledWith(DRIVER, target);
+  });
+
+  it('the next pings reuse the stored value: Maps is not asked again', async () => {
+    const etaFn = vi.fn(async () => ({ distanceKm: 4.2, durationMinutes: 9 }));
+
+    await getLiveEta('ride-b:stop', DRIVER, target, etaFn);
+    await getLiveEta('ride-b:stop', { lat: 35.171, lng: 33.361 }, target, etaFn);
+    const third = await getLiveEta('ride-b:stop', { lat: 35.172, lng: 33.362 }, target, etaFn);
+
+    expect(third).toEqual({ distanceKm: 4.2, durationMinutes: 9 });
+    expect(etaFn).toHaveBeenCalledTimes(1);
+  });
+
+  it('after 15 s the stored value is answered at once and refreshed behind the ping', async () => {
+    const now = vi.spyOn(Date, 'now');
+    try {
+      let finishSlowLookup: (v: { distanceKm: number; durationMinutes: number }) => void = () => {};
+      const etaFn = vi
+        .fn()
+        .mockResolvedValueOnce({ distanceKm: 4.2, durationMinutes: 9 })
+        .mockImplementationOnce(() => new Promise((resolve) => (finishSlowLookup = resolve)));
+
+      now.mockReturnValue(1_000_000);
+      await getLiveEta('ride-c:stop', DRIVER, target, etaFn);
+
+      // Maps is slow this time: the ping is still answered straight away.
+      now.mockReturnValue(1_000_000 + LIVE_ETA_REFRESH_MS + 1);
+      expect(await getLiveEta('ride-c:stop', DRIVER, target, etaFn)).toEqual({ distanceKm: 4.2, durationMinutes: 9 });
+      expect(etaFn).toHaveBeenCalledTimes(2);
+      // A ping during the slow lookup does not start a second one.
+      expect(await getLiveEta('ride-c:stop', DRIVER, target, etaFn)).toEqual({ distanceKm: 4.2, durationMinutes: 9 });
+      expect(etaFn).toHaveBeenCalledTimes(2);
+
+      finishSlowLookup({ distanceKm: 3.1, durationMinutes: 7 });
+      await tick();
+      expect(await getLiveEta('ride-c:stop', DRIVER, target, etaFn)).toEqual({ distanceKm: 3.1, durationMinutes: 7 });
+      expect(etaFn).toHaveBeenCalledTimes(2);
+    } finally {
+      now.mockRestore();
+    }
+  });
+
+  it('each stop has its own value', async () => {
+    const etaFn = vi.fn(async (_from: any, to: any) => ({ distanceKm: to.lat, durationMinutes: 5 }));
+
+    const pickup = await getLiveEta('ride-d:35.2,33.4', DRIVER, target, etaFn);
+    const dropOff = await getLiveEta('ride-d:34.7,33', DRIVER, { lat: 34.7, lng: 33.0 }, etaFn);
+
+    expect(pickup.distanceKm).toBe(35.2);
+    expect(dropOff.distanceKm).toBe(34.7);
+    expect(etaFn).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('tester issue 13: the rider gets the position without waiting for Maps', () => {
+  const driverId = oidStr();
+  const rideId = oidStr();
+
+  it('a second ping is sent on while Maps has not answered yet', async () => {
+    const io: any = createMockIo();
+    vi.mocked(getIO).mockReturnValue(io);
+    await fakeRedis.sadd('users:online', driverId);
+    vi.mocked(Ride.findOne).mockReturnValue(
+      mockQuery(mockDoc({ _id: rideId, status: 'started', type: 'private' })) as any,
+    );
+    const rider = pax('in_progress', [33.4, 35.2], [33.0, 34.7]);
+    vi.mocked(Passenger.find).mockReturnValue(mockQuery([rider]) as any);
+    const ping = (lat: number, lng: number) =>
+      (driverLocationUpdateHandler as any).call(
+        createMockSocket({ userId: driverId, role: 'provider' }),
+        { lat, lng },
+        vi.fn(),
+      );
+
+    const now = vi.spyOn(Date, 'now');
+    try {
+      now.mockReturnValue(2_000_000);
+      vi.mocked(getRealDistanceAndETA).mockResolvedValueOnce({ distanceKm: 4.2, durationMinutes: 9 } as any);
+      await ping(35.17, 33.36);
+
+      // 16 s later Maps hangs. Before, this ping reached the rider only when Maps answered.
+      now.mockReturnValue(2_000_000 + 16_000);
+      vi.mocked(getRealDistanceAndETA).mockImplementationOnce(() => new Promise(() => {}) as any);
+      await ping(35.18, 33.37);
+
+      const sent = io.emittedTo(`user:${rider.userId}`, 'ride:live-update');
+      expect(sent).toHaveLength(2);
+      expect(sent[1].payload[0]).toMatchObject({ lat: 35.18, lng: 33.37, phase: 'to_pickup', eta: 9, distance: 4.2 });
+    } finally {
+      now.mockRestore();
+    }
+  });
+});
+

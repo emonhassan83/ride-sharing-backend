@@ -278,7 +278,9 @@ describe('checkNoShowPassengers - seats and ride lifecycle', () => {
     expect(io.emittedEvents('ride:cancelled')).toHaveLength(0);
   });
 
-  it('exactly one rider remains: ride cancelled with the one-passenger reason, driver told, Redis cleared', async () => {
+  // The ride used to be set to cancelled here while the rider who was left
+  // stayed active on it: not cancelled, not refunded, not told.
+  it('exactly one rider remains: the ride goes on for that rider, nothing is cancelled', async () => {
     noShowsFound([makeNoShow()]);
     vi.mocked(Passenger.countDocuments).mockReturnValue(mockQuery(1) as any);
     await fakeRedis.set(`ride:active:${rideId}`, '1');
@@ -287,36 +289,44 @@ describe('checkNoShowPassengers - seats and ride lifecycle', () => {
 
     await checkNoShowPassengers();
 
-    expect(Ride.findByIdAndUpdate).toHaveBeenLastCalledWith(rideId, {
-      status: 'cancelled',
-      cancellationReason: 'Only one passenger remaining. Ride cancelled.',
-    });
-    expect(io.payloadTo(`driver:${driverId}`, 'ride:cancelled')).toEqual({
+    expect(Ride.findByIdAndUpdate).not.toHaveBeenCalledWith(
       rideId,
-      message: 'Only one passenger remaining. Ride cancelled.',
-    });
-    expect(notifyUserPush).toHaveBeenCalledWith(
-      expect.objectContaining({
-        userId: driverId,
-        message: 'Ride Cancelled',
-        description: 'Only one passenger remaining. Ride cancelled.',
-        data: { type: 'RIDE_CANCELLED_NO_SHOW', rideId },
-      }),
+      expect.objectContaining({ status: 'cancelled' }),
     );
-    expect(await fakeRedis.exists(`ride:active:${rideId}`)).toBe(0);
-    expect(await fakeRedis.exists(`ride:request:${rideId}`)).toBe(0);
-    expect(await fakeRedis.zscore('ride:matching:queue', rideId)).toBeNull();
+    expect(io.emittedTo(`driver:${driverId}`, 'ride:cancelled')).toHaveLength(0);
+    expect(notifyUserPush).not.toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'Ride Cancelled' }),
+    );
+    // the driver is still told about the no-show itself
+    expect(notifyUserPush).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: driverId, message: 'Passenger No-Show' }),
+    );
+    expect(await fakeRedis.exists(`ride:active:${rideId}`)).toBe(1);
+    expect(await fakeRedis.exists(`ride:request:${rideId}`)).toBe(1);
+    expect(await fakeRedis.zscore('ride:matching:queue', rideId)).not.toBeNull();
   });
 
-  it('no riders remain: ride cancelled with reason all_passengers_no_show', async () => {
+  it('no riders remain: ride cancelled by the system with reason all_passengers_no_show, driver told', async () => {
     noShowsFound([makeNoShow()]);
     vi.mocked(Passenger.countDocuments).mockReturnValue(mockQuery(0) as any);
+    await fakeRedis.set(`ride:active:${rideId}`, '1');
     await checkNoShowPassengers();
     expect(Ride.findByIdAndUpdate).toHaveBeenLastCalledWith(rideId, {
       status: 'cancelled',
       cancellationReason: 'all_passengers_no_show',
+      cancelledBy: 'system',
+      cancelledAt: expect.any(Date),
     });
     expect(io.payloadTo(`driver:${driverId}`, 'ride:cancelled').message).toBe('All passengers no-show. Ride cancelled.');
+    expect(notifyUserPush).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: driverId,
+        message: 'Ride Cancelled',
+        description: 'All passengers no-show. Ride cancelled.',
+        data: { type: 'RIDE_CANCELLED_NO_SHOW', rideId },
+      }),
+    );
+    expect(await fakeRedis.exists(`ride:active:${rideId}`)).toBe(0);
   });
 
   it('a second run does not re-process a passenger already marked no-show (query excludes isNoShow)', async () => {
