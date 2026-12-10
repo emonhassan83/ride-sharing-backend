@@ -82,13 +82,14 @@ export const registerConnectionEvents = (connection: mongoose.Connection = mongo
     errorLogger.error('🔌 MongoDB disconnected. The driver keeps retrying; requests fail until it is back.');
     recordAppError('api', 'MongoDB disconnected', new Error('MongoDB disconnected'));
   });
-  const onBack = (label: string) => () => {
-    const downFor = downSince ? ` after ${Math.round((Date.now() - downSince) / 1000)}s` : '';
-    if (downSince || label === 'reconnected') logger.info(`✅ MongoDB ${label}${downFor}`);
+  // Mongoose emits both 'connected' and 'reconnected' after an outage: log once.
+  const onBack = () => {
+    if (downSince === null) return;
+    logger.info(`✅ MongoDB reconnected after ${Math.round((Date.now() - downSince) / 1000)}s`);
     downSince = null;
   };
-  connection.on('connected', onBack('connected'));
-  connection.on('reconnected', onBack('reconnected'));
+  connection.on('connected', onBack);
+  connection.on('reconnected', onBack);
   connection.on('error', (error: any) => {
     errorLogger.error(`MongoDB connection error: ${error?.message || error}`);
   });
