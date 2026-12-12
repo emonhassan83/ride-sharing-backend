@@ -211,3 +211,23 @@ describe('refund and location-history detail', () => {
     expect(body.data.passengerIds[0].email).toBe(rider.email);
   });
 });
+
+describe('payments dashboard', () => {
+  it('GET /payments/dashboard-data responds to an admin', async () => {
+    const admin = await mk('admin');
+    const res = await srv.api('/payments/dashboard-data', { token: admin.token, signal: AbortSignal.timeout(5000) });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(typeof body.data.totalEarning).toBe('number');
+    expect(typeof body.data.totalRefunded).toBe('number');
+    expect(body.data.salesReport).toBeTruthy();
+  });
+
+  it('GET /payments/dashboard-data is admin-only', async () => {
+    const rider = await mk('user');
+    const driver = await mk('provider');
+    expect((await call('GET', '/payments/dashboard-data', rider.token)).status).toBe(403);
+    expect((await call('GET', '/payments/dashboard-data', driver.token)).status).toBe(403);
+    expect((await call('GET', '/payments/dashboard-data')).status).toBe(401);
+  });
+});

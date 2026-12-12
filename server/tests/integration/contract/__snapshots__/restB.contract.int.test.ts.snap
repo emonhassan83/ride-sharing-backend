@@ -2340,11 +2340,48 @@ exports[`payment > GET /payments/booking/:bookingId as user 1`] = `
 
 exports[`payment > GET /payments/dashboard-data as admin [never responds] 1`] = `
 {
-  "body": "TimeoutError",
+  "body": {
+    "code": "number",
+    "data": {
+      "cancellationRate": "number",
+      "cancelledBookings": "number",
+      "completedBookings": "number",
+      "recentTransactions": [
+        {
+          "amount": "number",
+          "bookingId": "string",
+          "createdAt": "isoDate",
+          "customer": "string",
+          "customerPhoto": "string",
+          "id": "string",
+          "method": "string",
+          "status": "string",
+          "transactionId": "string",
+          "updatedAt": "isoDate",
+        },
+      ],
+      "salesReport": {
+        "netIncome": "number",
+        "platformCommission": "number",
+        "refunded": "number",
+        "totalIncome": "number",
+      },
+      "totalBookings": "number",
+      "totalDrivers": "number",
+      "totalEarning": "number",
+      "totalPlatformCommission": "number",
+      "totalProviderEarning": "number",
+      "totalRefundCount": "number",
+      "totalRefunded": "number",
+      "totalRiders": "number",
+      "totalUsers": "number",
+    },
+    "message": "string",
+  },
   "method": "GET",
   "path": "/payments/dashboard-data",
   "role": "admin",
-  "status": "no response",
+  "status": 200,
 }
 `;
 

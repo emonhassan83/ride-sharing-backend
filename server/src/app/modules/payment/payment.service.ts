@@ -41,6 +41,7 @@ import {
   roundMoney,
 } from '../../utils/fareMath.utils';
 import { toLuggageFyiView } from '../../utils/luggage.utils';
+import { MetaService } from '../meta/meta.service';
 
 const stripe = new Stripe(config.pay?.secretKey as string, {
   apiVersion: '2026-06-24.dahlia',
@@ -1434,7 +1435,9 @@ const getAllPaymentsFromDB = async (query: Record<string, any>) => {
   };
 };
 
-const getDashboardDataFromDB = async (query: Record<string, unknown>) => {};
+// Same admin dashboard figures as GET /meta (read-only aggregation).
+const getDashboardDataFromDB = async (query: Record<string, unknown>) =>
+  MetaService.fetchDashboardMetaData(query);
 
 type TPaymentRequester = { userId: string; role: string };
 
