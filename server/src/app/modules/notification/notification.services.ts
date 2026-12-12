@@ -103,9 +103,11 @@ const createNotificationIntoDB = async (payload: TNotification) => {
 
   //@ts-ignore
   const io = global?.socketio;
-  if (io) {
+  if (io && payload?.receiver) {
+    const receiver = String(payload.receiver);
     const ver = 'notification::' + payload?.receiver;
-    io.emit(ver, {
+    // Only the receiver's own rooms; one delivery per socket even if it is in both.
+    io.to([receiver, `user:${receiver}`]).emit(ver, {
       ...localizedPayload,
       createdAt: moment().format('YYYY-MM-DD'),
     });
