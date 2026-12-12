@@ -117,6 +117,22 @@ const wire = (w: World) => {
     applyUpdate(byId(w.passengers, id), update);
     return mockQuery(byId(w.passengers, id));
   }) as any);
+  // Atomic claims: apply `$set` to the first match, return the doc as it was.
+  const claimIn = (docs: Doc[]) => ((filter: Doc, update: Doc) => {
+    const doc = docs.find((d) => matchOne(d, filter)) ?? null;
+    const before = doc ? { ...doc } : null;
+    if (doc) Object.assign(doc, update.$set ?? {});
+    return mockQuery(before);
+  }) as any;
+  const setIn = (docs: Doc[]) => ((filter: Doc, update: Doc) => {
+    const doc = docs.find((d) => matchOne(d, filter));
+    if (doc) Object.assign(doc, update.$set ?? {});
+    return mockQuery({ acknowledged: true, matchedCount: doc ? 1 : 0, modifiedCount: doc ? 1 : 0 });
+  }) as any;
+  vi.mocked(Passenger.findOneAndUpdate).mockImplementation(claimIn(w.passengers));
+  vi.mocked(Passenger.updateOne).mockImplementation(setIn(w.passengers));
+  vi.mocked(Ride.findOneAndUpdate).mockImplementation(claimIn([w.ride]));
+  vi.mocked(Ride.updateOne).mockImplementation(setIn([w.ride]));
   vi.mocked(Booking.findOne).mockImplementation(collection(w.bookings).findOne as any);
   vi.mocked(Payment.findOne).mockImplementation(collection(w.payments).findOne as any);
 };

@@ -36,83 +36,102 @@ const ACTIVE_PASSENGER_STATUSES = [
   PASSENGER_STATUS.picked_up,
 ];
 
-// Helper: cancel single passenger booking + refund + notify
+// Helper: cancel single passenger booking + refund + notify.
+// Atomic claim: the passenger is moved out of `claimStatuses` before any money
+// moves, so two concurrent cancels (driver or rider) never both refund. The
+// loser gets `claimed: false` and must not touch the passenger.
 const cancelBookingWithRefund = async (
   passengerId: any,
   rideId: string,
   driverId: string,
   reason: string,
   io: any,
+  claimStatuses: string[] = ACTIVE_PASSENGER_STATUSES,
 ) => {
-  const booking = await Booking.findOne({ passengerId });
-  const passenger = await Passenger.findById(passengerId)
-    .select('userId')
+  const passenger: any = await Passenger.findOneAndUpdate(
+    { _id: passengerId, status: { $in: claimStatuses as any[] } },
+    { $set: { status: PASSENGER_STATUS.cancelled } },
+    { returnDocument: 'before' },
+  )
+    .select('userId status')
     .lean();
+  if (!passenger) return { refundAmount: 0, userId: undefined, claimed: false };
+
+  const booking = await Booking.findOne({ passengerId });
 
   let paidAmount = 0;
   let payment: any = null;
 
-  if (booking) {
-    const paymentForAuthorization = await Payment.findOne({ booking: booking._id });
-    const hasAuthorizedHold =
-      paymentForAuthorization &&
-      [PAYMENT_STATUS.authorized, PAYMENT_STATUS.requires_reauthorization].includes(
-        paymentForAuthorization.status as any
-      );
+  try {
+    if (booking) {
+      const paymentForAuthorization = await Payment.findOne({ booking: booking._id });
+      const hasAuthorizedHold =
+        paymentForAuthorization &&
+        [PAYMENT_STATUS.authorized, PAYMENT_STATUS.requires_reauthorization].includes(
+          paymentForAuthorization.status as any
+        );
 
-    if (hasAuthorizedHold) {
-      await PaymentService.cancelAuthorizedBookingPayment(booking._id.toString());
-    }
-
-    // A booking already refunded by an earlier attempt must never be paid out twice.
-    const alreadyRefunded = booking.paymentStatus === PAYMENT_STATUS.refunded;
-    paidAmount = hasAuthorizedHold || alreadyRefunded ? 0 : booking.amountPaid ?? 0;
-
-    // Credit the rider first. If this fails nothing is finalised, so a retry runs the refund once.
-    if (paidAmount > 0 && passenger?.userId) {
-      await refundToWallet(
-        passenger.userId.toString(),
-        paidAmount,
-        'driver_cancelled',
-        io,
-      );
-    }
-
-    booking.bookingStatus = BOOKING_STATUS.cancelled;
-    if (!alreadyRefunded) booking.refundAmount = paidAmount;
-    if (paidAmount > 0) {
-      booking.paymentStatus = PAYMENT_STATUS.refunded;
-    } else if (hasAuthorizedHold) {
-      booking.paymentStatus = PAYMENT_STATUS.cancelled_authorization as any;
-    }
-    await booking.save();
-
-    if (paidAmount > 0 && passenger?.userId) {
-      payment = await Payment.findOne({ booking: booking._id, status: PAYMENT_STATUS.paid });
-      if (payment) {
-        payment.status = PAYMENT_STATUS.refunded as any;
-        payment.isPaid = false;
-        await payment.save();
-
-        // Only reverses money the driver was actually credited (at completion).
-        await revertDriverEarningIfCredited({
-          rideId,
-          driverId,
-          amount: payment.providerEarning,
-        });
+      if (hasAuthorizedHold) {
+        await PaymentService.cancelAuthorizedBookingPayment(booking._id.toString());
       }
 
-      await Refund.create({
-        user: passenger.userId,
-        ride: rideId,
-        type: REFUND_TYPE.cancel_ride,
-        paymentIntentId: booking.transactionId || payment?.transactionId || '',
-        amount: paidAmount,
-        reason: `Driver cancelled: ${reason}`,
-        note: `Ride ${rideId} cancelled by driver`,
-        status: REFUND_STATUS.confirmed,
-      });
+      // A booking already refunded by an earlier attempt must never be paid out twice.
+      const alreadyRefunded = booking.paymentStatus === PAYMENT_STATUS.refunded;
+      paidAmount = hasAuthorizedHold || alreadyRefunded ? 0 : booking.amountPaid ?? 0;
+
+      // Credit the rider first. If this fails nothing is finalised, so a retry runs the refund once.
+      if (paidAmount > 0 && passenger?.userId) {
+        await refundToWallet(
+          passenger.userId.toString(),
+          paidAmount,
+          'driver_cancelled',
+          io,
+        );
+      }
+
+      booking.bookingStatus = BOOKING_STATUS.cancelled;
+      if (!alreadyRefunded) booking.refundAmount = paidAmount;
+      if (paidAmount > 0) {
+        booking.paymentStatus = PAYMENT_STATUS.refunded;
+      } else if (hasAuthorizedHold) {
+        booking.paymentStatus = PAYMENT_STATUS.cancelled_authorization as any;
+      }
+      await booking.save();
+
+      if (paidAmount > 0 && passenger?.userId) {
+        payment = await Payment.findOne({ booking: booking._id, status: PAYMENT_STATUS.paid });
+        if (payment) {
+          payment.status = PAYMENT_STATUS.refunded as any;
+          payment.isPaid = false;
+          await payment.save();
+
+          // Only reverses money the driver was actually credited (at completion).
+          await revertDriverEarningIfCredited({
+            rideId,
+            driverId,
+            amount: payment.providerEarning,
+          });
+        }
+
+        await Refund.create({
+          user: passenger.userId,
+          ride: rideId,
+          type: REFUND_TYPE.cancel_ride,
+          paymentIntentId: booking.transactionId || payment?.transactionId || '',
+          amount: paidAmount,
+          reason: `Driver cancelled: ${reason}`,
+          note: `Ride ${rideId} cancelled by driver`,
+          status: REFUND_STATUS.confirmed,
+        });
+      }
     }
+  } catch (err) {
+    // Release the claim so a retry runs the refund once.
+    await Passenger.updateOne(
+      { _id: passengerId, status: PASSENGER_STATUS.cancelled },
+      { $set: { status: (passenger as any).status } },
+    );
+    throw err;
   }
 
   const refundAmount = paidAmount;
@@ -147,7 +166,7 @@ const cancelBookingWithRefund = async (
     });
   }
 
-  return { refundAmount, userId: passenger?.userId };
+  return { refundAmount, userId: passenger?.userId, claimed: true };
 };
 
 // Riders who asked to join an accepted ride and were not answered yet are
@@ -166,7 +185,10 @@ const cancelPendingJoinRequests = async (
   }).select('_id');
 
   for (const passenger of waiting) {
-    await cancelBookingWithRefund(passenger._id, rideId, driverId, reason, io);
+    const { claimed } = await cancelBookingWithRefund(passenger._id, rideId, driverId, reason, io, [
+      PASSENGER_STATUS.pending,
+    ]);
+    if (!claimed) continue;
     await Passenger.findByIdAndUpdate(passenger._id, {
       status: PASSENGER_STATUS.cancelled,
       cancellationReason: reason || 'Driver cancelled entire ride',
@@ -212,13 +234,14 @@ const cancelEntireRide = async (
 
   // Cancel all passengers + refund
   for (const passenger of activePassengers) {
-    const { refundAmount } = await cancelBookingWithRefund(
+    const { refundAmount, claimed } = await cancelBookingWithRefund(
       passenger._id,
       rideId,
       driverId,
       reason,
       io,
     );
+    if (!claimed) continue;
 
     totalRefunded += refundAmount
 
@@ -319,13 +342,15 @@ export const driverCancelRideHandler = eventHandler<any>(
       if (!passenger)
         return callback?.({ success: false, message: 'No active passenger found' });
 
-      const { refundAmount } = await cancelBookingWithRefund(
+      const { refundAmount, claimed } = await cancelBookingWithRefund(
         passenger._id,
         rideId,
         driverId,
         reason,
         io,
       );
+      // A concurrent cancel already took this booking: answer as for a cancelled ride.
+      if (!claimed) return callback?.({ success: false, message: 'Cannot cancel now' });
 
       await Passenger.findByIdAndUpdate(passenger._id, {
         status: PASSENGER_STATUS.cancelled,
@@ -362,13 +387,30 @@ export const driverCancelRideHandler = eventHandler<any>(
 
       // ✅ Case 1: passengerId নেই ──- পুরো ride cancel করো
       if (!passengerId) {
-        const { cancelledPassengerCount, totalRefunded } = await cancelEntireRide(
-          rideId,
-          driverId,
-          reason,
-          io,
-          redis,
-        );
+        // Atomic claim on the ride: of two concurrent whole-ride cancels only
+        // one goes on; the other answers as for a cancelled ride.
+        const claimedRide = await Ride.findOneAndUpdate(
+          { _id: rideId, status: { $in: cancellableStatuses } },
+          { $set: { status: RIDE_STATUS.cancelled } },
+          { returnDocument: 'before' },
+        )
+          .select('status')
+          .lean();
+        if (!claimedRide) return callback?.({ success: false, message: 'Cannot cancel now' });
+
+        let result: Awaited<ReturnType<typeof cancelEntireRide>>;
+        try {
+          result = await cancelEntireRide(rideId, driverId, reason, io, redis);
+        } catch (err) {
+          // Release the claim so the driver can retry (riders already
+          // refunded are cancelled and are not refunded again).
+          await Ride.updateOne(
+            { _id: rideId, status: RIDE_STATUS.cancelled },
+            { $set: { status: (claimedRide as any).status } },
+          );
+          throw err;
+        }
+        const { cancelledPassengerCount, totalRefunded } = result;
 
         // Notify driver
         io.to(`driver:${driverId}`).emit('ride:cancelled-by-driver', {
@@ -399,13 +441,22 @@ export const driverCancelRideHandler = eventHandler<any>(
       if (!passenger)
         return callback?.({ success: false, message: 'Passenger not found or not active' });
 
-      const { refundAmount } = await cancelBookingWithRefund(
+      const { refundAmount, claimed } = await cancelBookingWithRefund(
         passenger._id,
         rideId,
         driverId,
         reason,
         io,
       );
+      if (!claimed) {
+        // A concurrent cancel already took this passenger: answer as a repeated cancel does.
+        const current = await Ride.findById(rideId).select('status').lean();
+        return callback?.(
+          current && cancellableStatuses.includes(current.status as any)
+            ? { success: false, message: 'Passenger not found or not active' }
+            : { success: false, message: 'Cannot cancel now' },
+        );
+      }
 
       await Passenger.findByIdAndUpdate(passenger._id, {
         status: PASSENGER_STATUS.cancelled,
@@ -444,13 +495,14 @@ export const driverCancelRideHandler = eventHandler<any>(
       let rideCancelled = false;
       if (remainingPassengers.length <= 1) {
         for (const p of remainingPassengers) {
-          await cancelBookingWithRefund(
+          const { claimed } = await cancelBookingWithRefund(
             p._id,
             rideId,
             driverId,
             reason || 'Only one passenger remaining. Ride cancelled.',
             io,
           );
+          if (!claimed) continue;
           await Passenger.findByIdAndUpdate(p._id, {
             status: PASSENGER_STATUS.cancelled,
             cancellationReason:

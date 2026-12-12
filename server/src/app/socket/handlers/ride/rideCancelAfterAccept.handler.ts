@@ -36,6 +36,34 @@ import {
 } from '../../../utils/cancellationFee.utils';
 import { roundMoney } from '../../../utils/fareMath.utils';
 
+// Statuses a rider may still cancel from (a picked-up rider cannot).
+const RIDER_CANCELLABLE_STATUSES = [
+  PASSENGER_STATUS.pending,
+  PASSENGER_STATUS.confirmed,
+  PASSENGER_STATUS.driver_arrived,
+  PASSENGER_STATUS.in_progress,
+];
+
+// A cancel that lost the claim to a concurrent one answers exactly as a
+// repeated cancel does once the other has finished.
+const lostCancelClaimResponse = async (rideId: string, passengerId: any) => {
+  const current = await Passenger.findById(passengerId).select('status').lean();
+  if ((current as any)?.status === PASSENGER_STATUS.picked_up)
+    return {
+      success: false,
+      code: 'CANNOT_CANCEL_AFTER_PICKUP',
+      message: 'You cannot cancel a ride after you have been picked up.',
+    };
+  const ride = await Ride.findById(rideId).select('type status').lean();
+  if (!ride) return { success: false, message: 'Ride not found' };
+  if (
+    ride.type === RIDE_TYPE.private ||
+    ![RIDE_STATUS.accepted, RIDE_STATUS.started].includes(ride.status as any)
+  )
+    return { success: false, message: 'Cannot cancel at this stage' };
+  return { success: false, message: 'No active booking found' };
+};
+
 // Helper: notify driver (socket + FCM + in-app)
 const notifyDriver = async (
   io:        any,
@@ -257,101 +285,125 @@ export const rideCancelAfterAcceptHandler = eventHandler<any>(
     let lateFeeAmount = 0;
     let heldAmount = 0;
 
-    if (booking) {
-      const payment = await Payment.findOne({ booking: booking._id });
-      if (
-        payment &&
-        [PAYMENT_STATUS.authorized, PAYMENT_STATUS.requires_reauthorization].includes(payment.status as any)
-      ) {
-        heldAmount = roundMoney(Number(payment.authorizedAmount || payment.amount || 0));
-        if (lateSplit && payment.status === PAYMENT_STATUS.authorized) {
-          // The hold can be larger than the fare (a split rider is authorized
-          // for the solo fare); the fee never exceeds the rider's own fare.
-          const fareDue = roundMoney(
-            Number(payment.amountToCapture || booking.totalFare || heldAmount),
-          );
-          const wanted = computeSplitDiscountFee(
-            [{ soloFare: lateSplit.totalDiscount, sharedFare: 0 }],
-            Math.min(heldAmount, fareDue),
-          ).feeAmount;
-          if (wanted > 0) {
-            try {
-              lateFeeAmount = await captureCancellationFeeFromHold({
-                bookingId: booking._id,
-                driverId: ride.driverId,
-                feeAmount: wanted,
-              });
-            } catch (err: any) {
-              // The rider must still be able to cancel; the hold is released below.
-              console.error(`Cancellation fee capture failed | ride ${rideId}:`, err?.message || err);
-            }
-          }
-        }
-        // Nothing captured: release the whole hold. (A partial capture already
-        // released the rest of it.)
-        if (lateFeeAmount <= 0) {
-          await PaymentService.cancelAuthorizedBookingPayment(booking._id.toString());
-        }
-        paidAmount = 0;
-      }
-      // No fallback to the estimated fare: only money that was actually captured is refundable.
-    }
+    // Atomic claim: only the request that moves the passenger out of an active
+    // status goes on to release/capture the hold and refund. A concurrent
+    // cancel (rider or driver) that loses gets the answer a repeated cancel
+    // gets once the booking is cancelled.
+    const previousStatus = passenger.status;
+    const claimed = await Passenger.findOneAndUpdate(
+      { _id: passenger._id, status: { $in: RIDER_CANCELLABLE_STATUSES } },
+      { $set: { status: PASSENGER_STATUS.cancelled } },
+      { returnDocument: 'before' },
+    );
+    if (!claimed) return callback?.(await lostCancelClaimResponse(rideId, passenger._id));
 
-    // ── Cancellation refund ──
-    const departureDateTime = getDepartureDateTime(ride.departureDate, ride.departureTime);
     let refundAmount = 0;
     let platformAmount = 0;
     let refundReason = '';
+    let feeAmount = 0;
+    let feeInfo: Record<string, any> = {};
 
-    if (lateSplit) {
-      if (paidAmount > 0) {
-        // Already collected (wallet, or captured at pickup): keep the fee, refund the rest.
-        lateFeeAmount = computeSplitDiscountFee(
-          [{ soloFare: lateSplit.totalDiscount, sharedFare: 0 }],
-          paidAmount,
-        ).feeAmount;
-        refundAmount = roundMoney(paidAmount - lateFeeAmount);
-        if (lateFeeAmount > 0 && booking) {
-          await keepCancellationFeeFromPayment({ bookingId: booking._id, feeAmount: lateFeeAmount });
+    try {
+      if (booking) {
+        const payment = await Payment.findOne({ booking: booking._id });
+        if (
+          payment &&
+          [PAYMENT_STATUS.authorized, PAYMENT_STATUS.requires_reauthorization].includes(payment.status as any)
+        ) {
+          heldAmount = roundMoney(Number(payment.authorizedAmount || payment.amount || 0));
+          if (lateSplit && payment.status === PAYMENT_STATUS.authorized) {
+            // The hold can be larger than the fare (a split rider is authorized
+            // for the solo fare); the fee never exceeds the rider's own fare.
+            const fareDue = roundMoney(
+              Number(payment.amountToCapture || booking.totalFare || heldAmount),
+            );
+            const wanted = computeSplitDiscountFee(
+              [{ soloFare: lateSplit.totalDiscount, sharedFare: 0 }],
+              Math.min(heldAmount, fareDue),
+            ).feeAmount;
+            if (wanted > 0) {
+              try {
+                lateFeeAmount = await captureCancellationFeeFromHold({
+                  bookingId: booking._id,
+                  driverId: ride.driverId,
+                  feeAmount: wanted,
+                });
+              } catch (err: any) {
+                // The rider must still be able to cancel; the hold is released below.
+                console.error(`Cancellation fee capture failed | ride ${rideId}:`, err?.message || err);
+              }
+            }
+          }
+          // Nothing captured: release the whole hold. (A partial capture already
+          // released the rest of it.)
+          if (lateFeeAmount <= 0) {
+            await PaymentService.cancelAuthorizedBookingPayment(booking._id.toString());
+          }
+          paidAmount = 0;
         }
+        // No fallback to the estimated fare: only money that was actually captured is refundable.
       }
-      refundReason = SPLIT_LATE_CANCELLATION_REASON;
-    } else if (freeSplit) {
-      // Money already collected (wallet) goes back in full; a card hold was released above.
-      refundAmount = roundMoney(paidAmount);
-      refundReason = SPLIT_FREE_CANCELLATION_REASON;
-    } else {
-      ({ refundAmount, platformAmount, refundReason } = await calculateCancellationRefund(
+
+      // ── Cancellation refund ──
+      const departureDateTime = getDepartureDateTime(ride.departureDate, ride.departureTime);
+
+      if (lateSplit) {
+        if (paidAmount > 0) {
+          // Already collected (wallet, or captured at pickup): keep the fee, refund the rest.
+          lateFeeAmount = computeSplitDiscountFee(
+            [{ soloFare: lateSplit.totalDiscount, sharedFare: 0 }],
+            paidAmount,
+          ).feeAmount;
+          refundAmount = roundMoney(paidAmount - lateFeeAmount);
+          if (lateFeeAmount > 0 && booking) {
+            await keepCancellationFeeFromPayment({ bookingId: booking._id, feeAmount: lateFeeAmount });
+          }
+        }
+        refundReason = SPLIT_LATE_CANCELLATION_REASON;
+      } else if (freeSplit) {
+        // Money already collected (wallet) goes back in full; a card hold was released above.
+        refundAmount = roundMoney(paidAmount);
+        refundReason = SPLIT_FREE_CANCELLATION_REASON;
+      } else {
+        ({ refundAmount, platformAmount, refundReason } = await calculateCancellationRefund(
+          paidAmount,
+          departureDateTime,
+          ride.type as any,
+        ));
+      }
+
+      // B-04: the app showed a hard-coded "20% fee" while the backend applied its own
+      // policy. Return the fee actually applied, so the app can display it.
+      feeAmount = lateSplit ? lateFeeAmount : platformAmount;
+      const feeBase = paidAmount > 0 ? paidAmount : heldAmount;
+      feeInfo = {
         paidAmount,
-        departureDateTime,
-        ride.type as any,
-      ));
+        feeAmount,
+        feePercent: feeBase > 0 && feeAmount > 0 ? Math.round((feeAmount / feeBase) * 10000) / 100 : 0,
+        refundDestination: refundAmount > 0 ? 'wallet' : null,
+        ...(lateSplit ? { feeRecipient: 'driver', totalDiscount: lateSplit.totalDiscount } : {}),
+      };
+
+      // Credit the rider first. If this fails the passenger stays active, so the rider can retry.
+      if (refundAmount > 0 && booking) {
+        await refundToWallet(userId, refundAmount, `cancel_${refundReason}`, io);
+      }
+
+      // ── Update passenger & booking ──
+      await Passenger.findByIdAndUpdate(passenger._id, {
+        status:             PASSENGER_STATUS.cancelled,
+        cancellationReason: reason || 'Rider cancelled',
+        cancelledBy:        CANCELLED_BY.user,
+        refundAmount,
+      });
+    } catch (err) {
+      // Nothing was finalised: release the claim so the rider can retry.
+      await Passenger.updateOne(
+        { _id: passenger._id, status: PASSENGER_STATUS.cancelled },
+        { $set: { status: previousStatus } },
+      );
+      throw err;
     }
-
-    // B-04: the app showed a hard-coded "20% fee" while the backend applied its own
-    // policy. Return the fee actually applied, so the app can display it.
-    const feeAmount = lateSplit ? lateFeeAmount : platformAmount;
-    const feeBase = paidAmount > 0 ? paidAmount : heldAmount;
-    const feeInfo = {
-      paidAmount,
-      feeAmount,
-      feePercent: feeBase > 0 && feeAmount > 0 ? Math.round((feeAmount / feeBase) * 10000) / 100 : 0,
-      refundDestination: refundAmount > 0 ? 'wallet' : null,
-      ...(lateSplit ? { feeRecipient: 'driver', totalDiscount: lateSplit.totalDiscount } : {}),
-    };
-
-    // Credit the rider first. If this fails the passenger stays active, so the rider can retry.
-    if (refundAmount > 0 && booking) {
-      await refundToWallet(userId, refundAmount, `cancel_${refundReason}`, io);
-    }
-
-    // ── Update passenger & booking ──
-    await Passenger.findByIdAndUpdate(passenger._id, {
-      status:             PASSENGER_STATUS.cancelled,
-      cancellationReason: reason || 'Rider cancelled',
-      cancelledBy:        CANCELLED_BY.user,
-      refundAmount,
-    });
 
     const bookingDoc = await Booking.findOne({ passengerId: passenger._id });
     if (bookingDoc) {
