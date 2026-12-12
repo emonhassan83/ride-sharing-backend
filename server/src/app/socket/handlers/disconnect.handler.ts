@@ -6,6 +6,7 @@ import { USER_ROLE } from '../../modules/user/user.constant';
 import { User } from '../../modules/user/user.model';
 import onlineUsers from '../utils/onlineUsers';
 import { clearAllActiveChatsForUser } from '../../queues/chatPush.queue';
+import { scheduleDriverOfflineGrace } from '../utils/driverOfflineGrace';
 
 const disconnectHandler = async (socket: TSocket) => {
   try {
@@ -52,6 +53,9 @@ const disconnectHandler = async (socket: TSocket) => {
       await User.findByIdAndUpdate(userId, {
         lastOnlineAt: new Date(),
       });
+
+      // Last socket gone: out of users:online / GEO if not back within the grace period.
+      scheduleDriverOfflineGrace(getIO, driverId);
 
       const activeRideId = await redis.get(`driver:${driverId}:activeRide`);
       if (activeRideId) {

@@ -12,6 +12,7 @@ import { syncDriverState } from './utils/driverSync';
 import { recordAppError } from '../modules/liveLogs/liveLogs.utils';
 import { logSocketConnected, logSocketDisconnected } from './utils/socketDiagnostics';
 import { emitRideState, findActiveRide } from './utils/rideState';
+import { cancelDriverOfflineGrace } from './utils/driverOfflineGrace';
 
 let ioInstance: Server | null = null;
 
@@ -43,6 +44,7 @@ const initializeSocketIO = (server: HttpServer) => {
       const isDriver = userRole === USER_ROLE.provider;
       if (isDriver) {
         tSocket.join(`driver:${userId}`);
+        cancelDriverOfflineGrace(userId);
         console.log(`✅ Driver joined room: driver:${userId}`);
       }
 

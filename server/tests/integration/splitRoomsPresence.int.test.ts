@@ -2,6 +2,8 @@
  * Split ride delivery and driver presence, against REAL MongoDB + Redis + Socket.io:
  *
  *  4. A rider attached to an existing split ride later is put in the `ride:<id>` room.
+ *  5. A driver whose last socket dropped leaves users:online and the GEO set after a grace
+ *     period (shortened here through DRIVER_OFFLINE_GRACE_MS); a reconnect within it keeps them.
  */
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -20,6 +22,8 @@ import { Booking } from '../../src/app/modules/booking/booking.model';
 import { Vehicle } from '../../src/app/modules/vehicle/vehicle.model';
 import { checkSplitRidePendingMatches } from '../../src/app/job/splitRidePendingMatch.job';
 import { connectClient, localParts, wait, type RawClient } from './helpers';
+
+process.env.DRIVER_OFFLINE_GRACE_MS = '800';
 
 const SECRET = 'it-access-secret';
 const PICKUP = { lat: 35.1856, lng: 33.3823 };
@@ -134,5 +138,44 @@ describe('4. a late split rider joins the ride room', () => {
 
     s1.close();
     s2.close();
+  });
+});
+
+describe('5. driver offline grace after the last socket drops', () => {
+  const presence = async (driverId: string) => {
+    const redis = getRedisClient();
+    return {
+      online: await redis.sismember('users:online', driverId),
+      geo: (await redis.geopos('drivers:location', driverId))[0] !== null,
+    };
+  };
+
+  it('no reconnect: removed from users:online and drivers:location once the grace ends', async () => {
+    const driver = await makeUser('provider');
+    await Vehicle.create({ userId: driver.id, name: 'Corolla', number: 'KSR 401', year: 2021, seats: 4, isDefault: true } as any);
+    const d = await connectClient(port, driver.token);
+    expect((await d.request('driver:go-online', { ...PICKUP }))?.success).toBe(true);
+    expect(await presence(driver.id)).toEqual({ online: 1, geo: true });
+
+    d.close();
+    await wait(300);
+    expect(await presence(driver.id)).toEqual({ online: 1, geo: true }); // still inside the grace
+    await wait(1200);
+    expect(await presence(driver.id)).toEqual({ online: 0, geo: false });
+    expect((await User.findById(driver.id).lean())?.isOnline).toBe(true); // saved flag untouched
+  });
+
+  it('reconnect within the grace: stays in users:online and drivers:location', async () => {
+    const driver = await makeUser('provider');
+    await Vehicle.create({ userId: driver.id, name: 'Corolla', number: 'KSR 402', year: 2021, seats: 4, isDefault: true } as any);
+    const d = await connectClient(port, driver.token);
+    expect((await d.request('driver:go-online', { ...PICKUP }))?.success).toBe(true);
+
+    d.close();
+    await wait(200);
+    const again = await connectClient(port, driver.token);
+    await wait(1500);
+    expect(await presence(driver.id)).toEqual({ online: 1, geo: true });
+    again.close();
   });
 });
