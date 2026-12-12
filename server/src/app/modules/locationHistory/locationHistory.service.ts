@@ -3,6 +3,9 @@ import { StatusCodes } from 'http-status-codes';
 import ApiError from '../../errors/ApiError';
 import { ILocationHistory, ILocationPoint } from './locationHistory.interface';
 import { LocationHistory } from './locationHistory.model';
+import { Ride } from '../ride/ride.model';
+import { Passenger } from '../passenger/passenger.model';
+import { isAdmin, TRequester } from '../../utils/contactPrivacy.utils';
 
 const validateObjectId = (id: string, label = 'ID') => {
   if (!mongoose.Types.ObjectId.isValid(id))
@@ -10,8 +13,25 @@ const validateObjectId = (id: string, label = 'ID') => {
 };
 
 // ── Get location history by rideId (dispute resolution) ───────────────────────
-const getLocationHistoryByRideId = async (rideId: string): Promise<ILocationHistory> => {
+// Only an admin, the ride's driver or a rider on the ride may read its trace.
+const assertCanViewRideLocation = async (rideId: string, requester?: TRequester) => {
+  if (!requester || isAdmin(requester)) return;
+  const uid = String(requester.userId || '');
+  const ride = await Ride.findById(rideId).select('driverId').lean();
+  const isRideDriver = !!ride?.driverId && String(ride.driverId) === uid;
+  const isRideRider =
+    !!ride && !isRideDriver && !!(await Passenger.exists({ rideId, userId: uid }));
+  if (!isRideDriver && !isRideRider) {
+    throw new ApiError(StatusCodes.FORBIDDEN, 'You do not have access to this ride');
+  }
+};
+
+const getLocationHistoryByRideId = async (
+  rideId: string,
+  requester?: TRequester,
+): Promise<ILocationHistory> => {
   validateObjectId(rideId, 'ride ID');
+  await assertCanViewRideLocation(rideId, requester);
 
   const history = await LocationHistory.findOne({ rideId })
     .populate('driverId', 'name email phone profileImage')

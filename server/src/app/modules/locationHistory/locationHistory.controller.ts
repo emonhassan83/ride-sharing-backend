@@ -4,7 +4,10 @@ import sendResponse from '../../utils/sendResponse';
 import { StatusCodes } from 'http-status-codes';
 
 const getLocationHistoryByRide = catchAsync(async (req, res) => {
-  const result = await LocationHistoryService.getLocationHistoryByRideId(req.params.rideId as string);
+  const result = await LocationHistoryService.getLocationHistoryByRideId(req.params.rideId as string, {
+    userId: req.user?.userId,
+    role: req.user?.role,
+  });
   sendResponse(res, {
     code: StatusCodes.OK,
     message: 'Location history retrieved successfully',
