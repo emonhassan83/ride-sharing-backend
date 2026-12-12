@@ -393,7 +393,7 @@ describe('a driver who rejected is never offered the ride again and gets no new 
     await wait(300);
     expect(r.named('ride:driver-rejected')).toHaveLength(1);
     expect(eventNames(d)).toEqual([]);
-    expect(vi.mocked(logger.info).mock.calls.map(([l]) => String(l))).toContainEqual(
+    expect(vi.mocked(logger.info).mock.calls.map(([l]: any[]) => String(l))).toContainEqual(
       JSON.stringify({ event: 'driver_reject_ride', rideId, driverId: driver.id, outcome: 'rejected_private' }),
     );
 

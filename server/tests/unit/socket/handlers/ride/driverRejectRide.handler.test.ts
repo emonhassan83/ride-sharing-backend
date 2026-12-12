@@ -333,8 +333,8 @@ describe('driver:reject-ride - SPLIT ride', () => {
 describe('driver:reject-ride - one structured log line per reject', () => {
   const logged = () =>
     vi.mocked(logger.info).mock.calls
-      .map(([line]) => { try { return JSON.parse(String(line)); } catch { return null; } })
-      .filter((l) => l?.event === 'driver_reject_ride');
+      .map(([line]: any[]) => { try { return JSON.parse(String(line)); } catch { return null; } })
+      .filter((l: any) => l?.event === 'driver_reject_ride');
 
   it('logs rideId, driverId and the outcome of a recorded reject', async () => {
     arrange(makeRide(), makePassenger());
