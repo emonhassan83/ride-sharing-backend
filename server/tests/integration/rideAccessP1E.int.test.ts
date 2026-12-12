@@ -1,5 +1,6 @@
 /**
- * P1-E: ownership check on GET /location-histories/ride/:rideId.
+ * P1-E: ownership check on GET /location-histories/ride/:rideId, and the ride's
+ * `rejectedDriverIds` never reaching a REST response or a socket payload.
  * Real MongoDB / Redis / app code; only Stripe and Twilio are faked here.
  */
 import mongoose from 'mongoose';
@@ -143,4 +144,73 @@ describe('GET /location-histories/ride/:rideId ownership', () => {
   it('allows an admin', () => expectAllowed(admin));
   it('forbids a rider who is not on the ride', () => expectForbidden(otherRider));
   it('forbids a driver who is not the ride driver', () => expectForbidden(otherDriver));
+});
+
+describe('rejectedDriverIds never leaves the server', () => {
+  let rider: TUser;
+  let pendingRider: TUser;
+  let driver: TUser;
+  let rejecter: TUser;
+  let notified: TUser;
+  let admin: TUser;
+  let acceptedRideId: string;
+  let pendingRideId: string;
+
+  beforeAll(async () => {
+    [rider, pendingRider, driver, rejecter, notified, admin] = await Promise.all([
+      mk('user'), mk('user'), mk('provider'), mk('provider'), mk('provider'), mk('admin'),
+    ]);
+    acceptedRideId = await makeRide(rider, { driver, status: 'accepted', notified: [rejecter, driver] });
+    pendingRideId = await makeRide(pendingRider, { status: 'pending', notified: [rejecter, notified] });
+    await Ride.updateMany(
+      { _id: { $in: [acceptedRideId, pendingRideId] } },
+      { $addToSet: { rejectedDriverIds: new mongoose.Types.ObjectId(rejecter.id) } },
+    );
+    const stored = await Ride.findById(acceptedRideId).select('+rejectedDriverIds').lean();
+    expect((stored as any).rejectedDriverIds.map(String)).toEqual([rejecter.id]);
+  });
+
+  const cases: Array<[string, () => TUser, () => string, () => string]> = [
+    ['rider-rides', () => rider, () => '/ride/rider-rides', () => acceptedRideId],
+    ['rider-rides?status=pending', () => pendingRider, () => '/ride/rider-rides?status=pending', () => pendingRideId],
+    ['driver-rides', () => driver, () => '/ride/driver-rides', () => acceptedRideId],
+    ['driver-rides?status=pending', () => notified, () => '/ride/driver-rides?status=pending', () => pendingRideId],
+    ['admin list', () => admin, () => '/ride?limit=100', () => acceptedRideId],
+    ['ride by id (rider)', () => rider, () => `/ride/${acceptedRideId}`, () => acceptedRideId],
+    ['ride by id (driver)', () => driver, () => `/ride/${acceptedRideId}`, () => acceptedRideId],
+    ['ride by id (admin)', () => admin, () => `/ride/${pendingRideId}`, () => pendingRideId],
+  ];
+
+  for (const [name, who, path, expectRide] of cases) {
+    it(`REST ${name} has no rejectedDriverIds`, async () => {
+      const res = await get(path(), who().token);
+      expect(res.status).toBe(200);
+      const text = await res.text();
+      expect(text).toContain(expectRide());
+      expect(text).not.toContain('rejectedDriverIds');
+    });
+  }
+
+  it('ride:state on connect and ride:get-state have no rejectedDriverIds (rider and driver)', async () => {
+    for (const u of [rider, driver]) {
+      const client = await srv.connect(u.token);
+      try {
+        const state = await client.waitFor('ride:state', 5000);
+        expect(state.rideId).toBe(acceptedRideId);
+        expect(JSON.stringify(state)).not.toContain('rejectedDriverIds');
+        const ack = await client.request('ride:get-state', {});
+        expect(ack.success).toBe(true);
+        expect(ack.data.rideId).toBe(acceptedRideId);
+        expect(JSON.stringify(ack)).not.toContain('rejectedDriverIds');
+      } finally {
+        client.close();
+      }
+    }
+  });
+
+  it('a ride document read with +rejectedDriverIds drops the field when serialized', async () => {
+    const doc = await Ride.findById(acceptedRideId).select('+rejectedDriverIds');
+    expect((doc as any).rejectedDriverIds.map(String)).toEqual([rejecter.id]);
+    expect(JSON.stringify(doc)).not.toContain('rejectedDriverIds');
+  });
 });

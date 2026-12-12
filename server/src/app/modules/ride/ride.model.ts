@@ -134,6 +134,14 @@ const rideSchema = new Schema<TRide>(
   {
     timestamps: true,
     versionKey: false,
+    // A document read with '+rejectedDriverIds' must not leak the list when it
+    // is serialized into a REST response or a socket payload.
+    toJSON: {
+      transform: (_doc: unknown, ret: Record<string, unknown>) => {
+        delete ret.rejectedDriverIds;
+        return ret;
+      },
+    },
   }
 );
 
