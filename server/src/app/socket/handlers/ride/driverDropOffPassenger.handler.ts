@@ -124,8 +124,7 @@ export const driverDropOffPassengerHandler = eventHandler<any>(
           description: `Total fare: €${totalFare} (Base: €${baseFare} + Waiting: €${waitingCharge})`,
           reference: String(rideId),
           modelType: modeType.Ride,
-          // Shared with driver:complete-trip: the rider gets ONE "trip finished"
-          // push with the fare, not "dropped off" + "Trip Completed!" (issue 9).
+          // Drop-off only; driver:complete-trip uses its own `trip-completed:` key.
           dedupeKey: `trip-finished:${passenger._id.toString()}`,
           data: {
             type: 'PASSENGER_DROPPED_OFF',

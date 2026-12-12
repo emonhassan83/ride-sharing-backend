@@ -279,7 +279,7 @@ describe('One private ride through its whole lifecycle', () => {
     expect(riderPushes('PASSENGER_PICKED_UP').map((m) => m.notification.title)).toEqual(['Trip Started!']);
   });
 
-  it('ISSUE 9: drop-off then complete -> ONE "trip finished" push (was "dropped off" + "Trip Completed!")', async () => {
+  it('P1b-1: drop-off then complete -> rider gets BOTH the drop-off and the completion push', async () => {
     vi.mocked(messaging.sendEach).mockClear();
 
     const drop = await driver.request('driver:drop-off-passenger', { rideId: a.rideId });
@@ -288,11 +288,13 @@ describe('One private ride through its whole lifecycle', () => {
 
     expect(drop?.success).toBe(true);
     expect(done?.success).toBe(true);
-    // Count by title: the old "Trip Completed!" push carried no data.type at all.
-    const finished = riderPushes().filter((m) =>
-      ['You have been dropped off', 'Trip Completed!'].includes(m.notification.title),
-    );
-    expect(finished).toHaveLength(1);
+    // The two pushes used to share one dedupe key, so whichever came second was dropped.
+    expect(riderPushes('PASSENGER_DROPPED_OFF').map((m) => m.notification.title)).toEqual([
+      'You have been dropped off',
+    ]);
+    expect(riderPushes('TRIP_COMPLETED').map((m) => m.notification.title)).toEqual(['Trip Completed!']);
+    expect(await getRedisClient().exists(`notif:once:${riderId}:trip-finished:${a.passengerId}`)).toBe(1);
+    expect(await getRedisClient().exists(`notif:once:${riderId}:trip-completed:${a.passengerId}`)).toBe(1);
     expect(rider.named('ride:trip-completed')).toHaveLength(1);
   });
 });

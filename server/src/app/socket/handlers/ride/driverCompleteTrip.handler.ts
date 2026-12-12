@@ -201,14 +201,14 @@ export const driverCompleteTripHandler = eventHandler<any>(
         }
       }
 
-      // Same dedupe key as the drop-off push: one "trip finished" push per rider.
+      // Own dedupe key: sharing the drop-off push's key let one push suppress the other.
       notifyUserPush({
         userId: passenger.userId.toString(),
         message: 'Trip Completed!',
         description: `Total fare: €${totalFare}. Thank you for riding with us!`,
         reference: String(rideId),
         modelType: modeType.Ride,
-        dedupeKey: `trip-finished:${passenger._id.toString()}`,
+        dedupeKey: `trip-completed:${passenger._id.toString()}`,
         data: {
           type: 'TRIP_COMPLETED',
           rideId: String(rideId),
