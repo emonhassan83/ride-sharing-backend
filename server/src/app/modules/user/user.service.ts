@@ -959,6 +959,8 @@ const deleteUserProfile = async (
       const io = getIO();
       io.in(`user:${uid}`).socketsLeave(`user:${uid}`);
       io.in(`driver:${uid}`).socketsLeave(`driver:${uid}`);
+      // Drop every live socket so none stays in the plain-id room.
+      io.in(uid).disconnectSockets(true);
     } catch {
       // ignore socket cleanup error
     }

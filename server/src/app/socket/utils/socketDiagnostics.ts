@@ -70,6 +70,7 @@ export type TSocketAuthRejectCode =
   | 'INVALID_PAYLOAD'
   | 'USER_NOT_FOUND'
   | 'BLOCKED'
+  | 'DELETED'
   | 'TOKEN_REVOKED'
   | 'AUTH_ERROR';
 

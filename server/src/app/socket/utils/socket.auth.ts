@@ -42,7 +42,7 @@ export const socketAuth = async (socket: Socket, next: (err?: Error) => void) =>
       Vehicle.findOne({ userId, isDefault: true }).select('name number year seats color').lean();
     const [user, prefetchedVehicle] = await Promise.all([
       User.findById(decoded.userId)
-        .select('_id email role name phone profileImage location avgRating language tokensValidAfter status')
+        .select('_id email role name phone profileImage location avgRating language tokensValidAfter status isDeleted')
         .lean(),
       decoded.role === USER_ROLE.provider ? vehicleQuery(decoded.userId) : Promise.resolve(null),
     ]);
@@ -50,6 +50,11 @@ export const socketAuth = async (socket: Socket, next: (err?: Error) => void) =>
     if (!user) {
       logSocketAuthRejected('USER_NOT_FOUND', String(decoded.userId));
       return next(new ApiError(httpStatus.NOT_FOUND, 'User not found'));
+    }
+
+    if (user.isDeleted) {
+      logSocketAuthRejected('DELETED', String(user._id));
+      return next(new ApiError(httpStatus.FORBIDDEN, 'Your account has been deleted'));
     }
 
     if (user.status === USER_STATUS.blocked) {

@@ -561,8 +561,8 @@ exports[`connection contract > rejected handshakes > rejected-handshakes 1`] = `
     "events": [],
   },
   "deletedUser": {
-    "connected": true,
-    "error": null,
+    "connected": false,
+    "error": "Your account has been deleted",
     "events": [],
   },
   "noToken": {

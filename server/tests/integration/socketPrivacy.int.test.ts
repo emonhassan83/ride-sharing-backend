@@ -12,6 +12,8 @@ import { createToken } from '../../src/app/modules/auth/auth.utils';
 import { User } from '../../src/app/modules/user/user.model';
 import { Notification } from '../../src/app/modules/notification/notification.model';
 import { NotificationService } from '../../src/app/modules/notification/notification.services';
+import { UserService } from '../../src/app/modules/user/user.service';
+import { AccountDeletion } from '../../src/app/modules/accountDeletion/accountDeletion.model';
 import type { RawClient } from './helpers';
 import { wait } from './helpers';
 import { startServer } from './contract/contractKit';
@@ -42,7 +44,7 @@ const connect = async (u: TUser) => {
 beforeAll(async () => {
   await mongoose.connect(process.env.MONGODB_URL as string);
   await mongoose.connection.dropDatabase();
-  await Promise.all([User.syncIndexes(), Notification.syncIndexes()]);
+  await Promise.all([User.syncIndexes(), Notification.syncIndexes(), AccountDeletion.syncIndexes()]);
   await connectRedis();
   await getRedisClient().flushdb();
   boot = await startServer(app as any, (s) => initializeSocketIO(s));
@@ -104,5 +106,33 @@ describe('notification socket emit', () => {
     await NotificationService.createNotificationIntoDB({ receiver: owner.id, message: 'Ride accepted' } as any);
     await wait(400);
     expect(c.named(`notification::${owner.id}`)).toHaveLength(1);
+  });
+});
+
+describe('deleted accounts and sockets', () => {
+  it('rejects the handshake of a deleted user', async () => {
+    const deleted = await makeUser({ isDeleted: true });
+    await expect(boot.connect(deleted.token)).rejects.toThrow('Your account has been deleted');
+    expect(await getIO().in(deleted.id).fetchSockets()).toHaveLength(0);
+  });
+
+  it('disconnects the live sockets of a user who deletes the account', async () => {
+    const owner = await makeUser();
+    const other = await makeUser();
+    const a = await connect(owner);
+    const b = await connect(owner);
+    const o = await connect(other);
+    await wait(300);
+    expect(await getIO().in(owner.id).fetchSockets()).toHaveLength(2);
+
+    await UserService.deleteUserProfile(owner.id, { userId: owner.id, role: 'user' }, { reason: 'test' });
+    await wait(400);
+
+    expect(await getIO().in(owner.id).fetchSockets()).toHaveLength(0);
+    expect(await getIO().in(`user:${owner.id}`).fetchSockets()).toHaveLength(0);
+    expect(a.closed).toBe(true);
+    expect(b.closed).toBe(true);
+    expect(o.closed).toBe(false);
+    expect(await getIO().in(other.id).fetchSockets()).toHaveLength(1);
   });
 });
