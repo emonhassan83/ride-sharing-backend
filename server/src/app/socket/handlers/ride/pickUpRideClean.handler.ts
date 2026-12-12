@@ -156,15 +156,36 @@ export const pickUpRideHandler = eventHandler<any>(
 
     const now = new Date();
     if (ride.status === RIDE_STATUS.accepted) {
-      ride.status = RIDE_STATUS.started as any;
-      (ride as any).tripStartedAt = now;
+      // Atomic start: only an accepted ride of this driver moves to started, and
+      // only the fields below are written. A whole-document save() here used to
+      // overwrite a status another request had set meanwhile.
+      const startFields: Record<string, any> = {
+        status: RIDE_STATUS.started,
+        tripStartedAt: now,
+      };
       if (ride.type === RIDE_TYPE.split) {
-        (ride as any).splitFareLocked = true;
-        (ride as any).splitFareLockedAt = now;
+        startFields.splitFareLocked = true;
+        startFields.splitFareLockedAt = now;
       }
-      await ride.save();
+      const started = await Ride.updateOne(
+        { _id: ride._id, status: RIDE_STATUS.accepted, driverId: ride.driverId },
+        { $set: startFields },
+      );
 
-      if (ride.type === RIDE_TYPE.split) {
+      if (!started.matchedCount) {
+        // Another request changed the ride first. A concurrent pickup that
+        // already started it is fine (it also captured the payments); any other
+        // status means the ride can no longer be picked up.
+        const current = await Ride.findById(ride._id).select('status').lean();
+        if (current?.status !== RIDE_STATUS.started) {
+          return callback?.({
+            success: false,
+            code: 'INVALID_RIDE_STATUS',
+            message: `Cannot pick up passenger when ride status is ${current?.status}`,
+            data: { rideStatus: current?.status },
+          });
+        }
+      } else if (ride.type === RIDE_TYPE.split) {
         const bookings = await Booking.find({
           rideId,
           bookingStatus: { $ne: BOOKING_STATUS.cancelled },
@@ -192,36 +213,52 @@ export const pickUpRideHandler = eventHandler<any>(
     }
 
     for (const passenger of passengers) {
-      const wasAlreadyPickedUp =
+      let wasAlreadyPickedUp =
         passenger.status === PASSENGER_STATUS.picked_up;
 
-      passenger.pickedUpAt = now;
-      passenger.status = PASSENGER_STATUS.picked_up;
-
+      const pickupFields: Record<string, any> = {
+        pickedUpAt: now,
+        status: PASSENGER_STATUS.picked_up,
+      };
       if (passenger.arriveAt) {
-        const delaySec = Math.max(
+        pickupFields.pickupDelaySeconds = Math.max(
           0,
           Math.floor((now.getTime() - new Date(passenger.arriveAt).getTime()) / 1000),
         );
-        passenger.pickupDelaySeconds = delaySec;
       }
 
-      await passenger.save();
-
-      await Booking.findOneAndUpdate(
-        { passengerId: passenger._id, bookingStatus: { $ne: BOOKING_STATUS.cancelled } },
-        { bookingStatus: BOOKING_STATUS.running },
+      // Atomic pickup: applies only while the passenger still has the status
+      // read above, and writes only the pickup fields (was a whole-document save()).
+      const pickedUp = await Passenger.updateOne(
+        { _id: passenger._id, status: passenger.status },
+        { $set: pickupFields },
       );
 
-      await redis.rpush(
-        `ride:${rideId}:live`,
-        JSON.stringify({
-          event: 'PASSENGER_PICKED_UP',
-          driverId,
-          passengerId: passenger._id,
-          timestamp: now.getTime(),
-        }),
-      );
+      if (pickedUp.matchedCount) {
+        Object.assign(passenger, pickupFields);
+
+        await Booking.findOneAndUpdate(
+          { passengerId: passenger._id, bookingStatus: { $ne: BOOKING_STATUS.cancelled } },
+          { bookingStatus: BOOKING_STATUS.running },
+        );
+
+        await redis.rpush(
+          `ride:${rideId}:live`,
+          JSON.stringify({
+            event: 'PASSENGER_PICKED_UP',
+            driverId,
+            passengerId: passenger._id,
+            timestamp: now.getTime(),
+          }),
+        );
+      } else {
+        // Changed meanwhile. A concurrent pickup already wrote everything: the
+        // events below still go out as before, the push is not repeated.
+        // Any other change (e.g. cancelled) must not be overwritten.
+        const current = await Passenger.findById(passenger._id).select('status').lean();
+        if (current?.status !== PASSENGER_STATUS.picked_up) continue;
+        wasAlreadyPickedUp = true;
+      }
 
       io.to(`user:${passenger.userId}`).emit('ride:passenger-picked-up', {
         rideId,

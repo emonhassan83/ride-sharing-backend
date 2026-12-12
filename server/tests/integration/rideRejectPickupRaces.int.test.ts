@@ -255,3 +255,123 @@ describe('driver:reject-ride after another driver accepted', () => {
     expect(r.named('ride:driver-rejected')).toHaveLength(0);
   });
 });
+
+/** An accepted ride of `driverUser` with riders already at the pickup and OTP-verified (raw inserts). */
+const acceptedRideWithRiders = async (driverUser: TUser, type: 'private' | 'split', riders: number) => {
+  const rideId = new mongoose.Types.ObjectId();
+  const owner = await makeUser('user');
+  const place = (p: typeof pickup) => ({ address: p.address, coordinates: [p.lng, p.lat] });
+  await Ride.collection.insertOne({
+    _id: rideId, id: `RR-${String(rideId)}`, rideCreatedBy: new mongoose.Types.ObjectId(owner.id), type,
+    pickup: place(pickup), destination: place(destination), departureDate: tomorrow, departureTime: '15:00',
+    totalSeats: 4, bookedSeats: riders, malePassengers: 0, femalePassengers: 0, status: 'accepted',
+    driverId: new mongoose.Types.ObjectId(driverUser.id), notifiedDriverIds: [new mongoose.Types.ObjectId(driverUser.id)],
+    createdAt: new Date(), updatedAt: new Date(),
+  } as any);
+  const passengerIds: string[] = [];
+  for (let i = 0; i < riders; i += 1) {
+    const rider = i === 0 ? owner : await makeUser('user');
+    const _id = new mongoose.Types.ObjectId();
+    await Passenger.collection.insertOne({
+      _id, userId: new mongoose.Types.ObjectId(rider.id), rideId,
+      pickup: place(pickup), destination: place(destination), departureDate: tomorrow, departureTime: '15:00',
+      requestedSeats: 1, malePassengers: 0, femalePassengers: 0, fareType: 'day', status: 'driver_arrived',
+      isStartOtpVerified: true, arriveAt: new Date(Date.now() - 60_000), createdAt: new Date(), updatedAt: new Date(),
+    } as any);
+    passengerIds.push(String(_id));
+  }
+  return { rideId: String(rideId), passengerIds };
+};
+
+describe('driver:pickup-ride writes are atomic', () => {
+  it('two concurrent pickups of different riders on one split ride both land, the ride starts once', async () => {
+    const { rideId, passengerIds } = await acceptedRideWithRiders(driver, 'split', 2);
+    clear(d);
+
+    const [a, b] = await Promise.all(
+      passengerIds.map((passengerId) => d.request('driver:pickup-ride', { rideId, passengerId })),
+    );
+    mustSucceed(a);
+    mustSucceed(b);
+
+    const ride = await Ride.findById(rideId).lean();
+    expect(ride?.status).toBe('started');
+    expect((ride as any)?.splitFareLockedAt).toBeInstanceOf(Date);
+    expect((ride as any)?.splitFareLocked).toBe(true);
+    expect(String(ride?.driverId)).toBe(driver.id);
+    const passengers = await Passenger.find({ rideId }).lean();
+    expect(passengers.map((p) => p.status)).toEqual(['picked_up', 'picked_up']);
+    for (const p of passengers) {
+      expect((p as any).pickedUpAt).toBeInstanceOf(Date);
+      expect((p as any).pickupDelaySeconds).toBeGreaterThanOrEqual(0);
+      expect((p as any).isStartOtpVerified).toBe(true); // untouched fields survive
+    }
+  });
+
+  it('a double tap on the same rider: both acks succeed, one pickup is stored', async () => {
+    const { rideId, passengerIds } = await acceptedRideWithRiders(driver, 'private', 1);
+    const [passengerId] = passengerIds;
+    const [a, b] = await Promise.all([
+      d.request('driver:pickup-ride', { rideId, passengerId }),
+      d.request('driver:pickup-ride', { rideId, passengerId }),
+    ]);
+    // The second tap may also find the rider already on board (no active passenger).
+    expect([a.success, b.success]).toContain(true);
+    const p = await Passenger.findById(passengerId).lean();
+    expect(p?.status).toBe('picked_up');
+    expect((await Ride.findById(rideId).lean())?.status).toBe('started');
+  });
+
+  it('a pickup that read the ride as accepted does not overwrite a cancel that landed meanwhile', async () => {
+    const { rideId, passengerIds } = await acceptedRideWithRiders(driver, 'private', 1);
+    const stale = await Ride.findById(rideId);
+    await Ride.collection.updateOne({ _id: new mongoose.Types.ObjectId(rideId) }, { $set: { status: 'cancelled' } });
+
+    const original = Ride.findById.bind(Ride);
+    let replayed = false;
+    const spy = vi.spyOn(Ride, 'findById').mockImplementation(((id: any, ...rest: any[]) => {
+      if (!replayed && String(id) === rideId) {
+        replayed = true;
+        return Promise.resolve(stale) as any;
+      }
+      return (original as any)(id, ...rest);
+    }) as any);
+    let ack: any;
+    try {
+      ack = await d.request('driver:pickup-ride', { rideId, passengerId: passengerIds[0] });
+    } finally {
+      spy.mockRestore();
+    }
+    expect(replayed).toBe(true);
+    expect(ack).toMatchObject({ success: false, code: 'INVALID_RIDE_STATUS', data: { rideStatus: 'cancelled' } });
+    expect((await Ride.findById(rideId).lean())?.status).toBe('cancelled');
+    expect((await Passenger.findById(passengerIds[0]).lean())?.status).toBe('driver_arrived');
+  });
+
+  it('a pickup that read the rider as waiting does not overwrite a cancel of that rider', async () => {
+    const { rideId, passengerIds } = await acceptedRideWithRiders(driver, 'split', 2);
+    const [keep, gone] = passengerIds;
+    const staleRows = await Passenger.find({ rideId });
+    await Passenger.collection.updateOne({ _id: new mongoose.Types.ObjectId(gone) }, { $set: { status: 'cancelled' } });
+
+    const original = Passenger.find.bind(Passenger);
+    let replayed = false;
+    const spy = vi.spyOn(Passenger, 'find').mockImplementation(((filter: any, ...rest: any[]) => {
+      if (!replayed && String(filter?.rideId) === rideId && filter?.status) {
+        replayed = true;
+        return Promise.resolve(staleRows) as any;
+      }
+      return (original as any)(filter, ...rest);
+    }) as any);
+    let ack: any;
+    try {
+      ack = await d.request('driver:pickup-ride', { rideId });
+    } finally {
+      spy.mockRestore();
+    }
+    expect(replayed).toBe(true);
+    mustSucceed(ack);
+    expect((await Passenger.findById(keep).lean())?.status).toBe('picked_up');
+    expect((await Passenger.findById(gone).lean())?.status).toBe('cancelled');
+  });
+});

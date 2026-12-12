@@ -207,6 +207,8 @@ describe('ISSUE 9: start trip + pickup', () => {
     vi.mocked(Passenger.find).mockReturnValueOnce(
       mockQuery([mockDoc({ _id: passenger._id, userId: riderId, status: 'in_progress' })]) as any,
     );
+    // The atomic pickup update matched the passenger.
+    vi.mocked(Passenger.updateOne).mockReturnValueOnce(mockQuery({ matchedCount: 1, modifiedCount: 1 }) as any);
     await (pickUpRideHandler as any).call(createMockSocket({ userId: driverId, role: 'provider' }), { rideId }, vi.fn());
 
     expect(pushes().map((p) => [p.message, p.dedupeKey])).toEqual([
