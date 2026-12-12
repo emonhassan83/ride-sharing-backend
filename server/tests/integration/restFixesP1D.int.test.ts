@@ -129,3 +129,50 @@ describe('stripe oauth callback', () => {
     expect((await User.findById(driver.id).lean())?.stripeAccountId).toBe('acct_p1d_drv');
   });
 });
+
+describe('change-password', () => {
+  it('changes the password with the client body; the old password stops working', async () => {
+    const rider = await mk('user');
+    const res = await call('POST', '/auth/change-password', rider.token, {
+      currentPassword: PASSWORD,
+      password: 'NewPassw0rd!',
+      confirmPassword: 'NewPassw0rd!',
+    });
+    expect(res.status).toBe(200);
+
+    const oldLogin = await call('POST', '/auth/login-with-email', undefined, {
+      email: rider.email, password: PASSWORD, role: 'user',
+    });
+    expect(oldLogin.status).toBeGreaterThanOrEqual(400);
+    expect(oldLogin.status).toBeLessThan(500);
+
+    const newLogin = await call('POST', '/auth/login-with-email', undefined, {
+      email: rider.email, password: 'NewPassw0rd!', role: 'user',
+    });
+    expect(newLogin.status).toBe(200);
+  });
+
+  it('rejects a wrong current password with 403 and keeps the password', async () => {
+    const rider = await mk('user');
+    const res = await call('POST', '/auth/change-password', rider.token, {
+      currentPassword: 'WrongPassw0rd!',
+      password: 'NewPassw0rd!',
+      confirmPassword: 'NewPassw0rd!',
+    });
+    expect(res.status).toBe(403);
+    const login = await call('POST', '/auth/login-with-email', undefined, {
+      email: rider.email, password: PASSWORD, role: 'user',
+    });
+    expect(login.status).toBe(200);
+  });
+
+  it('rejects a confirmPassword mismatch with 400', async () => {
+    const rider = await mk('user');
+    const res = await call('POST', '/auth/change-password', rider.token, {
+      currentPassword: PASSWORD,
+      password: 'NewPassw0rd!',
+      confirmPassword: 'OtherPassw0rd!',
+    });
+    expect(res.status).toBe(400);
+  });
+});

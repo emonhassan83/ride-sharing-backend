@@ -627,21 +627,33 @@ const resetPassword = async (
 
 const changePassword = async (
   userId: string,
-  payload: { oldPassword: string; newPassword: string }
+  payload: { currentPassword: string; password: string; confirmPassword: string }
 ) => {
+  const { currentPassword, password, confirmPassword } = payload;
+
+  if (password !== confirmPassword) {
+    throw new ApiError(
+      StatusCodes.BAD_REQUEST,
+      'Password and Confirm Password not matched.'
+    );
+  }
+
   //* checking if the user is exist
-  const user = await User.findById(userId);
+  const user = await User.findById(userId).select('+password');
   if (!user || user?.isDeleted) {
     throw new ApiError(StatusCodes.NOT_FOUND, 'This user is not found !');
   }
 
   //* checking if the password is correct
-  if (!(await User.isMatchPassword(payload.oldPassword, user?.password)))
+  if (
+    !user.password ||
+    !(await User.isMatchPassword(currentPassword, user.password))
+  )
     throw new ApiError(StatusCodes.FORBIDDEN, 'Password do not matched');
 
   //* hash new password
   const newHashedPassword = await bcrypt.hash(
-    payload.newPassword,
+    password,
     Number(config.bcrypt.saltRounds)
   );
 

@@ -181,18 +181,13 @@ exports[`auth > POST /auth/change-password as admin 1`] = `
 {
   "body": {
     "code": "number",
-    "error": [
-      {
-        "message": "string",
-        "path": "string",
-      },
-    ],
+    "data": "null",
     "message": "string",
   },
   "method": "POST",
   "path": "/auth/change-password",
   "role": "admin",
-  "status": 500,
+  "status": 200,
 }
 `;
 
@@ -200,18 +195,13 @@ exports[`auth > POST /auth/change-password as provider 1`] = `
 {
   "body": {
     "code": "number",
-    "error": [
-      {
-        "message": "string",
-        "path": "string",
-      },
-    ],
+    "data": "null",
     "message": "string",
   },
   "method": "POST",
   "path": "/auth/change-password",
   "role": "provider",
-  "status": 500,
+  "status": 200,
 }
 `;
 
@@ -219,18 +209,13 @@ exports[`auth > POST /auth/change-password as user 1`] = `
 {
   "body": {
     "code": "number",
-    "error": [
-      {
-        "message": "string",
-        "path": "string",
-      },
-    ],
+    "data": "null",
     "message": "string",
   },
   "method": "POST",
   "path": "/auth/change-password",
   "role": "user",
-  "status": 500,
+  "status": 200,
 }
 `;
 
