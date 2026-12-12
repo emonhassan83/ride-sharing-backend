@@ -786,6 +786,13 @@ const selectRole = async (userId: string, role: string) => {
     throw new ApiError(StatusCodes.NOT_FOUND, 'User not found');
   }
 
+  if (user.role === USER_ROLE.admin) {
+    throw new ApiError(
+      StatusCodes.FORBIDDEN,
+      'An admin cannot change their own role'
+    );
+  }
+
   user.role = role as any;
   if (role === USER_ROLE.provider) {
     user.status = user.isKycVerified ? USER_STATUS.active : USER_STATUS.pending;

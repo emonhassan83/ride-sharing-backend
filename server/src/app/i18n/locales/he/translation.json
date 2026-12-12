@@ -398,6 +398,7 @@
     "Passengers retrieved successfully": "הנוסעים נשלפו בהצלחה",
     "Password and Confirm Password not matched.": "הסיסמה ואישור הסיסמה אינם תואמים.",
     "Password do not matched": "הסיסמה אינה תואמת",
+    "An admin cannot change their own role": "מנהל אינו יכול לשנות את התפקיד של עצמו",
     "Password is required.": "נדרשת סיסמה.",
     "Password must be at least 8 characters long.": "הסיסמה חייבת להכיל לפחות 8 תווים.",
     "Password must be at least 8 characters long": "הסיסמה חייבת להכיל לפחות 8 תווים",

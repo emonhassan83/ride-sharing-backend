@@ -398,6 +398,7 @@
     "Passengers retrieved successfully": "Passengers retrieved successfully",
     "Password and Confirm Password not matched.": "Password and Confirm Password not matched.",
     "Password do not matched": "Password do not matched",
+    "An admin cannot change their own role": "An admin cannot change their own role",
     "Password is required.": "Password is required.",
     "Password must be at least 8 characters long.": "Password must be at least 8 characters long.",
     "Password must be at least 8 characters long": "Password must be at least 8 characters long",

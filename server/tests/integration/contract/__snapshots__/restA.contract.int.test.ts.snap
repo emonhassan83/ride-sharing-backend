@@ -456,24 +456,18 @@ exports[`auth > POST /auth/select-role as admin 1`] = `
 {
   "body": {
     "code": "number",
-    "data": {
-      "accessToken": "string",
-      "user": {
-        "_id": "objectId",
-        "email": "string",
-        "isKycVerified": "boolean",
-        "isProfileComplete": "boolean",
-        "name": "string",
-        "role": "string",
-        "status": "string",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
       },
-    },
+    ],
     "message": "string",
   },
   "method": "POST",
   "path": "/auth/select-role",
   "role": "admin",
-  "status": 200,
+  "status": 403,
 }
 `;
 
@@ -531,24 +525,18 @@ exports[`auth > PUT /auth/select-role as admin 1`] = `
 {
   "body": {
     "code": "number",
-    "data": {
-      "accessToken": "string",
-      "user": {
-        "_id": "objectId",
-        "email": "string",
-        "isKycVerified": "boolean",
-        "isProfileComplete": "boolean",
-        "name": "string",
-        "role": "string",
-        "status": "string",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
       },
-    },
+    ],
     "message": "string",
   },
   "method": "PUT",
   "path": "/auth/select-role",
   "role": "admin",
-  "status": 200,
+  "status": 403,
 }
 `;
 

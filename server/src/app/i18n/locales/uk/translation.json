@@ -398,6 +398,7 @@
     "Passengers retrieved successfully": "Список пасажирів успішно отримано",
     "Password and Confirm Password not matched.": "Пароль і підтвердження пароля не збігаються.",
     "Password do not matched": "Невірний пароль",
+    "An admin cannot change their own role": "Адміністратор не може змінити власну роль",
     "Password is required.": "Потрібен пароль.",
     "Password must be at least 8 characters long.": "Пароль має містити щонайменше 8 символів.",
     "Password must be at least 8 characters long": "Пароль має містити щонайменше 8 символів",

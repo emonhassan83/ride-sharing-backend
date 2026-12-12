@@ -398,6 +398,7 @@
     "Passengers retrieved successfully": "Οι επιβάτες ανακτήθηκαν με επιτυχία",
     "Password and Confirm Password not matched.": "Ο κωδικός και η επιβεβαίωση κωδικού δεν ταιριάζουν.",
     "Password do not matched": "Ο κωδικός πρόσβασης δεν είναι σωστός",
+    "An admin cannot change their own role": "Ένας διαχειριστής δεν μπορεί να αλλάξει τον δικό του ρόλο",
     "Password is required.": "Ο κωδικός πρόσβασης είναι υποχρεωτικός.",
     "Password must be at least 8 characters long.": "Ο κωδικός πρόσβασης πρέπει να έχει τουλάχιστον 8 χαρακτήρες.",
     "Password must be at least 8 characters long": "Ο κωδικός πρόσβασης πρέπει να έχει τουλάχιστον 8 χαρακτήρες",
