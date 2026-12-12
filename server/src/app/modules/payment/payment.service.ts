@@ -21,6 +21,7 @@ import { USER_ROLE } from '../user/user.constant';
 import { Ride } from '../ride/ride.model';
 import { RIDE_STATUS, RIDE_TYPE } from '../ride/ride.constant';
 import { getIO } from '../../socket/socket.init';
+import { joinUserToRideRoom } from '../../socket/utils/userRooms';
 import {
   emitNewRideRequestToDriver,
   notifyNearbyDrivers,
@@ -122,6 +123,7 @@ const attachIntendedSplitRideAfterPayment = async (
       timestamp: Date.now().toString(),
     });
 
+    joinUserToRideRoom(getIO(), passenger.userId, ride._id);
     getIO().to(`user:${passenger.userId}`).emit('split-ride:matched', {
       rideId: ride._id,
       passengerId: passenger._id,

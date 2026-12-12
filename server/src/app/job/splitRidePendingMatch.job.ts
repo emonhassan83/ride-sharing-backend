@@ -2,6 +2,7 @@ import Stripe from 'stripe';
 import { getRedisClient } from '../config/redis.config';
 import { config } from '../config/env.config';
 import { getIO } from '../socket/socket.init';
+import { joinUserToRideRoom } from '../socket/utils/userRooms';
 import { Booking } from '../modules/booking/booking.model';
 import { BOOKING_STATUS, PAYMENT_STATUS as BOOKING_PAYMENT_STATUS } from '../modules/booking/booking.constant';
 import { Passenger } from '../modules/passenger/passenger.model';
@@ -415,6 +416,7 @@ const createPeerMatchedSplitRide = async (host: any, peer: any) => {
   for (const p of [attachedHost, attachedPeer]) {
     const userId = p.userId?.toString();
     if (!userId) continue;
+    joinUserToRideRoom(io, userId, ride._id);
 
     // Cumulative count: the peer's call above notifies 0 *new* drivers, but
     // both riders must see how many drivers actually have this ride.
@@ -592,6 +594,8 @@ const dispatchSoloFallbackRide = async (
     message:
       'No split match found within 1 hour of pickup. Ride converted to Solo.',
   };
+
+  joinUserToRideRoom(io, attachedPassenger.userId, ride._id);
 
   // Passenger
   io.to(`user:${attachedPassenger.userId}`).emit(
@@ -925,6 +929,7 @@ export const checkSplitRidePendingMatches = async () => {
                     newlyNotified,
                   });
 
+                  joinUserToRideRoom(getIO(), passenger.userId, ride._id);
                   getIO().to(`user:${passenger.userId}`).emit('split-ride:matched', {
                     rideId: ride._id,
                     passengerId: passenger._id,
