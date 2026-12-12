@@ -111,7 +111,8 @@ let sA: RawClient, sB: RawClient, sC: RawClient, sD: RawClient, sD2: RawClient;
 /** Events per socket since the last step. `sortNames` sorts a step whose order is not stable. */
 const allEvents = (sortNames = false) => {
   const pick = (c: RawClient) => {
-    const ev: EventRecord[] = takeEvents(c);
+    // ride:state is sent only on (re)connect and arrives at a variable time; it is covered by connection.contract.
+    const ev: EventRecord[] = takeEvents(c, ['ride:state']);
     return sortNames ? [...ev].sort((x, y) => x.event.localeCompare(y.event)) : ev;
   };
   const base = { riderA: pick(sA), riderB: pick(sB), riderC: pick(sC), driver: pick(sD), driver2: pick(sD2) };

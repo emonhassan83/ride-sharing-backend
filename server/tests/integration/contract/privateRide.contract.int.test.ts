@@ -123,7 +123,8 @@ const connect = async (u: TUser) => {
 const eventsOf = (clients: Record<string, RawClient>, sortByName = false) => {
   const out: Record<string, EventRecord[]> = {};
   for (const [name, c] of Object.entries(clients)) {
-    const evs = takeEvents(c);
+    // ride:state is sent only on (re)connect and arrives at a variable time; it is covered by connection.contract.
+    const evs = takeEvents(c, ['ride:state']);
     out[name] = sortByName ? [...evs].sort((a, b) => a.event.localeCompare(b.event)) : evs;
   }
   return out;
