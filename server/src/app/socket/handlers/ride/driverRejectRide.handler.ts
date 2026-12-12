@@ -45,6 +45,18 @@ export const driverRejectRideHandler = eventHandler<any>(
       await redis.expire(`ride:rejected:${rideId}`, ttlSeconds);
     };
 
+    // Only a ride that is still pending and not held by another driver may be
+    // changed by this reject.
+    const stillOpenForDriver = {
+      _id: rideId,
+      status: RIDE_STATUS.pending,
+      $or: [
+        { driverId: { $exists: false } },
+        { driverId: null },
+        { driverId },
+      ],
+    };
+
     // ── PRIVATE RIDE ──────────────────────────────────────────────────────────
     if (ride.type === RIDE_TYPE.private) {
       const passenger = passengerId
@@ -61,24 +73,31 @@ export const driverRejectRideHandler = eventHandler<any>(
         });
       }
 
-      if (passenger) {
-        io.to(`user:${passenger.userId}`).emit('ride:driver-rejected', {
-          rideId,
-          passengerId: passenger._id,
-          reason: reason || 'Driver is busy',
-          searchingAgain: true,
-          rideCancelled: false,
-        });
-      }
-
       await markRejected();
 
-      await Ride.findByIdAndUpdate(rideId, {
+      // The ride was read above without a lock: another driver may have accepted
+      // it, or the rider cancelled it, since then. The status guard in the filter
+      // keeps a late reject from unsetting the accepted driver.
+      const released = await Ride.updateOne(stillOpenForDriver, {
         $pull: { notifiedDriverIds: driverId },
         $unset: {
           driverId: '',
           vehicleId: '',
         },
+      });
+      if (!released.matchedCount) {
+        return callback?.({
+          success: false,
+          message: 'Ride already accepted or cancelled',
+        });
+      }
+
+      io.to(`user:${passenger.userId}`).emit('ride:driver-rejected', {
+        rideId,
+        passengerId: passenger._id,
+        reason: reason || 'Driver is busy',
+        searchingAgain: true,
+        rideCancelled: false,
       });
 
       await redis.hset(`ride:request:${rideId}`, {
@@ -107,7 +126,15 @@ export const driverRejectRideHandler = eventHandler<any>(
       // cancelled". The rider was told "searching again" while the ride was dead
       // and their card hold was never released.
       await markRejected();
-      await Ride.findByIdAndUpdate(rideId, { $pull: { notifiedDriverIds: driverId } });
+      const declined = await Ride.updateOne(stillOpenForDriver, {
+        $pull: { notifiedDriverIds: driverId },
+      });
+      if (!declined.matchedCount) {
+        return callback?.({
+          success: false,
+          message: 'Ride already accepted or cancelled',
+        });
+      }
       return callback?.({
         success: true,
         message: 'Ride declined. It stays available to other drivers.',
