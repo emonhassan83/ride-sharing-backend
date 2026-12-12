@@ -1,0 +1,1442 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`chat socket contract > records every chat step > chat push (buffer -> worker) 1`] = `
+{
+  "calls": 1,
+  "events": {
+    "driver1": [],
+    "driver2": [],
+    "outsider": [],
+    "rider": [],
+  },
+  "messages": [
+    [
+      {
+        "android": {
+          "collapseKey": "string",
+          "notification": {
+            "defaultSound": "boolean",
+            "sound": "string",
+            "tag": "string",
+          },
+          "priority": "string",
+          "ttl": "number",
+        },
+        "apns": {
+          "headers": {
+            "apns-collapse-id": "string",
+            "apns-expiration": "string",
+            "apns-priority": "string",
+            "apns-push-type": "string",
+          },
+          "payload": {
+            "aps": {
+              "badge": "number",
+              "sound": "string",
+            },
+          },
+        },
+        "data": {
+          "bookingId": "objectId",
+          "chatId": "objectId",
+          "modelType": "string",
+          "recipientRole": "string",
+          "reference": "objectId",
+          "screen": "string",
+          "senderId": "objectId",
+          "senderName": "string",
+          "totalUnreadCount": "string",
+          "type": "string",
+          "unreadCount": "string",
+          "url": "string",
+        },
+        "notification": {
+          "body": "string",
+          "title": "string",
+        },
+        "token": "string",
+      },
+    ],
+  ],
+}
+`;
+
+exports[`chat socket contract > records every chat step > delete-message non-sender 1`] = `
+{
+  "ack": {
+    "data": "null",
+    "message": "string",
+    "success": "boolean",
+  },
+  "events": {
+    "driver1": [],
+    "driver2": [],
+    "outsider": [],
+    "rider": [],
+  },
+}
+`;
+
+exports[`chat socket contract > records every chat step > delete-message sender 1`] = `
+{
+  "ack": {
+    "data": {
+      "deletedAt": "isoDate",
+      "messageId": "objectId",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "events": {
+    "driver1": [
+      {
+        "event": "message-deleted",
+        "shape": {
+          "data": {
+            "chatId": "objectId",
+            "deletedAt": "isoDate",
+            "deletedBy": "objectId",
+            "messageId": "objectId",
+          },
+          "message": "string",
+          "success": "boolean",
+        },
+      },
+    ],
+    "driver2": [
+      {
+        "event": "message-deleted",
+        "shape": {
+          "data": {
+            "chatId": "objectId",
+            "deletedAt": "isoDate",
+            "deletedBy": "objectId",
+            "messageId": "objectId",
+          },
+          "message": "string",
+          "success": "boolean",
+        },
+      },
+    ],
+    "outsider": [],
+    "rider": [
+      {
+        "event": "message-deleted",
+        "shape": {
+          "data": {
+            "chatId": "objectId",
+            "deletedAt": "isoDate",
+            "deletedBy": "objectId",
+            "messageId": "objectId",
+          },
+          "message": "string",
+          "success": "boolean",
+        },
+      },
+    ],
+  },
+}
+`;
+
+exports[`chat socket contract > records every chat step > edit-message non-sender 1`] = `
+{
+  "ack": {
+    "message": "string",
+    "success": "boolean",
+  },
+  "events": {
+    "driver1": [],
+    "driver2": [],
+    "outsider": [],
+    "rider": [],
+  },
+}
+`;
+
+exports[`chat socket contract > records every chat step > edit-message sender 1`] = `
+{
+  "ack": {
+    "message": "string",
+    "populated": {
+      "__v": "number",
+      "_id": "objectId",
+      "chat": "objectId",
+      "createdAt": "isoDate",
+      "imageUrl": [],
+      "isEdited": "boolean",
+      "receiver": {
+        "_id": "objectId",
+        "name": "string",
+        "profileImage": "null",
+      },
+      "seen": "boolean",
+      "sender": {
+        "_id": "objectId",
+        "name": "string",
+        "profileImage": "null",
+      },
+      "text": "string",
+      "updatedAt": "isoDate",
+    },
+    "success": "boolean",
+  },
+  "events": {
+    "driver1": [
+      {
+        "event": "message-updated",
+        "shape": {
+          "__v": "number",
+          "_id": "objectId",
+          "chat": "objectId",
+          "createdAt": "isoDate",
+          "imageUrl": [],
+          "isEdited": "boolean",
+          "receiver": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+          "seen": "boolean",
+          "sender": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+          "text": "string",
+          "updatedAt": "isoDate",
+        },
+      },
+    ],
+    "driver2": [
+      {
+        "event": "message-updated",
+        "shape": {
+          "__v": "number",
+          "_id": "objectId",
+          "chat": "objectId",
+          "createdAt": "isoDate",
+          "imageUrl": [],
+          "isEdited": "boolean",
+          "receiver": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+          "seen": "boolean",
+          "sender": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+          "text": "string",
+          "updatedAt": "isoDate",
+        },
+      },
+    ],
+    "outsider": [],
+    "rider": [
+      {
+        "event": "message-updated",
+        "shape": {
+          "__v": "number",
+          "_id": "objectId",
+          "chat": "objectId",
+          "createdAt": "isoDate",
+          "imageUrl": [],
+          "isEdited": "boolean",
+          "receiver": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+          "seen": "boolean",
+          "sender": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+          "text": "string",
+          "updatedAt": "isoDate",
+        },
+      },
+    ],
+  },
+}
+`;
+
+exports[`chat socket contract > records every chat step > join-chat driver1 1`] = `
+{
+  "ack": {
+    "chatId": "objectId",
+    "message": "string",
+    "success": "boolean",
+  },
+  "events": {
+    "driver1": [],
+    "driver2": [],
+    "outsider": [],
+    "rider": [],
+  },
+}
+`;
+
+exports[`chat socket contract > records every chat step > join-chat non-participant 1`] = `
+{
+  "ack": {
+    "message": "string",
+    "success": "boolean",
+  },
+  "events": {
+    "driver1": [],
+    "driver2": [],
+    "outsider": [],
+    "rider": [],
+  },
+}
+`;
+
+exports[`chat socket contract > records every chat step > leave-chat driver1 1`] = `
+{
+  "ack": {
+    "chatId": "objectId",
+    "message": "string",
+    "success": "boolean",
+  },
+  "events": {
+    "driver1": [],
+    "driver2": [],
+    "outsider": [],
+    "rider": [],
+  },
+}
+`;
+
+exports[`chat socket contract > records every chat step > my-chat-list driver 1`] = `
+{
+  "ack": {
+    "data": [
+      {
+        "chat": {
+          "_id": "objectId",
+          "booking": {
+            "_id": "objectId",
+            "id": "string",
+          },
+          "participants": [
+            {
+              "_id": "objectId",
+              "name": "string",
+              "profileImage": "null",
+            },
+          ],
+          "status": "string",
+        },
+        "lastMessage": {
+          "_id": "objectId",
+          "createdAt": "isoDate",
+          "imageUrl": [],
+          "isEdited": "boolean",
+          "seen": "boolean",
+          "sender": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+          "text": "string",
+        },
+        "unreadMessageCount": "number",
+      },
+    ],
+    "success": "boolean",
+  },
+  "events": {
+    "driver1": [
+      {
+        "event": "chat-list",
+        "shape": [
+          {
+            "chat": {
+              "_id": "objectId",
+              "booking": {
+                "_id": "objectId",
+                "id": "string",
+              },
+              "participants": [
+                {
+                  "_id": "objectId",
+                  "name": "string",
+                  "profileImage": "null",
+                },
+              ],
+              "status": "string",
+            },
+            "lastMessage": {
+              "_id": "objectId",
+              "createdAt": "isoDate",
+              "imageUrl": [],
+              "isEdited": "boolean",
+              "seen": "boolean",
+              "sender": {
+                "_id": "objectId",
+                "name": "string",
+                "profileImage": "null",
+              },
+              "text": "string",
+            },
+            "unreadMessageCount": "number",
+          },
+        ],
+      },
+    ],
+    "driver2": [],
+    "outsider": [],
+    "rider": [],
+  },
+}
+`;
+
+exports[`chat socket contract > records every chat step > seen driver 1`] = `
+{
+  "ack": {
+    "success": "boolean",
+  },
+  "events": {
+    "driver1": [],
+    "driver2": [
+      {
+        "event": "chat-list",
+        "shape": {
+          "chat": {
+            "_id": "objectId",
+            "participants": [
+              {
+                "_id": "objectId",
+                "email": "string",
+                "name": "string",
+                "phone": "string",
+                "profileImage": "null",
+              },
+            ],
+            "status": "string",
+          },
+          "lastMessage": {
+            "_id": "objectId",
+            "createdAt": "isoDate",
+            "imageUrl": [
+              "string",
+            ],
+            "isEdited": "boolean",
+            "seen": "boolean",
+            "sender": {
+              "_id": "objectId",
+              "name": "string",
+              "profileImage": "null",
+            },
+            "text": "null",
+          },
+          "unreadMessageCount": "number",
+        },
+      },
+      {
+        "event": "new-notifications",
+        "shape": "number",
+      },
+    ],
+    "outsider": [],
+    "rider": [
+      {
+        "event": "chat-list",
+        "shape": {
+          "chat": {
+            "_id": "objectId",
+            "participants": [
+              {
+                "_id": "objectId",
+                "email": "string",
+                "name": "string",
+                "phone": "string",
+                "profileImage": "null",
+              },
+            ],
+            "status": "string",
+          },
+          "lastMessage": {
+            "_id": "objectId",
+            "createdAt": "isoDate",
+            "imageUrl": [
+              "string",
+            ],
+            "isEdited": "boolean",
+            "seen": "boolean",
+            "sender": {
+              "_id": "objectId",
+              "name": "string",
+              "profileImage": "null",
+            },
+            "text": "null",
+          },
+          "unreadMessageCount": "number",
+        },
+      },
+      {
+        "event": "new-notifications",
+        "shape": "number",
+      },
+    ],
+  },
+}
+`;
+
+exports[`chat socket contract > records every chat step > send-message empty 1`] = `
+{
+  "ack": {
+    "message": "string",
+    "success": "boolean",
+  },
+  "events": {
+    "driver1": [],
+    "driver2": [],
+    "outsider": [],
+    "rider": [],
+  },
+}
+`;
+
+exports[`chat socket contract > records every chat step > send-message image 1`] = `
+{
+  "ack": {
+    "message": "string",
+    "populated": {
+      "_id": "objectId",
+      "chat": "objectId",
+      "createdAt": "isoDate",
+      "imageUrl": [
+        "string",
+      ],
+      "isEdited": "boolean",
+      "seen": "boolean",
+      "sender": "objectId",
+      "text": "null",
+    },
+    "statusCode": "number",
+    "success": "boolean",
+  },
+  "events": {
+    "driver1": [
+      {
+        "event": "new-message",
+        "shape": {
+          "_id": "objectId",
+          "chat": "objectId",
+          "createdAt": "isoDate",
+          "imageUrl": [
+            "string",
+          ],
+          "isEdited": "boolean",
+          "seen": "boolean",
+          "sender": "objectId",
+          "text": "null",
+        },
+      },
+      {
+        "event": "new-message::<id>",
+        "shape": {
+          "_id": "objectId",
+          "chat": "objectId",
+          "createdAt": "isoDate",
+          "imageUrl": [
+            "string",
+          ],
+          "isEdited": "boolean",
+          "seen": "boolean",
+          "sender": "objectId",
+          "text": "null",
+        },
+      },
+      {
+        "event": "chat-list",
+        "shape": [
+          {
+            "chat": {
+              "_id": "objectId",
+              "booking": {
+                "_id": "objectId",
+                "id": "string",
+              },
+              "participants": [
+                {
+                  "_id": "objectId",
+                  "name": "string",
+                  "profileImage": "null",
+                },
+              ],
+              "status": "string",
+            },
+            "lastMessage": {
+              "_id": "objectId",
+              "createdAt": "isoDate",
+              "imageUrl": [
+                "string",
+              ],
+              "isEdited": "boolean",
+              "seen": "boolean",
+              "sender": {
+                "_id": "objectId",
+                "name": "string",
+                "profileImage": "null",
+              },
+              "text": "null",
+            },
+            "unreadMessageCount": "number",
+          },
+        ],
+      },
+      {
+        "event": "new-notifications",
+        "shape": "number",
+      },
+    ],
+    "driver2": [
+      {
+        "event": "new-message",
+        "shape": {
+          "_id": "objectId",
+          "chat": "objectId",
+          "createdAt": "isoDate",
+          "imageUrl": [
+            "string",
+          ],
+          "isEdited": "boolean",
+          "seen": "boolean",
+          "sender": "objectId",
+          "text": "null",
+        },
+      },
+      {
+        "event": "chat-list",
+        "shape": [
+          {
+            "chat": {
+              "_id": "objectId",
+              "booking": {
+                "_id": "objectId",
+                "id": "string",
+              },
+              "participants": [
+                {
+                  "_id": "objectId",
+                  "name": "string",
+                  "profileImage": "null",
+                },
+              ],
+              "status": "string",
+            },
+            "lastMessage": {
+              "_id": "objectId",
+              "createdAt": "isoDate",
+              "imageUrl": [
+                "string",
+              ],
+              "isEdited": "boolean",
+              "seen": "boolean",
+              "sender": {
+                "_id": "objectId",
+                "name": "string",
+                "profileImage": "null",
+              },
+              "text": "null",
+            },
+            "unreadMessageCount": "number",
+          },
+        ],
+      },
+      {
+        "event": "new-notifications",
+        "shape": "number",
+      },
+    ],
+    "outsider": [],
+    "rider": [
+      {
+        "event": "new-message",
+        "shape": {
+          "_id": "objectId",
+          "chat": "objectId",
+          "createdAt": "isoDate",
+          "imageUrl": [
+            "string",
+          ],
+          "isEdited": "boolean",
+          "seen": "boolean",
+          "sender": "objectId",
+          "text": "null",
+        },
+      },
+      {
+        "event": "chat-list",
+        "shape": [
+          {
+            "chat": {
+              "_id": "objectId",
+              "booking": {
+                "_id": "objectId",
+                "id": "string",
+              },
+              "participants": [
+                {
+                  "_id": "objectId",
+                  "name": "string",
+                  "profileImage": "null",
+                },
+              ],
+              "status": "string",
+            },
+            "lastMessage": {
+              "_id": "objectId",
+              "createdAt": "isoDate",
+              "imageUrl": [
+                "string",
+              ],
+              "isEdited": "boolean",
+              "seen": "boolean",
+              "sender": {
+                "_id": "objectId",
+                "name": "string",
+                "profileImage": "null",
+              },
+              "text": "null",
+            },
+            "unreadMessageCount": "number",
+          },
+        ],
+      },
+    ],
+  },
+}
+`;
+
+exports[`chat socket contract > records every chat step > send-message image after leave (buffered for push) 1`] = `
+{
+  "ack": {
+    "message": "string",
+    "populated": {
+      "_id": "objectId",
+      "chat": "objectId",
+      "createdAt": "isoDate",
+      "imageUrl": [
+        "string",
+      ],
+      "isEdited": "boolean",
+      "seen": "boolean",
+      "sender": "objectId",
+      "text": "null",
+    },
+    "statusCode": "number",
+    "success": "boolean",
+  },
+  "events": {
+    "driver1": [
+      {
+        "event": "new-message",
+        "shape": {
+          "_id": "objectId",
+          "chat": "objectId",
+          "createdAt": "isoDate",
+          "imageUrl": [
+            "string",
+          ],
+          "isEdited": "boolean",
+          "seen": "boolean",
+          "sender": "objectId",
+          "text": "null",
+        },
+      },
+      {
+        "event": "chat-list",
+        "shape": [
+          {
+            "chat": {
+              "_id": "objectId",
+              "booking": {
+                "_id": "objectId",
+                "id": "string",
+              },
+              "participants": [
+                {
+                  "_id": "objectId",
+                  "name": "string",
+                  "profileImage": "null",
+                },
+              ],
+              "status": "string",
+            },
+            "lastMessage": {
+              "_id": "objectId",
+              "createdAt": "isoDate",
+              "imageUrl": [
+                "string",
+              ],
+              "isEdited": "boolean",
+              "seen": "boolean",
+              "sender": {
+                "_id": "objectId",
+                "name": "string",
+                "profileImage": "null",
+              },
+              "text": "null",
+            },
+            "unreadMessageCount": "number",
+          },
+        ],
+      },
+      {
+        "event": "new-notifications",
+        "shape": "number",
+      },
+    ],
+    "driver2": [
+      {
+        "event": "new-message",
+        "shape": {
+          "_id": "objectId",
+          "chat": "objectId",
+          "createdAt": "isoDate",
+          "imageUrl": [
+            "string",
+          ],
+          "isEdited": "boolean",
+          "seen": "boolean",
+          "sender": "objectId",
+          "text": "null",
+        },
+      },
+      {
+        "event": "chat-list",
+        "shape": [
+          {
+            "chat": {
+              "_id": "objectId",
+              "booking": {
+                "_id": "objectId",
+                "id": "string",
+              },
+              "participants": [
+                {
+                  "_id": "objectId",
+                  "name": "string",
+                  "profileImage": "null",
+                },
+              ],
+              "status": "string",
+            },
+            "lastMessage": {
+              "_id": "objectId",
+              "createdAt": "isoDate",
+              "imageUrl": [
+                "string",
+              ],
+              "isEdited": "boolean",
+              "seen": "boolean",
+              "sender": {
+                "_id": "objectId",
+                "name": "string",
+                "profileImage": "null",
+              },
+              "text": "null",
+            },
+            "unreadMessageCount": "number",
+          },
+        ],
+      },
+      {
+        "event": "new-notifications",
+        "shape": "number",
+      },
+    ],
+    "outsider": [],
+    "rider": [
+      {
+        "event": "new-message",
+        "shape": {
+          "_id": "objectId",
+          "chat": "objectId",
+          "createdAt": "isoDate",
+          "imageUrl": [
+            "string",
+          ],
+          "isEdited": "boolean",
+          "seen": "boolean",
+          "sender": "objectId",
+          "text": "null",
+        },
+      },
+      {
+        "event": "chat-list",
+        "shape": [
+          {
+            "chat": {
+              "_id": "objectId",
+              "booking": {
+                "_id": "objectId",
+                "id": "string",
+              },
+              "participants": [
+                {
+                  "_id": "objectId",
+                  "name": "string",
+                  "profileImage": "null",
+                },
+              ],
+              "status": "string",
+            },
+            "lastMessage": {
+              "_id": "objectId",
+              "createdAt": "isoDate",
+              "imageUrl": [
+                "string",
+              ],
+              "isEdited": "boolean",
+              "seen": "boolean",
+              "sender": {
+                "_id": "objectId",
+                "name": "string",
+                "profileImage": "null",
+              },
+              "text": "null",
+            },
+            "unreadMessageCount": "number",
+          },
+        ],
+      },
+    ],
+  },
+}
+`;
+
+exports[`chat socket contract > records every chat step > send-message non-participant 1`] = `
+{
+  "ack": {
+    "message": "string",
+    "success": "boolean",
+  },
+  "events": {
+    "driver1": [],
+    "driver2": [],
+    "outsider": [],
+    "rider": [],
+  },
+}
+`;
+
+exports[`chat socket contract > records every chat step > send-message text 1`] = `
+{
+  "ack": {
+    "message": "string",
+    "populated": {
+      "_id": "objectId",
+      "chat": "objectId",
+      "createdAt": "isoDate",
+      "imageUrl": [],
+      "isEdited": "boolean",
+      "seen": "boolean",
+      "sender": "objectId",
+      "text": "string",
+    },
+    "statusCode": "number",
+    "success": "boolean",
+  },
+  "events": {
+    "driver1": [
+      {
+        "event": "new-message",
+        "shape": {
+          "_id": "objectId",
+          "chat": "objectId",
+          "createdAt": "isoDate",
+          "imageUrl": [],
+          "isEdited": "boolean",
+          "seen": "boolean",
+          "sender": "objectId",
+          "text": "string",
+        },
+      },
+      {
+        "event": "new-message::<id>",
+        "shape": {
+          "_id": "objectId",
+          "chat": "objectId",
+          "createdAt": "isoDate",
+          "imageUrl": [],
+          "isEdited": "boolean",
+          "seen": "boolean",
+          "sender": "objectId",
+          "text": "string",
+        },
+      },
+      {
+        "event": "chat-list",
+        "shape": [
+          {
+            "chat": {
+              "_id": "objectId",
+              "booking": {
+                "_id": "objectId",
+                "id": "string",
+              },
+              "participants": [
+                {
+                  "_id": "objectId",
+                  "name": "string",
+                  "profileImage": "null",
+                },
+              ],
+              "status": "string",
+            },
+            "lastMessage": {
+              "_id": "objectId",
+              "createdAt": "isoDate",
+              "imageUrl": [],
+              "isEdited": "boolean",
+              "seen": "boolean",
+              "sender": {
+                "_id": "objectId",
+                "name": "string",
+                "profileImage": "null",
+              },
+              "text": "string",
+            },
+            "unreadMessageCount": "number",
+          },
+        ],
+      },
+      {
+        "event": "new-notifications",
+        "shape": "number",
+      },
+    ],
+    "driver2": [
+      {
+        "event": "new-message",
+        "shape": {
+          "_id": "objectId",
+          "chat": "objectId",
+          "createdAt": "isoDate",
+          "imageUrl": [],
+          "isEdited": "boolean",
+          "seen": "boolean",
+          "sender": "objectId",
+          "text": "string",
+        },
+      },
+      {
+        "event": "chat-list",
+        "shape": [
+          {
+            "chat": {
+              "_id": "objectId",
+              "booking": {
+                "_id": "objectId",
+                "id": "string",
+              },
+              "participants": [
+                {
+                  "_id": "objectId",
+                  "name": "string",
+                  "profileImage": "null",
+                },
+              ],
+              "status": "string",
+            },
+            "lastMessage": {
+              "_id": "objectId",
+              "createdAt": "isoDate",
+              "imageUrl": [],
+              "isEdited": "boolean",
+              "seen": "boolean",
+              "sender": {
+                "_id": "objectId",
+                "name": "string",
+                "profileImage": "null",
+              },
+              "text": "string",
+            },
+            "unreadMessageCount": "number",
+          },
+        ],
+      },
+      {
+        "event": "new-notifications",
+        "shape": "number",
+      },
+    ],
+    "outsider": [],
+    "rider": [
+      {
+        "event": "new-message",
+        "shape": {
+          "_id": "objectId",
+          "chat": "objectId",
+          "createdAt": "isoDate",
+          "imageUrl": [],
+          "isEdited": "boolean",
+          "seen": "boolean",
+          "sender": "objectId",
+          "text": "string",
+        },
+      },
+      {
+        "event": "chat-list",
+        "shape": [
+          {
+            "chat": {
+              "_id": "objectId",
+              "booking": {
+                "_id": "objectId",
+                "id": "string",
+              },
+              "participants": [
+                {
+                  "_id": "objectId",
+                  "name": "string",
+                  "profileImage": "null",
+                },
+              ],
+              "status": "string",
+            },
+            "lastMessage": {
+              "_id": "objectId",
+              "createdAt": "isoDate",
+              "imageUrl": [],
+              "isEdited": "boolean",
+              "seen": "boolean",
+              "sender": {
+                "_id": "objectId",
+                "name": "string",
+                "profileImage": "null",
+              },
+              "text": "string",
+            },
+            "unreadMessageCount": "number",
+          },
+        ],
+      },
+    ],
+  },
+}
+`;
+
+exports[`chat socket contract > records every chat step > send-message text after leave (buffered for push) 1`] = `
+{
+  "ack": {
+    "message": "string",
+    "populated": {
+      "_id": "objectId",
+      "chat": "objectId",
+      "createdAt": "isoDate",
+      "imageUrl": [],
+      "isEdited": "boolean",
+      "seen": "boolean",
+      "sender": "objectId",
+      "text": "string",
+    },
+    "statusCode": "number",
+    "success": "boolean",
+  },
+  "events": {
+    "driver1": [
+      {
+        "event": "new-message",
+        "shape": {
+          "_id": "objectId",
+          "chat": "objectId",
+          "createdAt": "isoDate",
+          "imageUrl": [],
+          "isEdited": "boolean",
+          "seen": "boolean",
+          "sender": "objectId",
+          "text": "string",
+        },
+      },
+      {
+        "event": "chat-list",
+        "shape": [
+          {
+            "chat": {
+              "_id": "objectId",
+              "booking": {
+                "_id": "objectId",
+                "id": "string",
+              },
+              "participants": [
+                {
+                  "_id": "objectId",
+                  "name": "string",
+                  "profileImage": "null",
+                },
+              ],
+              "status": "string",
+            },
+            "lastMessage": {
+              "_id": "objectId",
+              "createdAt": "isoDate",
+              "imageUrl": [],
+              "isEdited": "boolean",
+              "seen": "boolean",
+              "sender": {
+                "_id": "objectId",
+                "name": "string",
+                "profileImage": "null",
+              },
+              "text": "string",
+            },
+            "unreadMessageCount": "number",
+          },
+        ],
+      },
+      {
+        "event": "new-notifications",
+        "shape": "number",
+      },
+    ],
+    "driver2": [
+      {
+        "event": "new-message",
+        "shape": {
+          "_id": "objectId",
+          "chat": "objectId",
+          "createdAt": "isoDate",
+          "imageUrl": [],
+          "isEdited": "boolean",
+          "seen": "boolean",
+          "sender": "objectId",
+          "text": "string",
+        },
+      },
+      {
+        "event": "chat-list",
+        "shape": [
+          {
+            "chat": {
+              "_id": "objectId",
+              "booking": {
+                "_id": "objectId",
+                "id": "string",
+              },
+              "participants": [
+                {
+                  "_id": "objectId",
+                  "name": "string",
+                  "profileImage": "null",
+                },
+              ],
+              "status": "string",
+            },
+            "lastMessage": {
+              "_id": "objectId",
+              "createdAt": "isoDate",
+              "imageUrl": [],
+              "isEdited": "boolean",
+              "seen": "boolean",
+              "sender": {
+                "_id": "objectId",
+                "name": "string",
+                "profileImage": "null",
+              },
+              "text": "string",
+            },
+            "unreadMessageCount": "number",
+          },
+        ],
+      },
+      {
+        "event": "new-notifications",
+        "shape": "number",
+      },
+    ],
+    "outsider": [],
+    "rider": [
+      {
+        "event": "new-message",
+        "shape": {
+          "_id": "objectId",
+          "chat": "objectId",
+          "createdAt": "isoDate",
+          "imageUrl": [],
+          "isEdited": "boolean",
+          "seen": "boolean",
+          "sender": "objectId",
+          "text": "string",
+        },
+      },
+      {
+        "event": "chat-list",
+        "shape": [
+          {
+            "chat": {
+              "_id": "objectId",
+              "booking": {
+                "_id": "objectId",
+                "id": "string",
+              },
+              "participants": [
+                {
+                  "_id": "objectId",
+                  "name": "string",
+                  "profileImage": "null",
+                },
+              ],
+              "status": "string",
+            },
+            "lastMessage": {
+              "_id": "objectId",
+              "createdAt": "isoDate",
+              "imageUrl": [],
+              "isEdited": "boolean",
+              "seen": "boolean",
+              "sender": {
+                "_id": "objectId",
+                "name": "string",
+                "profileImage": "null",
+              },
+              "text": "string",
+            },
+            "unreadMessageCount": "number",
+          },
+        ],
+      },
+    ],
+  },
+}
+`;
+
+exports[`chat socket contract > records every chat step > stop-typing rider 1`] = `
+{
+  "ack": {
+    "data": {
+      "chatId": "objectId",
+      "receiverNotified": "boolean",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "events": {
+    "driver1": [
+      {
+        "event": "stopTyping",
+        "shape": {
+          "data": {
+            "chatId": "objectId",
+            "isTyping": "boolean",
+            "name": "string",
+            "timestamp": "isoDate",
+            "userId": "objectId",
+          },
+          "message": "string",
+          "success": "boolean",
+        },
+      },
+    ],
+    "driver2": [
+      {
+        "event": "stopTyping",
+        "shape": {
+          "data": {
+            "chatId": "objectId",
+            "isTyping": "boolean",
+            "name": "string",
+            "timestamp": "isoDate",
+            "userId": "objectId",
+          },
+          "message": "string",
+          "success": "boolean",
+        },
+      },
+    ],
+    "outsider": [],
+    "rider": [],
+  },
+}
+`;
+
+exports[`chat socket contract > records every chat step > typing non-participant 1`] = `
+{
+  "ack": {
+    "data": {
+      "chatId": "objectId",
+      "receiverNotified": "boolean",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "events": {
+    "driver1": [],
+    "driver2": [],
+    "outsider": [],
+    "rider": [
+      {
+        "event": "typing",
+        "shape": {
+          "data": {
+            "chatId": "objectId",
+            "isTyping": "boolean",
+            "name": "string",
+            "timestamp": "isoDate",
+            "userId": "objectId",
+          },
+          "message": "string",
+          "success": "boolean",
+        },
+      },
+    ],
+  },
+}
+`;
+
+exports[`chat socket contract > records every chat step > typing rider 1`] = `
+{
+  "ack": {
+    "data": {
+      "chatId": "objectId",
+      "receiverNotified": "boolean",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "events": {
+    "driver1": [
+      {
+        "event": "typing",
+        "shape": {
+          "data": {
+            "chatId": "objectId",
+            "isTyping": "boolean",
+            "name": "string",
+            "timestamp": "isoDate",
+            "userId": "objectId",
+          },
+          "message": "string",
+          "success": "boolean",
+        },
+      },
+    ],
+    "driver2": [
+      {
+        "event": "typing",
+        "shape": {
+          "data": {
+            "chatId": "objectId",
+            "isTyping": "boolean",
+            "name": "string",
+            "timestamp": "isoDate",
+            "userId": "objectId",
+          },
+          "message": "string",
+          "success": "boolean",
+        },
+      },
+    ],
+    "outsider": [],
+    "rider": [],
+  },
+}
+`;

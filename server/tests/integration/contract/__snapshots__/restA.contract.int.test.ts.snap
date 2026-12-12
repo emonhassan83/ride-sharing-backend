@@ -1,0 +1,3529 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`accountDeletion > DELETE /account-deletion/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/account-deletion/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`accountDeletion > GET /account-deletion as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "createdAt": "isoDate",
+        "otherReason": "string",
+        "reason": "string",
+        "updatedAt": "isoDate",
+        "user": {
+          "_id": "objectId",
+          "createdAt": "isoDate",
+          "email": "string",
+          "name": "string",
+          "profileImage": "null",
+          "role": "string",
+        },
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/account-deletion",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`accountDeletion > GET /account-deletion as anon 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/account-deletion",
+  "role": "anon",
+  "status": 401,
+}
+`;
+
+exports[`accountDeletion > GET /account-deletion/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "createdAt": "isoDate",
+      "otherReason": "string",
+      "reason": "string",
+      "updatedAt": "isoDate",
+      "user": {
+        "_id": "objectId",
+        "countryCode": "string",
+        "createdAt": "isoDate",
+        "email": "string",
+        "location": {
+          "coordinates": [
+            "number",
+          ],
+          "type": "string",
+        },
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+        "role": "string",
+      },
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/account-deletion/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`auth > PATCH /auth/fcm-token as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "fcmTokenRegistered": "boolean",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/auth/fcm-token",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`auth > PATCH /auth/fcm-token as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "fcmTokenRegistered": "boolean",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/auth/fcm-token",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`auth > PATCH /auth/fcm-token as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "fcmTokenRegistered": "boolean",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/auth/fcm-token",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`auth > POST /auth/apple as public 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "accessToken": "string",
+      "refreshToken": "string",
+      "user": {
+        "email": "string",
+        "isProfileComplete": "boolean",
+        "name": "string",
+        "registerWith": "string",
+        "role": "string",
+        "status": "string",
+      },
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/apple",
+  "role": "public",
+  "status": 200,
+}
+`;
+
+exports[`auth > POST /auth/change-password as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/change-password",
+  "role": "admin",
+  "status": 500,
+}
+`;
+
+exports[`auth > POST /auth/change-password as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/change-password",
+  "role": "provider",
+  "status": 500,
+}
+`;
+
+exports[`auth > POST /auth/change-password as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/change-password",
+  "role": "user",
+  "status": 500,
+}
+`;
+
+exports[`auth > POST /auth/forgot-password as public 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "resetPasswordToken": "string",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/forgot-password",
+  "role": "public",
+  "status": 200,
+}
+`;
+
+exports[`auth > POST /auth/google as public 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "accessToken": "string",
+      "refreshToken": "string",
+      "user": {
+        "email": "string",
+        "isProfileComplete": "boolean",
+        "name": "string",
+        "registerWith": "string",
+        "role": "string",
+        "status": "string",
+      },
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/google",
+  "role": "public",
+  "status": 200,
+}
+`;
+
+exports[`auth > POST /auth/login-with-email as public 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "accessToken": "string",
+      "refreshToken": "string",
+      "user": {
+        "email": "string",
+        "isProfileComplete": "boolean",
+        "name": "string",
+        "registerWith": "string",
+        "role": "string",
+        "status": "string",
+      },
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/login-with-email",
+  "role": "public",
+  "status": 200,
+}
+`;
+
+exports[`auth > POST /auth/login-with-phone as public 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "mock": "boolean",
+      "otp": "string",
+      "verificationToken": "string",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/login-with-phone",
+  "role": "public",
+  "status": 200,
+}
+`;
+
+exports[`auth > POST /auth/logout as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": "null",
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/logout",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`auth > POST /auth/logout as anon 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/logout",
+  "role": "anon",
+  "status": 401,
+}
+`;
+
+exports[`auth > POST /auth/logout as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": "null",
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/logout",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`auth > POST /auth/logout as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": "null",
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/logout",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`auth > POST /auth/refresh-auth as public 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "accessToken": "string",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/refresh-auth",
+  "role": "public",
+  "status": 200,
+}
+`;
+
+exports[`auth > POST /auth/register as public 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "mock": "boolean",
+      "otp": "string",
+      "verificationToken": "string",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/register",
+  "role": "public",
+  "status": 201,
+}
+`;
+
+exports[`auth > POST /auth/reset-password as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/reset-password",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`auth > POST /auth/reset-password as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/reset-password",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`auth > POST /auth/reset-password as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/reset-password",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`auth > POST /auth/select-role as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "accessToken": "string",
+      "user": {
+        "_id": "objectId",
+        "email": "string",
+        "isKycVerified": "boolean",
+        "isProfileComplete": "boolean",
+        "name": "string",
+        "role": "string",
+        "status": "string",
+      },
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/select-role",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`auth > POST /auth/select-role as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "accessToken": "string",
+      "user": {
+        "_id": "objectId",
+        "email": "string",
+        "isKycVerified": "boolean",
+        "isProfileComplete": "boolean",
+        "name": "string",
+        "role": "string",
+        "status": "string",
+      },
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/select-role",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`auth > POST /auth/select-role as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "accessToken": "string",
+      "user": {
+        "_id": "objectId",
+        "email": "string",
+        "isKycVerified": "boolean",
+        "isProfileComplete": "boolean",
+        "name": "string",
+        "role": "string",
+        "status": "string",
+      },
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/auth/select-role",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`auth > PUT /auth/select-role as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "accessToken": "string",
+      "user": {
+        "_id": "objectId",
+        "email": "string",
+        "isKycVerified": "boolean",
+        "isProfileComplete": "boolean",
+        "name": "string",
+        "role": "string",
+        "status": "string",
+      },
+    },
+    "message": "string",
+  },
+  "method": "PUT",
+  "path": "/auth/select-role",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`auth > PUT /auth/select-role as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "accessToken": "string",
+      "user": {
+        "_id": "objectId",
+        "email": "string",
+        "isKycVerified": "boolean",
+        "isProfileComplete": "boolean",
+        "name": "string",
+        "role": "string",
+        "status": "string",
+      },
+    },
+    "message": "string",
+  },
+  "method": "PUT",
+  "path": "/auth/select-role",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`auth > PUT /auth/select-role as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "accessToken": "string",
+      "user": {
+        "_id": "objectId",
+        "email": "string",
+        "isKycVerified": "boolean",
+        "isProfileComplete": "boolean",
+        "name": "string",
+        "role": "string",
+        "status": "string",
+      },
+    },
+    "message": "string",
+  },
+  "method": "PUT",
+  "path": "/auth/select-role",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`faq > DELETE /faq/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "answer": "string",
+      "audience": "string",
+      "createdAt": "isoDate",
+      "question": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/faq/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`faq > GET /faq as public 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "__v": "number",
+        "_id": "objectId",
+        "answer": "string",
+        "audience": "string",
+        "createdAt": "isoDate",
+        "question": "string",
+        "updatedAt": "isoDate",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/faq",
+  "role": "public",
+  "status": 200,
+}
+`;
+
+exports[`faq > POST /faq as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "answer": "string",
+      "audience": "string",
+      "createdAt": "isoDate",
+      "question": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/faq",
+  "role": "admin",
+  "status": 201,
+}
+`;
+
+exports[`faq > POST /faq as anon 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/faq",
+  "role": "anon",
+  "status": 401,
+}
+`;
+
+exports[`faq > PUT /faq/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "answer": "string",
+      "audience": "string",
+      "createdAt": "isoDate",
+      "question": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "PUT",
+  "path": "/faq/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`liveLogs > GET /api/internal/logs/:traceId as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/api/internal/logs/:traceId",
+  "role": "admin",
+  "status": 404,
+}
+`;
+
+exports[`liveLogs > GET /api/internal/logs/errors as admin 1`] = `
+{
+  "body": {
+    "items": [
+      {
+        "durationMs": "number",
+        "endpoint": "string",
+        "error": {
+          "details": [
+            {
+              "message": "string",
+              "path": "string",
+            },
+          ],
+          "message": "string",
+          "name": "string",
+        },
+        "id": "number",
+        "level": "string",
+        "message": "string",
+        "method": "string",
+        "requestId": "string",
+        "service": "string",
+        "statusCode": "number",
+        "ts": "isoDate",
+      },
+    ],
+    "returned": "number",
+    "total": "number",
+  },
+  "method": "GET",
+  "path": "/api/internal/logs/errors",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`liveLogs > GET /api/internal/logs/stats as admin 1`] = `
+{
+  "body": {
+    "details": {
+      "clientErrors": "number",
+      "countingSince": "isoDate",
+      "generatedAt": "isoDate",
+      "serverErrors": "number",
+      "workerJobsCompleted": "number",
+      "workerJobsFailed": "number",
+      "workerLastHeartbeat": "null",
+    },
+    "errorRate": "number",
+    "failedRequests": "number",
+    "healthRatio": "number",
+    "services": {
+      "api": "string",
+      "worker": "string",
+    },
+    "successRate": "number",
+    "successfulRequests": "number",
+    "totalErrors": "number",
+    "totalRequests": "number",
+  },
+  "method": "GET",
+  "path": "/api/internal/logs/stats",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`liveLogs > GET /api/internal/logs/stats as anon 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/api/internal/logs/stats",
+  "role": "anon",
+  "status": 401,
+}
+`;
+
+exports[`liveLogs > GET /api/internal/logs/stream as admin 1`] = `
+{
+  "contentType": "text/event-stream; charset=utf-8",
+  "method": "GET",
+  "path": "/api/internal/logs/stream",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`liveLogs > GET /api/internal/logs/system as admin 1`] = `
+{
+  "body": {
+    "analysis": {
+      "alerts": [],
+      "coverageMinutes": "number",
+      "projections": {
+        "memFullInMinutes": "null",
+      },
+      "status": "string",
+      "thresholds": {
+        "containerMem": {
+          "critical": "number",
+          "warning": "number",
+        },
+        "cpu": {
+          "critical": "number",
+          "warning": "number",
+        },
+        "disk": {
+          "critical": "number",
+          "warning": "number",
+        },
+        "errorRate": {
+          "critical": "number",
+          "warning": "number",
+        },
+        "heapLeakMBPerMinute": "number",
+        "latencyP95Ms": {
+          "critical": "number",
+          "warning": "number",
+        },
+        "loadPerCore": {
+          "critical": "number",
+          "warning": "number",
+        },
+        "loopDelayP99Ms": {
+          "critical": "number",
+          "warning": "number",
+        },
+        "loopUtilization": {
+          "critical": "number",
+          "warning": "number",
+        },
+        "mem": {
+          "critical": "number",
+          "warning": "number",
+        },
+        "swap": {
+          "critical": "number",
+          "warning": "number",
+        },
+      },
+      "trends": {
+        "cpu": "null",
+        "heapUsedMB": "null",
+        "mem": "null",
+        "reqPerSec": "null",
+        "rssMB": "null",
+        "sockets": "null",
+      },
+      "windows": {
+        "15m": {
+          "cpu": "null",
+          "cpuProcess": "null",
+          "heapUsedMB": "null",
+          "latencyP95Ms": "null",
+          "loopDelayP99Ms": "null",
+          "loopUtilization": "null",
+          "mem": "null",
+          "reqPerSec": "null",
+          "rssMB": "null",
+          "sockets": "null",
+        },
+        "1h": {
+          "cpu": "null",
+          "cpuProcess": "null",
+          "heapUsedMB": "null",
+          "latencyP95Ms": "null",
+          "loopDelayP99Ms": "null",
+          "loopUtilization": "null",
+          "mem": "null",
+          "reqPerSec": "null",
+          "rssMB": "null",
+          "sockets": "null",
+        },
+        "5m": {
+          "cpu": "null",
+          "cpuProcess": "null",
+          "heapUsedMB": "null",
+          "latencyP95Ms": "null",
+          "loopDelayP99Ms": "null",
+          "loopUtilization": "null",
+          "mem": "null",
+          "reqPerSec": "null",
+          "rssMB": "null",
+          "sockets": "null",
+        },
+      },
+    },
+    "container": "null",
+    "cpu": {
+      "containerPercent": "null",
+      "cores": "number",
+      "loadAverage": [
+        "number",
+      ],
+      "model": "string",
+      "perCore": [],
+      "processPercent": "null",
+      "usagePercent": "number",
+    },
+    "disk": {
+      "freeGB": "number",
+      "path": "string",
+      "totalGB": "number",
+      "usagePercent": "number",
+      "usedGB": "number",
+    },
+    "eventLoop": "null",
+    "generatedAt": "isoDate",
+    "host": {
+      "arch": "string",
+      "hostname": "string",
+      "nodeVersion": "string",
+      "platform": "string",
+      "release": "string",
+    },
+    "memory": {
+      "availableMB": "number",
+      "cachedMB": "null",
+      "freeMB": "number",
+      "swap": "null",
+      "totalMB": "number",
+      "usagePercent": "number",
+      "usedMB": "number",
+    },
+    "monitor": {
+      "historyMinutes": "number",
+      "intervalMs": "number",
+      "running": "boolean",
+    },
+    "network": "null",
+    "process": {
+      "externalMB": "number",
+      "heapTotalMB": "number",
+      "heapUsedMB": "number",
+      "pid": "number",
+      "rssMB": "number",
+      "uptimeSec": "number",
+    },
+    "requests": "null",
+    "sample": "null",
+    "services": {
+      "mongo": "string",
+      "redis": "string",
+    },
+    "sockets": "null",
+    "uptime": {
+      "processSec": "number",
+      "systemSec": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/api/internal/logs/system",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`liveLogs > GET /api/internal/logs/system/history as admin 1`] = `
+{
+  "body": {
+    "generatedAt": "isoDate",
+    "intervalMs": "number",
+    "minutes": "number",
+    "samples": [],
+    "totalSamples": "number",
+  },
+  "method": "GET",
+  "path": "/api/internal/logs/system/history",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`meta > GET /meta as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "cancellationRate": "number",
+      "cancelledBookings": "number",
+      "completedBookings": "number",
+      "recentTransactions": [],
+      "salesReport": {
+        "netIncome": "number",
+        "platformCommission": "number",
+        "refunded": "number",
+        "totalIncome": "number",
+      },
+      "totalBookings": "number",
+      "totalDrivers": "number",
+      "totalEarning": "number",
+      "totalPlatformCommission": "number",
+      "totalProviderEarning": "number",
+      "totalRefundCount": "number",
+      "totalRefunded": "number",
+      "totalRiders": "number",
+      "totalUsers": "number",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/meta",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`meta > GET /meta as anon 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/meta",
+  "role": "anon",
+  "status": 401,
+}
+`;
+
+exports[`notification > DELETE /notification/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "createdAt": "isoDate",
+      "data": {},
+      "date": "isoDate",
+      "description": "string",
+      "message": "string",
+      "read": "boolean",
+      "receiver": "objectId",
+      "type": "null",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/notification/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`notification > DELETE /notification/:id as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "createdAt": "isoDate",
+      "data": {},
+      "date": "isoDate",
+      "description": "string",
+      "message": "string",
+      "read": "boolean",
+      "receiver": "objectId",
+      "type": "null",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/notification/:id",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`notification > DELETE /notification/:id as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "createdAt": "isoDate",
+      "data": {},
+      "date": "isoDate",
+      "description": "string",
+      "message": "string",
+      "read": "boolean",
+      "receiver": "objectId",
+      "type": "null",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/notification/:id",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`notification > DELETE /notification/my-notifications as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "acknowledged": "boolean",
+      "deletedCount": "number",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/notification/my-notifications",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`notification > DELETE /notification/my-notifications as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "acknowledged": "boolean",
+      "deletedCount": "number",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/notification/my-notifications",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`notification > DELETE /notification/my-notifications as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "acknowledged": "boolean",
+      "deletedCount": "number",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/notification/my-notifications",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`notification > GET /notification as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "createdAt": "isoDate",
+        "data": {},
+        "date": "isoDate",
+        "description": "string",
+        "message": "string",
+        "read": "boolean",
+        "receiver": "objectId",
+        "type": "null",
+        "updatedAt": "isoDate",
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/notification",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`notification > GET /notification as anon 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/notification",
+  "role": "anon",
+  "status": 401,
+}
+`;
+
+exports[`notification > GET /notification as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "createdAt": "isoDate",
+        "data": {},
+        "date": "isoDate",
+        "description": "string",
+        "message": "string",
+        "read": "boolean",
+        "receiver": "objectId",
+        "type": "null",
+        "updatedAt": "isoDate",
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/notification",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`notification > GET /notification as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "createdAt": "isoDate",
+        "data": {},
+        "date": "isoDate",
+        "description": "string",
+        "message": "string",
+        "read": "boolean",
+        "receiver": "objectId",
+        "type": "null",
+        "updatedAt": "isoDate",
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/notification",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`notification > GET /notification/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "createdAt": "isoDate",
+      "data": {},
+      "date": "isoDate",
+      "description": "string",
+      "message": "string",
+      "read": "boolean",
+      "receiver": "objectId",
+      "type": "null",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/notification/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`notification > GET /notification/:id as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "createdAt": "isoDate",
+      "data": {},
+      "date": "isoDate",
+      "description": "string",
+      "message": "string",
+      "read": "boolean",
+      "receiver": "objectId",
+      "type": "null",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/notification/:id",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`notification > GET /notification/:id as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "createdAt": "isoDate",
+      "data": {},
+      "date": "isoDate",
+      "description": "string",
+      "message": "string",
+      "read": "boolean",
+      "receiver": "objectId",
+      "type": "null",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/notification/:id",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`notification > PATCH /notification as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "acknowledged": "boolean",
+      "matchedCount": "number",
+      "modifiedCount": "number",
+      "upsertedCount": "number",
+      "upsertedId": "null",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/notification",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`notification > PATCH /notification as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "acknowledged": "boolean",
+      "matchedCount": "number",
+      "modifiedCount": "number",
+      "upsertedCount": "number",
+      "upsertedId": "null",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/notification",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`notification > PATCH /notification as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "acknowledged": "boolean",
+      "matchedCount": "number",
+      "modifiedCount": "number",
+      "upsertedCount": "number",
+      "upsertedId": "null",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/notification",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`notification > PATCH /notification/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "createdAt": "isoDate",
+      "data": {},
+      "date": "isoDate",
+      "description": "string",
+      "message": "string",
+      "read": "boolean",
+      "receiver": "objectId",
+      "type": "null",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/notification/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`notification > PATCH /notification/:id as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "createdAt": "isoDate",
+      "data": {},
+      "date": "isoDate",
+      "description": "string",
+      "message": "string",
+      "read": "boolean",
+      "receiver": "objectId",
+      "type": "null",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/notification/:id",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`notification > PATCH /notification/:id as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "createdAt": "isoDate",
+      "data": {},
+      "date": "isoDate",
+      "description": "string",
+      "message": "string",
+      "read": "boolean",
+      "receiver": "objectId",
+      "type": "null",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/notification/:id",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`notification > POST /notification as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "createdAt": "isoDate",
+      "data": {},
+      "date": "isoDate",
+      "description": "string",
+      "message": "string",
+      "read": "boolean",
+      "receiver": "objectId",
+      "type": "null",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/notification",
+  "role": "admin",
+  "status": 201,
+}
+`;
+
+exports[`otp > POST /otp/send-otp-in-email as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "verificationToken": "string",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/otp/send-otp-in-email",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`otp > POST /otp/send-otp-in-email as anon 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/otp/send-otp-in-email",
+  "role": "anon",
+  "status": 401,
+}
+`;
+
+exports[`otp > POST /otp/send-otp-in-email as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "verificationToken": "string",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/otp/send-otp-in-email",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`otp > POST /otp/send-otp-in-email as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "verificationToken": "string",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/otp/send-otp-in-email",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`otp > POST /otp/send-otp-via-direct-phone as public 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "mock": "boolean",
+      "otp": "string",
+      "token": "string",
+      "verificationToken": "string",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/otp/send-otp-via-direct-phone",
+  "role": "public",
+  "status": 200,
+}
+`;
+
+exports[`otp > POST /otp/send-otp-via-token-in-phone as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "mock": "boolean",
+      "otp": "string",
+      "verificationToken": "string",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/otp/send-otp-via-token-in-phone",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`otp > POST /otp/send-otp-via-token-in-phone as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "mock": "boolean",
+      "otp": "string",
+      "verificationToken": "string",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/otp/send-otp-via-token-in-phone",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`otp > POST /otp/send-otp-via-token-in-phone as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "mock": "boolean",
+      "otp": "string",
+      "verificationToken": "string",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/otp/send-otp-via-token-in-phone",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`otp > POST /otp/verify as public 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "accessToken": "string",
+      "refreshToken": "string",
+      "user": {
+        "_id": "objectId",
+        "email": "string",
+        "hasVehicle": "boolean",
+        "isKycSubmitted": "boolean",
+        "isProfileComplete": "boolean",
+        "name": "string",
+        "role": "string",
+        "status": "string",
+      },
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/otp/verify",
+  "role": "public",
+  "status": 200,
+}
+`;
+
+exports[`provider > GET /provider as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "approvedAt": "isoDate",
+        "cnicBack": "string",
+        "cnicFront": "string",
+        "companyName": "null",
+        "companyReg": "null",
+        "createdAt": "isoDate",
+        "ibanNumber": "string",
+        "id": "objectId",
+        "licenseBack": "string",
+        "licenseFront": "string",
+        "rejectionReason": "null",
+        "status": "string",
+        "updatedAt": "isoDate",
+        "user": {
+          "_id": "objectId",
+          "email": "string",
+          "name": "string",
+          "phone": "string",
+        },
+        "userId": "objectId",
+        "vatNumber": "string",
+      },
+      {
+        "_id": "objectId",
+        "approvedAt": "null",
+        "cnicBack": "string",
+        "cnicFront": "string",
+        "companyName": "null",
+        "companyReg": "null",
+        "createdAt": "isoDate",
+        "ibanNumber": "string",
+        "id": "objectId",
+        "licenseBack": "string",
+        "licenseFront": "string",
+        "rejectionReason": "null",
+        "status": "string",
+        "updatedAt": "isoDate",
+        "user": {
+          "_id": "objectId",
+          "email": "string",
+          "name": "string",
+          "phone": "string",
+        },
+        "userId": "objectId",
+        "vatNumber": "string",
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/provider",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`provider > GET /provider as anon 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/provider",
+  "role": "anon",
+  "status": 401,
+}
+`;
+
+exports[`provider > GET /provider/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "approvedAt": "null",
+      "cnicBack": "string",
+      "cnicFront": "string",
+      "companyName": "null",
+      "companyReg": "null",
+      "createdAt": "isoDate",
+      "ibanNumber": "string",
+      "id": "objectId",
+      "licenseBack": "string",
+      "licenseFront": "string",
+      "rejectionReason": "null",
+      "status": "string",
+      "updatedAt": "isoDate",
+      "userId": {
+        "_id": "objectId",
+        "email": "string",
+        "isKycVerified": "boolean",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+      },
+      "vatNumber": "string",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/provider/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`provider > GET /provider/user/:userId as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "approvedAt": "null",
+      "cnicBack": "string",
+      "cnicFront": "string",
+      "companyName": "null",
+      "companyReg": "null",
+      "createdAt": "isoDate",
+      "ibanNumber": "string",
+      "id": "objectId",
+      "licenseBack": "string",
+      "licenseFront": "string",
+      "rejectionReason": "null",
+      "status": "string",
+      "updatedAt": "isoDate",
+      "userId": {
+        "_id": "objectId",
+        "email": "string",
+        "isKycVerified": "boolean",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+      },
+      "vatNumber": "string",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/provider/user/:userId",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`provider > GET /provider/user/:userId as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "approvedAt": "null",
+      "cnicBack": "string",
+      "cnicFront": "string",
+      "companyName": "null",
+      "companyReg": "null",
+      "createdAt": "isoDate",
+      "ibanNumber": "string",
+      "id": "objectId",
+      "licenseBack": "string",
+      "licenseFront": "string",
+      "rejectionReason": "null",
+      "status": "string",
+      "updatedAt": "isoDate",
+      "userId": {
+        "_id": "objectId",
+        "email": "string",
+        "isKycVerified": "boolean",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+      },
+      "vatNumber": "string",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/provider/user/:userId",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`provider > GET /provider/user/:userId as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "approvedAt": "null",
+      "cnicBack": "string",
+      "cnicFront": "string",
+      "companyName": "null",
+      "companyReg": "null",
+      "createdAt": "isoDate",
+      "ibanNumber": "string",
+      "id": "objectId",
+      "licenseBack": "string",
+      "licenseFront": "string",
+      "rejectionReason": "null",
+      "status": "string",
+      "updatedAt": "isoDate",
+      "userId": {
+        "_id": "objectId",
+        "email": "string",
+        "isKycVerified": "boolean",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+      },
+      "vatNumber": "string",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/provider/user/:userId",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`provider > PATCH /provider/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "approvedAt": "isoDate",
+      "cnicBack": "string",
+      "cnicFront": "string",
+      "companyName": "null",
+      "companyReg": "null",
+      "createdAt": "isoDate",
+      "ibanNumber": "string",
+      "id": "objectId",
+      "licenseBack": "string",
+      "licenseFront": "string",
+      "rejectionReason": "null",
+      "status": "string",
+      "updatedAt": "isoDate",
+      "userId": "objectId",
+      "vatNumber": "string",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/provider/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`provider > POST /provider as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "approvedAt": "null",
+      "cnicBack": "string",
+      "cnicFront": "string",
+      "companyName": "null",
+      "companyReg": "null",
+      "createdAt": "isoDate",
+      "ibanNumber": "string",
+      "id": "objectId",
+      "licenseBack": "string",
+      "licenseFront": "string",
+      "rejectionReason": "null",
+      "status": "string",
+      "updatedAt": "isoDate",
+      "userId": "objectId",
+      "vatNumber": "string",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/provider",
+  "role": "provider",
+  "status": 201,
+}
+`;
+
+exports[`savedPlaces > DELETE /save-places/:id as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/save-places/:id",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`savedPlaces > GET /save-places as anon 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/save-places",
+  "role": "anon",
+  "status": 401,
+}
+`;
+
+exports[`savedPlaces > GET /save-places as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "createdAt": "isoDate",
+        "district": "string",
+        "isPinned": "boolean",
+        "label": "string",
+        "location": {
+          "coordinates": [
+            "number",
+          ],
+          "type": "string",
+        },
+        "municipality": "string",
+        "streetName": "string",
+        "streetNumber": "string",
+        "updatedAt": "isoDate",
+        "user": "objectId",
+        "zip": "number",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/save-places",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`savedPlaces > PATCH /save-places/pinned/:id as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "createdAt": "isoDate",
+      "district": "string",
+      "isPinned": "boolean",
+      "label": "string",
+      "location": {
+        "coordinates": [
+          "number",
+        ],
+        "type": "string",
+      },
+      "municipality": "string",
+      "streetName": "string",
+      "streetNumber": "string",
+      "updatedAt": "isoDate",
+      "user": "objectId",
+      "zip": "number",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/save-places/pinned/:id",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`savedPlaces > POST /save-places as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "createdAt": "isoDate",
+      "district": "string",
+      "isPinned": "boolean",
+      "label": "string",
+      "location": {
+        "coordinates": [
+          "number",
+        ],
+        "type": "string",
+      },
+      "municipality": "string",
+      "streetName": "string",
+      "streetNumber": "string",
+      "updatedAt": "isoDate",
+      "user": "objectId",
+      "zip": "number",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/save-places",
+  "role": "user",
+  "status": 201,
+}
+`;
+
+exports[`savedPlaces > PUT /save-places/:id as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "createdAt": "isoDate",
+      "district": "string",
+      "isPinned": "boolean",
+      "label": "string",
+      "location": {
+        "coordinates": [
+          "number",
+        ],
+        "type": "string",
+      },
+      "municipality": "string",
+      "streetName": "string",
+      "streetNumber": "string",
+      "updatedAt": "isoDate",
+      "user": "objectId",
+      "zip": "number",
+    },
+    "message": "string",
+  },
+  "method": "PUT",
+  "path": "/save-places/:id",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`settings > GET /setting as public 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "key": "string",
+      "value": "string",
+    },
+  },
+  "method": "GET",
+  "path": "/setting",
+  "role": "public",
+  "status": 200,
+}
+`;
+
+exports[`settings > GET /setting as public without key 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/setting",
+  "role": "public without key",
+  "status": 400,
+}
+`;
+
+exports[`settings > GET /setting/generals as public 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "key": "string",
+        "value": "number",
+      },
+      {
+        "_id": "objectId",
+        "key": "string",
+        "value": "string",
+      },
+      {
+        "key": "string",
+        "readOnly": "boolean",
+        "value": "number",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/setting/generals",
+  "role": "public",
+  "status": 200,
+}
+`;
+
+exports[`settings > GET /setting/platform-seller as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "accountHolderName": "string",
+      "addressLine1": "string",
+      "addressLine2": "string",
+      "bankName": "string",
+      "companyName": "string",
+      "iban": "string",
+      "regCode": "string",
+      "swiftBic": "string",
+      "vatNumber": "string",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/setting/platform-seller",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`settings > POST /setting/:key as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "key": "string",
+      "value": "string",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/setting/:key",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`settings > POST /setting/generals as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "key": "string",
+        "value": "number",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/setting/generals",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`settings > POST /setting/generals as anon 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/setting/generals",
+  "role": "anon",
+  "status": 401,
+}
+`;
+
+exports[`settings > POST /setting/platform-seller as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "accountHolderName": "string",
+      "addressLine1": "string",
+      "addressLine2": "string",
+      "bankName": "string",
+      "companyName": "string",
+      "iban": "string",
+      "regCode": "string",
+      "swiftBic": "string",
+      "vatNumber": "string",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/setting/platform-seller",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`support > DELETE /supports/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/supports/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`support > GET /supports as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "booking": "null",
+        "contractBy": "string",
+        "createdAt": "isoDate",
+        "email": "string",
+        "id": "string",
+        "name": "string",
+        "phone": "string",
+        "reason": "string",
+        "status": "string",
+        "updatedAt": "isoDate",
+        "user": {
+          "_id": "objectId",
+          "email": "string",
+          "name": "string",
+          "phone": "string",
+          "profileImage": "null",
+        },
+      },
+      {
+        "_id": "objectId",
+        "booking": "null",
+        "createdAt": "isoDate",
+        "email": "string",
+        "id": "string",
+        "name": "string",
+        "phone": "string",
+        "reason": "string",
+        "status": "string",
+        "updatedAt": "isoDate",
+        "user": {
+          "_id": "objectId",
+          "email": "string",
+          "name": "string",
+          "phone": "string",
+          "profileImage": "null",
+        },
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/supports",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`support > GET /supports as anon 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/supports",
+  "role": "anon",
+  "status": 401,
+}
+`;
+
+exports[`support > PATCH /supports/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "booking": "null",
+      "createdAt": "isoDate",
+      "email": "string",
+      "id": "string",
+      "name": "string",
+      "phone": "string",
+      "reason": "string",
+      "status": "string",
+      "updatedAt": "isoDate",
+      "user": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/supports/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`support > POST /supports as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "booking": "null",
+      "createdAt": "isoDate",
+      "email": "string",
+      "id": "string",
+      "name": "string",
+      "phone": "string",
+      "reason": "string",
+      "status": "string",
+      "updatedAt": "isoDate",
+      "user": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/supports",
+  "role": "provider",
+  "status": 201,
+}
+`;
+
+exports[`support > POST /supports as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "booking": "null",
+      "createdAt": "isoDate",
+      "email": "string",
+      "id": "string",
+      "name": "string",
+      "phone": "string",
+      "reason": "string",
+      "status": "string",
+      "updatedAt": "isoDate",
+      "user": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/supports",
+  "role": "user",
+  "status": 201,
+}
+`;
+
+exports[`support > POST /supports/sent-message/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "booking": "null",
+      "contractBy": "string",
+      "createdAt": "isoDate",
+      "email": "string",
+      "id": "string",
+      "name": "string",
+      "phone": "string",
+      "reason": "string",
+      "status": "string",
+      "updatedAt": "isoDate",
+      "user": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/supports/sent-message/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`upload > POST /upload as public 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "size": "number",
+      "url": "string",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/upload",
+  "role": "public",
+  "status": 201,
+}
+`;
+
+exports[`upload > POST /upload as public without file 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/upload",
+  "role": "public without file",
+  "status": 400,
+}
+`;
+
+exports[`upload > POST /upload/multiple as public 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "extension": "string",
+        "mimetype": "string",
+        "originalName": "string",
+        "size": "number",
+        "type": "string",
+        "url": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/upload/multiple",
+  "role": "public",
+  "status": 201,
+}
+`;
+
+exports[`upload > POST /upload/multiple as public without files 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [],
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/upload/multiple",
+  "role": "public without files",
+  "status": 201,
+}
+`;
+
+exports[`user > DELETE /user/:userId as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "email": "string",
+      "isDeleted": "boolean",
+      "name": "string",
+      "phone": "string",
+      "status": "string",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/user/:userId",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`user > DELETE /user/:userId as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "email": "string",
+      "isDeleted": "boolean",
+      "name": "string",
+      "phone": "string",
+      "status": "string",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/user/:userId",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`user > DELETE /user/:userId as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "email": "string",
+      "isDeleted": "boolean",
+      "name": "string",
+      "phone": "string",
+      "status": "string",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/user/:userId",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`user > GET /user as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "completedRides": "number",
+        "createdAt": "isoDate",
+        "email": "string",
+        "id": "objectId",
+        "isKycVerified": "boolean",
+        "isOnline": "boolean",
+        "lifetimeEarnings": "number",
+        "name": "string",
+        "profileImage": "null",
+        "role": "string",
+        "status": "string",
+        "totalEarning": "number",
+        "type": "null",
+      },
+      {
+        "_id": "objectId",
+        "createdAt": "isoDate",
+        "email": "string",
+        "id": "objectId",
+        "isKycVerified": "boolean",
+        "isOnline": "boolean",
+        "name": "string",
+        "profileImage": "null",
+        "role": "string",
+        "status": "string",
+        "type": "null",
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/user",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`user > GET /user as anon 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/user",
+  "role": "anon",
+  "status": 401,
+}
+`;
+
+exports[`user > GET /user/:userId as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "avgRating": "number",
+      "countryCode": "string",
+      "createdAt": "isoDate",
+      "customerId": "null",
+      "documents": [],
+      "email": "string",
+      "experience": "null",
+      "fcmToken": "null",
+      "hasDefaultCard": "boolean",
+      "hasVehicle": "boolean",
+      "isChangeEmailOtpVerified": "boolean",
+      "isChangePhoneOtpVerified": "boolean",
+      "isConnectedStripe": "boolean",
+      "isDeleted": "boolean",
+      "isKycSubmitted": "boolean",
+      "isKycVerified": "boolean",
+      "isLoginOTPVerified": "boolean",
+      "isOnline": "boolean",
+      "isProfileComplete": "boolean",
+      "isResetPasswordVerified": "boolean",
+      "isSignUpOtpVerified": "boolean",
+      "language": "string",
+      "lastOnlineAt": "null",
+      "location": {
+        "coordinates": [
+          "number",
+        ],
+        "type": "string",
+      },
+      "name": "string",
+      "phone": "string",
+      "profileImage": "null",
+      "registerWith": "string",
+      "role": "string",
+      "status": "string",
+      "stripeAccountId": "null",
+      "timeZone": "string",
+      "tokensValidAfter": "null",
+      "totalRating": "number",
+      "type": "null",
+      "unreadCount": "number",
+      "wallet": "number",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/user/:userId",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`user > GET /user/:userId as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "avgRating": "number",
+      "completedRides": "number",
+      "countryCode": "string",
+      "createdAt": "isoDate",
+      "customerId": "null",
+      "documents": [],
+      "email": "string",
+      "experience": "null",
+      "fcmToken": "null",
+      "hasDefaultCard": "boolean",
+      "hasVehicle": "boolean",
+      "isChangeEmailOtpVerified": "boolean",
+      "isChangePhoneOtpVerified": "boolean",
+      "isConnectedStripe": "boolean",
+      "isDeleted": "boolean",
+      "isKycSubmitted": "boolean",
+      "isKycVerified": "boolean",
+      "isLoginOTPVerified": "boolean",
+      "isOnline": "boolean",
+      "isProfileComplete": "boolean",
+      "isResetPasswordVerified": "boolean",
+      "isSignUpOtpVerified": "boolean",
+      "language": "string",
+      "lastOnlineAt": "null",
+      "location": {
+        "coordinates": [
+          "number",
+        ],
+        "type": "string",
+      },
+      "name": "string",
+      "phone": "string",
+      "profileImage": "null",
+      "registerWith": "string",
+      "role": "string",
+      "status": "string",
+      "stripeAccountId": "null",
+      "timeZone": "string",
+      "todayEarning": "number",
+      "tokensValidAfter": "null",
+      "totalEarning": "number",
+      "totalRating": "number",
+      "type": "null",
+      "unreadCount": "number",
+      "vehicles": [],
+      "wallet": "number",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/user/:userId",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`user > GET /user/:userId as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "avgRating": "number",
+      "countryCode": "string",
+      "createdAt": "isoDate",
+      "customerId": "null",
+      "documents": [],
+      "email": "string",
+      "experience": "null",
+      "fcmToken": "null",
+      "hasDefaultCard": "boolean",
+      "hasVehicle": "boolean",
+      "isChangeEmailOtpVerified": "boolean",
+      "isChangePhoneOtpVerified": "boolean",
+      "isConnectedStripe": "boolean",
+      "isDeleted": "boolean",
+      "isKycSubmitted": "boolean",
+      "isKycVerified": "boolean",
+      "isLoginOTPVerified": "boolean",
+      "isOnline": "boolean",
+      "isProfileComplete": "boolean",
+      "isResetPasswordVerified": "boolean",
+      "isSignUpOtpVerified": "boolean",
+      "language": "string",
+      "lastOnlineAt": "null",
+      "location": {
+        "coordinates": [
+          "number",
+        ],
+        "type": "string",
+      },
+      "name": "string",
+      "phone": "string",
+      "profileImage": "null",
+      "registerWith": "string",
+      "role": "string",
+      "status": "string",
+      "stripeAccountId": "null",
+      "timeZone": "string",
+      "tokensValidAfter": "null",
+      "totalRating": "number",
+      "type": "null",
+      "unreadCount": "number",
+      "wallet": "number",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/user/:userId",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`user > PATCH /user/:userId as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "email": "string",
+      "fcmToken": "null",
+      "isDeleted": "boolean",
+      "isOnline": "boolean",
+      "name": "string",
+      "phone": "string",
+      "status": "string",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/user/:userId",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`user > PUT /user/:userId as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "avgRating": "number",
+      "countryCode": "string",
+      "customerId": "null",
+      "documents": [],
+      "email": "string",
+      "experience": "null",
+      "fcmToken": "null",
+      "gender": "string",
+      "isChangeEmailOtpVerified": "boolean",
+      "isChangePhoneOtpVerified": "boolean",
+      "isDeleted": "boolean",
+      "isKycVerified": "boolean",
+      "isLoginOTPVerified": "boolean",
+      "isOnline": "boolean",
+      "isProfileComplete": "boolean",
+      "isResetPasswordVerified": "boolean",
+      "isSignUpOtpVerified": "boolean",
+      "language": "string",
+      "lastOnlineAt": "null",
+      "location": {
+        "coordinates": [
+          "number",
+        ],
+        "type": "string",
+      },
+      "name": "string",
+      "phone": "string",
+      "profileImage": "null",
+      "registerWith": "string",
+      "role": "string",
+      "status": "string",
+      "stripeAccountId": "null",
+      "timeZone": "string",
+      "tokensValidAfter": "null",
+      "totalRating": "number",
+      "type": "null",
+    },
+    "message": "string",
+  },
+  "method": "PUT",
+  "path": "/user/:userId",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`user > PUT /user/:userId as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "avgRating": "number",
+      "countryCode": "string",
+      "customerId": "null",
+      "documents": [],
+      "email": "string",
+      "experience": "null",
+      "fcmToken": "null",
+      "gender": "string",
+      "isChangeEmailOtpVerified": "boolean",
+      "isChangePhoneOtpVerified": "boolean",
+      "isDeleted": "boolean",
+      "isKycVerified": "boolean",
+      "isLoginOTPVerified": "boolean",
+      "isOnline": "boolean",
+      "isProfileComplete": "boolean",
+      "isResetPasswordVerified": "boolean",
+      "isSignUpOtpVerified": "boolean",
+      "language": "string",
+      "lastOnlineAt": "null",
+      "location": {
+        "coordinates": [
+          "number",
+        ],
+        "type": "string",
+      },
+      "name": "string",
+      "phone": "string",
+      "profileImage": "null",
+      "registerWith": "string",
+      "role": "string",
+      "status": "string",
+      "stripeAccountId": "null",
+      "timeZone": "string",
+      "tokensValidAfter": "null",
+      "totalRating": "number",
+      "type": "null",
+    },
+    "message": "string",
+  },
+  "method": "PUT",
+  "path": "/user/:userId",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`user > PUT /user/:userId as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "avgRating": "number",
+      "countryCode": "string",
+      "customerId": "null",
+      "documents": [],
+      "email": "string",
+      "experience": "null",
+      "fcmToken": "null",
+      "gender": "string",
+      "isChangeEmailOtpVerified": "boolean",
+      "isChangePhoneOtpVerified": "boolean",
+      "isDeleted": "boolean",
+      "isKycVerified": "boolean",
+      "isLoginOTPVerified": "boolean",
+      "isOnline": "boolean",
+      "isProfileComplete": "boolean",
+      "isResetPasswordVerified": "boolean",
+      "isSignUpOtpVerified": "boolean",
+      "language": "string",
+      "lastOnlineAt": "null",
+      "location": {
+        "coordinates": [
+          "number",
+        ],
+        "type": "string",
+      },
+      "name": "string",
+      "phone": "string",
+      "profileImage": "null",
+      "registerWith": "string",
+      "role": "string",
+      "status": "string",
+      "stripeAccountId": "null",
+      "timeZone": "string",
+      "tokensValidAfter": "null",
+      "totalRating": "number",
+      "type": "null",
+    },
+    "message": "string",
+  },
+  "method": "PUT",
+  "path": "/user/:userId",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`user > PUT /user/change-email as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "accessToken": "string",
+      "refreshToken": "string",
+      "user": {
+        "email": "string",
+        "isProfileComplete": "boolean",
+        "name": "string",
+        "role": "string",
+        "status": "string",
+      },
+    },
+    "message": "string",
+  },
+  "method": "PUT",
+  "path": "/user/change-email",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`user > PUT /user/change-email as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "accessToken": "string",
+      "refreshToken": "string",
+      "user": {
+        "email": "string",
+        "isProfileComplete": "boolean",
+        "name": "string",
+        "role": "string",
+        "status": "string",
+      },
+    },
+    "message": "string",
+  },
+  "method": "PUT",
+  "path": "/user/change-email",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`user > PUT /user/change-email as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "accessToken": "string",
+      "refreshToken": "string",
+      "user": {
+        "email": "string",
+        "isProfileComplete": "boolean",
+        "name": "string",
+        "role": "string",
+        "status": "string",
+      },
+    },
+    "message": "string",
+  },
+  "method": "PUT",
+  "path": "/user/change-email",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`user > PUT /user/location as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "address": "string",
+      "avgRating": "number",
+      "countryCode": "string",
+      "createdAt": "isoDate",
+      "customerId": "null",
+      "documents": [],
+      "email": "string",
+      "experience": "null",
+      "expireAt": "isoDate",
+      "fcmToken": "null",
+      "isChangeEmailOtpVerified": "boolean",
+      "isChangePhoneOtpVerified": "boolean",
+      "isDeleted": "boolean",
+      "isKycVerified": "boolean",
+      "isLoginOTPVerified": "boolean",
+      "isOnline": "boolean",
+      "isProfileComplete": "boolean",
+      "isResetPasswordVerified": "boolean",
+      "isSignUpOtpVerified": "boolean",
+      "language": "string",
+      "lastOnlineAt": "null",
+      "location": {
+        "coordinates": [
+          "number",
+        ],
+        "type": "string",
+      },
+      "name": "string",
+      "phone": "string",
+      "profileImage": "null",
+      "registerWith": "string",
+      "role": "string",
+      "status": "string",
+      "stripeAccountId": "null",
+      "timeZone": "string",
+      "tokensValidAfter": "null",
+      "totalRating": "number",
+      "type": "null",
+      "updatedAt": "isoDate",
+      "wallet": "number",
+    },
+    "message": "string",
+  },
+  "method": "PUT",
+  "path": "/user/location",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`user > PUT /user/location as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "address": "string",
+      "avgRating": "number",
+      "countryCode": "string",
+      "createdAt": "isoDate",
+      "customerId": "null",
+      "documents": [],
+      "email": "string",
+      "experience": "null",
+      "expireAt": "isoDate",
+      "fcmToken": "null",
+      "isChangeEmailOtpVerified": "boolean",
+      "isChangePhoneOtpVerified": "boolean",
+      "isDeleted": "boolean",
+      "isKycVerified": "boolean",
+      "isLoginOTPVerified": "boolean",
+      "isOnline": "boolean",
+      "isProfileComplete": "boolean",
+      "isResetPasswordVerified": "boolean",
+      "isSignUpOtpVerified": "boolean",
+      "language": "string",
+      "lastOnlineAt": "null",
+      "location": {
+        "coordinates": [
+          "number",
+        ],
+        "type": "string",
+      },
+      "name": "string",
+      "phone": "string",
+      "profileImage": "null",
+      "registerWith": "string",
+      "role": "string",
+      "status": "string",
+      "stripeAccountId": "null",
+      "timeZone": "string",
+      "tokensValidAfter": "null",
+      "totalRating": "number",
+      "type": "null",
+      "updatedAt": "isoDate",
+      "wallet": "number",
+    },
+    "message": "string",
+  },
+  "method": "PUT",
+  "path": "/user/location",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`user > PUT /user/location as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "address": "string",
+      "avgRating": "number",
+      "countryCode": "string",
+      "createdAt": "isoDate",
+      "customerId": "null",
+      "documents": [],
+      "email": "string",
+      "experience": "null",
+      "expireAt": "isoDate",
+      "fcmToken": "null",
+      "isChangeEmailOtpVerified": "boolean",
+      "isChangePhoneOtpVerified": "boolean",
+      "isDeleted": "boolean",
+      "isKycVerified": "boolean",
+      "isLoginOTPVerified": "boolean",
+      "isOnline": "boolean",
+      "isProfileComplete": "boolean",
+      "isResetPasswordVerified": "boolean",
+      "isSignUpOtpVerified": "boolean",
+      "language": "string",
+      "lastOnlineAt": "null",
+      "location": {
+        "coordinates": [
+          "number",
+        ],
+        "type": "string",
+      },
+      "name": "string",
+      "phone": "string",
+      "profileImage": "null",
+      "registerWith": "string",
+      "role": "string",
+      "status": "string",
+      "stripeAccountId": "null",
+      "timeZone": "string",
+      "tokensValidAfter": "null",
+      "totalRating": "number",
+      "type": "null",
+      "updatedAt": "isoDate",
+      "wallet": "number",
+    },
+    "message": "string",
+  },
+  "method": "PUT",
+  "path": "/user/location",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`vehicle > DELETE /vehicles/:id as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/vehicles/:id",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`vehicle > GET /vehicles as anon 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/vehicles",
+  "role": "anon",
+  "status": 401,
+}
+`;
+
+exports[`vehicle > GET /vehicles as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "carPapers": [],
+        "createdAt": "isoDate",
+        "isDefault": "boolean",
+        "isDeleted": "boolean",
+        "name": "string",
+        "number": "string",
+        "seats": "number",
+        "updatedAt": "isoDate",
+        "userId": "objectId",
+        "year": "number",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/vehicles",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`vehicle > PATCH /vehicles/:id as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "carPapers": [],
+      "createdAt": "isoDate",
+      "isDefault": "boolean",
+      "isDeleted": "boolean",
+      "name": "string",
+      "number": "string",
+      "seats": "number",
+      "updatedAt": "isoDate",
+      "userId": "objectId",
+      "year": "number",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/vehicles/:id",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`vehicle > POST /vehicles as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "carPapers": [],
+      "createdAt": "isoDate",
+      "isDefault": "boolean",
+      "isDeleted": "boolean",
+      "name": "string",
+      "number": "string",
+      "seats": "number",
+      "updatedAt": "isoDate",
+      "userId": "objectId",
+      "year": "number",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/vehicles",
+  "role": "provider",
+  "status": 201,
+}
+`;
+
+exports[`vehicle > POST /vehicles/multiple as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "carPapers": [],
+        "createdAt": "isoDate",
+        "isDefault": "boolean",
+        "isDeleted": "boolean",
+        "name": "string",
+        "number": "string",
+        "seats": "number",
+        "updatedAt": "isoDate",
+        "userId": "objectId",
+        "year": "number",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/vehicles/multiple",
+  "role": "provider",
+  "status": 201,
+}
+`;
+
+exports[`vehicle > PUT /vehicles/:id as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "carPapers": [],
+      "createdAt": "isoDate",
+      "isDefault": "boolean",
+      "isDeleted": "boolean",
+      "name": "string",
+      "number": "string",
+      "seats": "number",
+      "updatedAt": "isoDate",
+      "userId": "objectId",
+      "year": "number",
+    },
+    "message": "string",
+  },
+  "method": "PUT",
+  "path": "/vehicles/:id",
+  "role": "provider",
+  "status": 200,
+}
+`;

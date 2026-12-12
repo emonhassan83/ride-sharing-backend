@@ -1,0 +1,628 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`connection contract > connect with an active ride: ride:state and ride room rejoin (rider and driver) > connect-active-ride 1`] = `
+{
+  "driver": {
+    "afterRoomEmit": [
+      {
+        "event": "probe:ride",
+        "shape": {
+          "ping": "number",
+        },
+      },
+    ],
+    "onConnect": [
+      {
+        "event": "driver:status",
+        "shape": {
+          "isOnline": "boolean",
+        },
+      },
+      {
+        "event": "ride:state",
+        "shape": {
+          "reason": "string",
+          "ride": {
+            "_id": "objectId",
+            "bookedSeats": "number",
+            "createdAt": "isoDate",
+            "currentSurchargePercent": "number",
+            "departureAt": "isoDate",
+            "departureDate": "string",
+            "departureTime": "string",
+            "destination": {
+              "address": "string",
+              "coordinates": [
+                "number",
+              ],
+            },
+            "driverEarningAmount": "number",
+            "driverEarningCredited": "boolean",
+            "driverGrossAmount": "number",
+            "driverId": {
+              "_id": "objectId",
+              "email": "string",
+              "name": "string",
+              "phone": "string",
+              "profileImage": "null",
+              "type": "null",
+            },
+            "driverPlatformFeeAmount": "number",
+            "driverVatAmount": "number",
+            "femalePassengers": "number",
+            "id": "string",
+            "invoiceOverview": {
+              "destination": {
+                "address": "string",
+                "coordinates": [
+                  "number",
+                ],
+              },
+              "driver": {
+                "_id": "objectId",
+                "email": "string",
+                "invoiceProfile": "null",
+                "name": "string",
+                "phone": "string",
+                "profileImage": "null",
+                "type": "null",
+              },
+              "payments": [],
+              "pickup": {
+                "address": "string",
+                "coordinates": [
+                  "number",
+                ],
+              },
+              "rideDate": "string",
+              "rideId": "objectId",
+              "rideReference": "string",
+              "rideStatus": "string",
+              "rideTime": "string",
+              "rideType": "string",
+              "seller": {
+                "accountHolderName": "string",
+                "addressLine1": "string",
+                "addressLine2": "string",
+                "bankName": "string",
+                "companyName": "string",
+                "iban": "string",
+                "regCode": "string",
+                "swiftBic": "string",
+                "vatNumber": "string",
+              },
+              "totals": {
+                "driverEarning": "number",
+                "driverGrossAmount": "number",
+                "driverPlatformFeeAmount": "number",
+                "driverVatAmount": "number",
+                "passengerMarkupAmount": "number",
+                "platformFeeAmount": "number",
+                "platformReceived": "number",
+                "vatAmount": "number",
+              },
+            },
+            "malePassengers": "number",
+            "passengers": [
+              {
+                "_id": "objectId",
+                "arrivedNotified": "boolean",
+                "booking": {
+                  "amountPaid": "number",
+                  "id": "objectId",
+                  "paymentStatus": "string",
+                  "refundAmount": "number",
+                  "shortId": "string",
+                  "status": "string",
+                  "totalFare": "number",
+                  "transactionId": "null",
+                },
+                "bookingId": "objectId",
+                "bookingShortId": "string",
+                "bookingStatus": "string",
+                "cancellationFeeAmount": "number",
+                "chargeApplies": "boolean",
+                "createdAt": "isoDate",
+                "departureAt": "isoDate",
+                "departureDate": "string",
+                "departureTime": "string",
+                "destination": {
+                  "address": "string",
+                  "coordinates": [
+                    "number",
+                  ],
+                },
+                "estimatedDistanceKm": "number",
+                "estimatedDurationMinutes": "number",
+                "estimatedFare": "number",
+                "fareBreakdown": {
+                  "actualFare": "number",
+                  "baseFare": "number",
+                  "estimatedFare": "number",
+                  "fareBeforeFees": "number",
+                  "fivePassengerExtraCharge": "number",
+                  "fivePassengerExtraChargePercentage": "number",
+                  "holidaySurcharge": "number",
+                  "initialCharge": "number",
+                  "luggageCharge": "number",
+                  "minimumFareAdjustment": "number",
+                  "minimumFareApplied": "boolean",
+                  "netBeforeVat": "number",
+                  "passengerCountExtra": "number",
+                  "perKmCharge": "number",
+                  "platformCommission": "number",
+                  "platformCommissionAmount": "number",
+                  "platformCommissionPercent": "number",
+                  "platformCommissionPercentage": "number",
+                  "platformVatPercent": "number",
+                  "sixPassengerExtraCharge": "number",
+                  "sixPassengerExtraChargePercentage": "number",
+                  "splitRideMatchedSurchargeAmount": "number",
+                  "splitRideMatchedSurchargePercent": "number",
+                  "splitSurchargeAmount": "number",
+                  "splitSurchargePercent": "number",
+                  "totalFare": "number",
+                  "totalKmCharge": "number",
+                  "vat": "number",
+                  "vatAmount": "number",
+                  "vatIncluded": "boolean",
+                  "vatPercentage": "number",
+                  "waitingCharge": "number",
+                },
+                "fareType": "string",
+                "femalePassengers": "number",
+                "fivePassengerCharge": "number",
+                "holidayTripCharge": "number",
+                "initialCharge": "number",
+                "isDeleted": "boolean",
+                "isNoShow": "boolean",
+                "isStartOtpVerified": "boolean",
+                "largeSuitcase": "number",
+                "luggageCharge": "number",
+                "luggageCounts": "number",
+                "luggageNote": "string",
+                "malePassengers": "number",
+                "paidAmount": "number",
+                "payment": "null",
+                "paymentStatus": "string",
+                "perKmCharge": "number",
+                "pickup": {
+                  "address": "string",
+                  "coordinates": [
+                    "number",
+                  ],
+                },
+                "pickupDelaySeconds": "null",
+                "refundAmount": "number",
+                "refundedToWallet": "boolean",
+                "requestedSeats": "number",
+                "rideId": "objectId",
+                "sixPassengerCharge": "number",
+                "smallSuitcase": "number",
+                "status": "string",
+                "surchargeAmount": "number",
+                "surchargePercent": "number",
+                "totalFare": "number",
+                "totalKmCharge": "number",
+                "updatedAt": "isoDate",
+                "userId": {
+                  "_id": "objectId",
+                  "email": "string",
+                  "name": "string",
+                  "phone": "string",
+                  "profileImage": "null",
+                },
+                "vat": "number",
+                "waitFeeCharged": "boolean",
+                "waitThresholdExceeded": "boolean",
+                "waitingCharge": "number",
+                "waitingChargePaid": "boolean",
+                "waitingStartedAt": "null",
+              },
+            ],
+            "pickup": {
+              "address": "string",
+              "coordinates": [
+                "number",
+              ],
+            },
+            "platformCommissionAmount": "number",
+            "rideCreatedBy": {
+              "_id": "objectId",
+              "email": "string",
+              "name": "string",
+              "phone": "string",
+              "profileImage": "null",
+            },
+            "splitFareLocked": "boolean",
+            "status": "string",
+            "totalCollectedAmount": "number",
+            "totalSeats": "number",
+            "type": "string",
+          },
+          "rideId": "objectId",
+          "role": "string",
+          "serverTime": "isoDate",
+          "status": "string",
+        },
+      },
+    ],
+  },
+  "rider": {
+    "afterRoomEmit": [
+      {
+        "event": "probe:ride",
+        "shape": {
+          "ping": "number",
+        },
+      },
+    ],
+    "onConnect": [
+      {
+        "event": "ride:state",
+        "shape": {
+          "passengerId": "objectId",
+          "passengerStatus": "string",
+          "reason": "string",
+          "ride": {
+            "_id": "objectId",
+            "bookedSeats": "number",
+            "createdAt": "isoDate",
+            "currentSurchargePercent": "number",
+            "departureAt": "isoDate",
+            "departureDate": "string",
+            "departureTime": "string",
+            "destination": {
+              "address": "string",
+              "coordinates": [
+                "number",
+              ],
+            },
+            "driverEarningAmount": "number",
+            "driverEarningCredited": "boolean",
+            "driverGrossAmount": "number",
+            "driverId": {
+              "_id": "objectId",
+              "email": "string",
+              "name": "string",
+              "phone": "string",
+              "profileImage": "null",
+              "type": "null",
+            },
+            "driverPlatformFeeAmount": "number",
+            "driverVatAmount": "number",
+            "femalePassengers": "number",
+            "id": "string",
+            "invoiceOverview": {
+              "destination": {
+                "address": "string",
+                "coordinates": [
+                  "number",
+                ],
+              },
+              "driver": {
+                "_id": "objectId",
+                "email": "string",
+                "invoiceProfile": "null",
+                "name": "string",
+                "phone": "string",
+                "profileImage": "null",
+                "type": "null",
+              },
+              "payments": [],
+              "pickup": {
+                "address": "string",
+                "coordinates": [
+                  "number",
+                ],
+              },
+              "rideDate": "string",
+              "rideId": "objectId",
+              "rideReference": "string",
+              "rideStatus": "string",
+              "rideTime": "string",
+              "rideType": "string",
+              "seller": {
+                "accountHolderName": "string",
+                "addressLine1": "string",
+                "addressLine2": "string",
+                "bankName": "string",
+                "companyName": "string",
+                "iban": "string",
+                "regCode": "string",
+                "swiftBic": "string",
+                "vatNumber": "string",
+              },
+              "totals": {
+                "driverEarning": "number",
+                "driverGrossAmount": "number",
+                "driverPlatformFeeAmount": "number",
+                "driverVatAmount": "number",
+                "passengerMarkupAmount": "number",
+                "platformFeeAmount": "number",
+                "platformReceived": "number",
+                "vatAmount": "number",
+              },
+            },
+            "malePassengers": "number",
+            "passengers": [
+              {
+                "_id": "objectId",
+                "arrivedNotified": "boolean",
+                "booking": {
+                  "amountPaid": "number",
+                  "id": "objectId",
+                  "paymentStatus": "string",
+                  "refundAmount": "number",
+                  "shortId": "string",
+                  "status": "string",
+                  "totalFare": "number",
+                  "transactionId": "null",
+                },
+                "bookingId": "objectId",
+                "bookingShortId": "string",
+                "bookingStatus": "string",
+                "cancellationFeeAmount": "number",
+                "chargeApplies": "boolean",
+                "createdAt": "isoDate",
+                "departureAt": "isoDate",
+                "departureDate": "string",
+                "departureTime": "string",
+                "destination": {
+                  "address": "string",
+                  "coordinates": [
+                    "number",
+                  ],
+                },
+                "estimatedDistanceKm": "number",
+                "estimatedDurationMinutes": "number",
+                "estimatedFare": "number",
+                "fareBreakdown": {
+                  "actualFare": "number",
+                  "baseFare": "number",
+                  "estimatedFare": "number",
+                  "fareBeforeFees": "number",
+                  "fivePassengerExtraCharge": "number",
+                  "fivePassengerExtraChargePercentage": "number",
+                  "holidaySurcharge": "number",
+                  "initialCharge": "number",
+                  "luggageCharge": "number",
+                  "minimumFareAdjustment": "number",
+                  "minimumFareApplied": "boolean",
+                  "netBeforeVat": "number",
+                  "passengerCountExtra": "number",
+                  "perKmCharge": "number",
+                  "platformCommission": "number",
+                  "platformCommissionAmount": "number",
+                  "platformCommissionPercent": "number",
+                  "platformCommissionPercentage": "number",
+                  "platformVatPercent": "number",
+                  "sixPassengerExtraCharge": "number",
+                  "sixPassengerExtraChargePercentage": "number",
+                  "splitRideMatchedSurchargeAmount": "number",
+                  "splitRideMatchedSurchargePercent": "number",
+                  "splitSurchargeAmount": "number",
+                  "splitSurchargePercent": "number",
+                  "totalFare": "number",
+                  "totalKmCharge": "number",
+                  "vat": "number",
+                  "vatAmount": "number",
+                  "vatIncluded": "boolean",
+                  "vatPercentage": "number",
+                  "waitingCharge": "number",
+                },
+                "fareType": "string",
+                "femalePassengers": "number",
+                "fivePassengerCharge": "number",
+                "holidayTripCharge": "number",
+                "initialCharge": "number",
+                "isDeleted": "boolean",
+                "isNoShow": "boolean",
+                "isStartOtpVerified": "boolean",
+                "largeSuitcase": "number",
+                "luggageCharge": "number",
+                "luggageCounts": "number",
+                "luggageNote": "string",
+                "malePassengers": "number",
+                "paidAmount": "number",
+                "payment": "null",
+                "paymentStatus": "string",
+                "perKmCharge": "number",
+                "pickup": {
+                  "address": "string",
+                  "coordinates": [
+                    "number",
+                  ],
+                },
+                "pickupDelaySeconds": "null",
+                "refundAmount": "number",
+                "refundedToWallet": "boolean",
+                "requestedSeats": "number",
+                "rideId": "objectId",
+                "sixPassengerCharge": "number",
+                "smallSuitcase": "number",
+                "status": "string",
+                "surchargeAmount": "number",
+                "surchargePercent": "number",
+                "totalFare": "number",
+                "totalKmCharge": "number",
+                "updatedAt": "isoDate",
+                "userId": {
+                  "_id": "objectId",
+                  "email": "string",
+                  "name": "string",
+                  "phone": "string",
+                  "profileImage": "null",
+                },
+                "vat": "number",
+                "waitFeeCharged": "boolean",
+                "waitThresholdExceeded": "boolean",
+                "waitingCharge": "number",
+                "waitingChargePaid": "boolean",
+                "waitingStartedAt": "null",
+              },
+            ],
+            "pickup": {
+              "address": "string",
+              "coordinates": [
+                "number",
+              ],
+            },
+            "platformCommissionAmount": "number",
+            "rideCreatedBy": {
+              "_id": "objectId",
+              "email": "string",
+              "name": "string",
+              "phone": "string",
+              "profileImage": "null",
+            },
+            "splitFareLocked": "boolean",
+            "status": "string",
+            "totalCollectedAmount": "number",
+            "totalSeats": "number",
+            "type": "string",
+          },
+          "rideId": "objectId",
+          "role": "string",
+          "serverTime": "isoDate",
+          "status": "string",
+        },
+      },
+    ],
+  },
+}
+`;
+
+exports[`connection contract > driver disconnects mid-ride: what the rider receives > driver-disconnect-mid-ride 1`] = `
+{
+  "reconnectingFlagSet": true,
+  "rider": [
+    {
+      "event": "ride:driver-disconnected",
+      "shape": {
+        "message": "string",
+        "reassigning": "boolean",
+        "rideId": "objectId",
+        "timestamp": "number",
+      },
+    },
+  ],
+}
+`;
+
+exports[`connection contract > driver go-online / go-offline acks and events > go-online-offline 1`] = `
+{
+  "offline": {
+    "ack": {
+      "message": "string",
+      "success": "boolean",
+    },
+    "events": [],
+  },
+  "online": {
+    "ack": {
+      "data": {
+        "availableSeats": "number",
+        "isOnline": "boolean",
+        "rating": "number",
+      },
+      "message": "string",
+      "success": "boolean",
+    },
+    "events": [
+      {
+        "event": "driver:status",
+        "shape": {
+          "isOnline": "boolean",
+        },
+      },
+      {
+        "event": "ride:pending-requests",
+        "shape": {
+          "count": "number",
+          "requests": [],
+        },
+      },
+    ],
+  },
+}
+`;
+
+exports[`connection contract > rejected handshakes > rejected-handshakes 1`] = `
+{
+  "badToken": {
+    "connected": false,
+    "error": "Invalid token!",
+    "events": [],
+  },
+  "blocked": {
+    "connected": false,
+    "error": "Your account has been blocked. Please contact support.",
+    "events": [],
+  },
+  "deletedUser": {
+    "connected": true,
+    "error": null,
+    "events": [],
+  },
+  "noToken": {
+    "connected": false,
+    "error": "you are not authorized!",
+    "events": [],
+  },
+  "tokenBeforeTokensValidAfter": {
+    "connected": false,
+    "error": "Your session has ended. Please log in again.",
+    "events": [],
+  },
+}
+`;
+
+exports[`connection contract > rider and driver connect with no active ride > connect-no-ride 1`] = `
+{
+  "driver": [
+    {
+      "event": "driver:status",
+      "shape": {
+        "isOnline": "boolean",
+      },
+    },
+  ],
+  "rider": [],
+}
+`;
+
+exports[`connection contract > second device: both get user-room emit; after one disconnects the other still does > second-device 1`] = `
+{
+  "afterOneDisconnects": {
+    "a": [],
+    "aClosed": true,
+    "b": [
+      {
+        "event": "probe:user",
+        "shape": {
+          "n": "number",
+        },
+      },
+    ],
+  },
+  "bothConnected": {
+    "a": [
+      {
+        "event": "probe:user",
+        "shape": {
+          "n": "number",
+        },
+      },
+    ],
+    "b": [
+      {
+        "event": "probe:user",
+        "shape": {
+          "n": "number",
+        },
+      },
+    ],
+  },
+}
+`;

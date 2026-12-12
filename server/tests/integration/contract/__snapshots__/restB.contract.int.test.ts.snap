@@ -1,0 +1,4816 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`booking > GET /bookings as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "amountPaid": "number",
+        "bookingStatus": "string",
+        "createdAt": "isoDate",
+        "driverId": {
+          "_id": "objectId",
+          "name": "string",
+        },
+        "id": "string",
+        "passengerId": {
+          "_id": "objectId",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "largeSuitcase": "number",
+          "luggageCounts": "number",
+          "luggageNote": "string",
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "requestedSeats": "number",
+          "smallSuitcase": "number",
+        },
+        "paymentStatus": "string",
+        "rideId": {
+          "_id": "objectId",
+          "type": "string",
+        },
+        "totalFare": "number",
+        "updatedAt": "isoDate",
+        "userId": {
+          "_id": "objectId",
+          "name": "string",
+        },
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/bookings",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`booking > GET /bookings/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "amountPaid": "number",
+      "bookingStatus": "string",
+      "createdAt": "isoDate",
+      "driverId": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+      },
+      "id": "string",
+      "passengerId": {
+        "_id": "objectId",
+        "departureDate": "string",
+        "departureTime": "string",
+        "destination": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "estimatedDistanceKm": "number",
+        "estimatedFare": "number",
+        "fareType": "string",
+        "holidayTripCharge": "number",
+        "initialCharge": "number",
+        "largeSuitcase": "number",
+        "luggageCharge": "number",
+        "luggageCounts": "number",
+        "luggageNote": "string",
+        "perKmCharge": "number",
+        "pickup": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "requestedSeats": "number",
+        "smallSuitcase": "number",
+        "totalKmCharge": "number",
+        "vat": "number",
+      },
+      "paymentStatus": "string",
+      "rideId": {
+        "_id": "objectId",
+        "type": "string",
+      },
+      "totalFare": "number",
+      "updatedAt": "isoDate",
+      "userId": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+      },
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/bookings/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`booking > GET /bookings/:id as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "amountPaid": "number",
+      "bookingStatus": "string",
+      "createdAt": "isoDate",
+      "driverId": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+      },
+      "id": "string",
+      "passengerId": {
+        "_id": "objectId",
+        "departureDate": "string",
+        "departureTime": "string",
+        "destination": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "estimatedDistanceKm": "number",
+        "estimatedFare": "number",
+        "fareType": "string",
+        "holidayTripCharge": "number",
+        "initialCharge": "number",
+        "largeSuitcase": "number",
+        "luggageCharge": "number",
+        "luggageCounts": "number",
+        "luggageNote": "string",
+        "perKmCharge": "number",
+        "pickup": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "requestedSeats": "number",
+        "smallSuitcase": "number",
+        "totalKmCharge": "number",
+        "vat": "number",
+      },
+      "paymentStatus": "string",
+      "rideId": {
+        "_id": "objectId",
+        "type": "string",
+      },
+      "totalFare": "number",
+      "updatedAt": "isoDate",
+      "userId": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+      },
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/bookings/:id",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`booking > GET /bookings/:id as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "amountPaid": "number",
+      "bookingStatus": "string",
+      "createdAt": "isoDate",
+      "driverId": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+      },
+      "id": "string",
+      "passengerId": {
+        "_id": "objectId",
+        "departureDate": "string",
+        "departureTime": "string",
+        "destination": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "estimatedDistanceKm": "number",
+        "estimatedFare": "number",
+        "fareType": "string",
+        "holidayTripCharge": "number",
+        "initialCharge": "number",
+        "largeSuitcase": "number",
+        "luggageCharge": "number",
+        "luggageCounts": "number",
+        "luggageNote": "string",
+        "perKmCharge": "number",
+        "pickup": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "requestedSeats": "number",
+        "smallSuitcase": "number",
+        "totalKmCharge": "number",
+        "vat": "number",
+      },
+      "paymentStatus": "string",
+      "rideId": {
+        "_id": "objectId",
+        "type": "string",
+      },
+      "totalFare": "number",
+      "updatedAt": "isoDate",
+      "userId": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+      },
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/bookings/:id",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`booking > GET /bookings/my-bookings as none [unauthenticated] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/bookings/my-bookings",
+  "role": "none",
+  "status": 401,
+}
+`;
+
+exports[`booking > GET /bookings/my-bookings as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "amountPaid": "number",
+        "bookingStatus": "string",
+        "createdAt": "isoDate",
+        "driverId": {
+          "_id": "objectId",
+          "name": "string",
+        },
+        "id": "string",
+        "passengerId": "null",
+        "paymentStatus": "string",
+        "rideId": "null",
+        "totalFare": "number",
+        "updatedAt": "isoDate",
+        "userId": {
+          "_id": "objectId",
+          "name": "string",
+        },
+      },
+      {
+        "_id": "objectId",
+        "amountPaid": "number",
+        "bookingStatus": "string",
+        "createdAt": "isoDate",
+        "driverId": {
+          "_id": "objectId",
+          "name": "string",
+        },
+        "id": "string",
+        "passengerId": {
+          "_id": "objectId",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "requestedSeats": "number",
+        },
+        "paymentStatus": "string",
+        "rideId": {
+          "_id": "objectId",
+          "type": "string",
+        },
+        "totalFare": "number",
+        "updatedAt": "isoDate",
+        "userId": {
+          "_id": "objectId",
+          "name": "string",
+        },
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/bookings/my-bookings",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`booking > GET /bookings/my-bookings as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "amountPaid": "number",
+        "bookingStatus": "string",
+        "createdAt": "isoDate",
+        "driverId": {
+          "_id": "objectId",
+          "name": "string",
+        },
+        "id": "string",
+        "passengerId": "null",
+        "paymentStatus": "string",
+        "rideId": "null",
+        "totalFare": "number",
+        "updatedAt": "isoDate",
+        "userId": {
+          "_id": "objectId",
+          "name": "string",
+        },
+      },
+      {
+        "_id": "objectId",
+        "amountPaid": "number",
+        "bookingStatus": "string",
+        "createdAt": "isoDate",
+        "driverId": {
+          "_id": "objectId",
+          "name": "string",
+        },
+        "id": "string",
+        "passengerId": {
+          "_id": "objectId",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "requestedSeats": "number",
+        },
+        "paymentStatus": "string",
+        "rideId": {
+          "_id": "objectId",
+          "type": "string",
+        },
+        "totalFare": "number",
+        "updatedAt": "isoDate",
+        "userId": {
+          "_id": "objectId",
+          "name": "string",
+        },
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/bookings/my-bookings",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`booking > PATCH /bookings/status/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "amountPaid": "number",
+      "bookingStatus": "string",
+      "createdAt": "isoDate",
+      "driverId": "objectId",
+      "id": "string",
+      "passengerId": "objectId",
+      "paymentStatus": "string",
+      "rideId": "objectId",
+      "totalFare": "number",
+      "updatedAt": "isoDate",
+      "userId": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/bookings/status/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`booking > PATCH /bookings/status/:id as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "amountPaid": "number",
+      "bookingStatus": "string",
+      "createdAt": "isoDate",
+      "driverId": "objectId",
+      "id": "string",
+      "passengerId": "objectId",
+      "paymentStatus": "string",
+      "rideId": "objectId",
+      "totalFare": "number",
+      "updatedAt": "isoDate",
+      "userId": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/bookings/status/:id",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`card > DELETE /cards/:cardId as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "message": "string",
+      "success": "boolean",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/cards/:cardId",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`card > GET /cards/list as none [unauthenticated] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/cards/list",
+  "role": "none",
+  "status": 401,
+}
+`;
+
+exports[`card > GET /cards/list as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "brand": "string",
+        "country": "string",
+        "expMonth": "number",
+        "expYear": "number",
+        "funding": "string",
+        "id": "string",
+        "isDefault": "boolean",
+        "last4": "string",
+        "type": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/cards/list",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`card > POST /cards as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "message": "string",
+      "success": "boolean",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/cards",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`card > POST /cards/set-default as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "message": "string",
+      "success": "boolean",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/cards/set-default",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`chat > DELETE /chats/:id as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "booking": "objectId",
+      "createdAt": "isoDate",
+      "participants": [
+        "objectId",
+      ],
+      "status": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/chats/:id",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`chat > DELETE /chats/:id as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "booking": "objectId",
+      "createdAt": "isoDate",
+      "participants": [
+        "objectId",
+      ],
+      "status": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/chats/:id",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`chat > GET /chats/:id as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "booking": "objectId",
+      "createdAt": "isoDate",
+      "participants": [
+        {
+          "_id": "objectId",
+          "email": "string",
+          "name": "string",
+          "phone": "string",
+          "profileImage": "null",
+        },
+      ],
+      "status": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/chats/:id",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`chat > GET /chats/:id as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "booking": "objectId",
+      "createdAt": "isoDate",
+      "participants": [
+        {
+          "_id": "objectId",
+          "email": "string",
+          "name": "string",
+          "phone": "string",
+          "profileImage": "null",
+        },
+      ],
+      "status": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/chats/:id",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`chat > GET /chats/booking/:bookingId as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "booking": "objectId",
+      "createdAt": "isoDate",
+      "participants": [
+        {
+          "_id": "objectId",
+          "email": "string",
+          "name": "string",
+          "phone": "string",
+          "profileImage": "null",
+        },
+      ],
+      "status": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/chats/booking/:bookingId",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`chat > GET /chats/booking/:bookingId as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "booking": "objectId",
+      "createdAt": "isoDate",
+      "participants": [
+        {
+          "_id": "objectId",
+          "email": "string",
+          "name": "string",
+          "phone": "string",
+          "profileImage": "null",
+        },
+      ],
+      "status": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/chats/booking/:bookingId",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`chat > GET /chats/my-chat-list as none [unauthenticated] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/chats/my-chat-list",
+  "role": "none",
+  "status": 401,
+}
+`;
+
+exports[`chat > GET /chats/my-chat-list as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "chat": {
+          "_id": "objectId",
+          "booking": {
+            "_id": "objectId",
+            "id": "string",
+          },
+          "participants": [
+            {
+              "_id": "objectId",
+              "name": "string",
+              "profileImage": "null",
+            },
+          ],
+          "status": "string",
+        },
+        "lastMessage": "null",
+        "unreadMessageCount": "number",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/chats/my-chat-list",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`chat > GET /chats/my-chat-list as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "chat": {
+          "_id": "objectId",
+          "booking": {
+            "_id": "objectId",
+            "id": "string",
+          },
+          "participants": [
+            {
+              "_id": "objectId",
+              "name": "string",
+              "profileImage": "null",
+            },
+          ],
+          "status": "string",
+        },
+        "lastMessage": "null",
+        "unreadMessageCount": "number",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/chats/my-chat-list",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`chat > POST /chats as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "booking": "objectId",
+      "createdAt": "isoDate",
+      "participants": [
+        "objectId",
+      ],
+      "status": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/chats",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`chat > POST /chats as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "booking": "objectId",
+      "createdAt": "isoDate",
+      "participants": [
+        "objectId",
+      ],
+      "status": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/chats",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`chat > PUT /chats/:id as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "booking": "objectId",
+      "createdAt": "isoDate",
+      "participants": [
+        "objectId",
+      ],
+      "status": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "PUT",
+  "path": "/chats/:id",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`chat > PUT /chats/:id as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "booking": "objectId",
+      "createdAt": "isoDate",
+      "participants": [
+        "objectId",
+      ],
+      "status": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "PUT",
+  "path": "/chats/:id",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`locationHistory > GET /location-histories/driver/:driverId as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "__v": "number",
+        "_id": "objectId",
+        "averageSpeed": "number",
+        "createdAt": "isoDate",
+        "driverId": "objectId",
+        "endTime": "isoDate",
+        "locations": [
+          {
+            "_id": "objectId",
+            "event": "string",
+            "heading": "number",
+            "lat": "number",
+            "lng": "number",
+            "speed": "number",
+            "timestamp": "isoDate",
+          },
+        ],
+        "maxSpeed": "number",
+        "passengerIds": [
+          "objectId",
+        ],
+        "rideId": "objectId",
+        "startTime": "isoDate",
+        "totalDistance": "number",
+        "totalDuration": "number",
+        "updatedAt": "isoDate",
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/location-histories/driver/:driverId",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`locationHistory > GET /location-histories/ride/:rideId as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/location-histories/ride/:rideId",
+  "role": "admin",
+  "status": 500,
+}
+`;
+
+exports[`locationHistory > GET /location-histories/ride/:rideId as none [unauthenticated] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/location-histories/ride/:rideId",
+  "role": "none",
+  "status": 401,
+}
+`;
+
+exports[`locationHistory > GET /location-histories/ride/:rideId as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/location-histories/ride/:rideId",
+  "role": "provider",
+  "status": 500,
+}
+`;
+
+exports[`locationHistory > GET /location-histories/ride/:rideId as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/location-histories/ride/:rideId",
+  "role": "user",
+  "status": 500,
+}
+`;
+
+exports[`messages > DELETE /message/:id as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "chat": "objectId",
+      "createdAt": "isoDate",
+      "imageUrl": [],
+      "isEdited": "boolean",
+      "receiver": "objectId",
+      "seen": "boolean",
+      "sender": "objectId",
+      "text": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/message/:id",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`messages > DELETE /message/:id as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "chat": "objectId",
+      "createdAt": "isoDate",
+      "imageUrl": [],
+      "isEdited": "boolean",
+      "receiver": "objectId",
+      "seen": "boolean",
+      "sender": "objectId",
+      "text": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/message/:id",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`messages > DELETE /message/chat/:chatId as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "acknowledged": "boolean",
+      "deletedCount": "number",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/message/chat/:chatId",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`messages > DELETE /message/chat/:chatId as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "acknowledged": "boolean",
+      "deletedCount": "number",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/message/chat/:chatId",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`messages > GET /message/:id as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "chat": "objectId",
+      "createdAt": "isoDate",
+      "imageUrl": [],
+      "isEdited": "boolean",
+      "receiver": "objectId",
+      "seen": "boolean",
+      "sender": {
+        "_id": "objectId",
+        "name": "string",
+        "profileImage": "null",
+      },
+      "text": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/message/:id",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`messages > GET /message/:id as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "chat": "objectId",
+      "createdAt": "isoDate",
+      "imageUrl": [],
+      "isEdited": "boolean",
+      "receiver": "objectId",
+      "seen": "boolean",
+      "sender": {
+        "_id": "objectId",
+        "name": "string",
+        "profileImage": "null",
+      },
+      "text": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/message/:id",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`messages > GET /message/my-messages/:chatId as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "createdAt": "isoDate",
+        "imageUrl": [],
+        "isEdited": "boolean",
+        "seen": "boolean",
+        "sender": "objectId",
+        "text": "string",
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/message/my-messages/:chatId",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`messages > GET /message/my-messages/:chatId as none [unauthenticated] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/message/my-messages/:chatId",
+  "role": "none",
+  "status": 401,
+}
+`;
+
+exports[`messages > GET /message/my-messages/:chatId as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "createdAt": "isoDate",
+        "imageUrl": [],
+        "isEdited": "boolean",
+        "seen": "boolean",
+        "sender": "objectId",
+        "text": "string",
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/message/my-messages/:chatId",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`messages > GET /message/my-messages/:chatId as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "createdAt": "isoDate",
+        "imageUrl": [],
+        "isEdited": "boolean",
+        "seen": "boolean",
+        "sender": "objectId",
+        "text": "string",
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/message/my-messages/:chatId",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`messages > PATCH /message/seen/:chatId as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "acknowledged": "boolean",
+      "matchedCount": "number",
+      "modifiedCount": "number",
+      "upsertedCount": "number",
+      "upsertedId": "null",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/message/seen/:chatId",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`messages > PATCH /message/seen/:chatId as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "acknowledged": "boolean",
+      "matchedCount": "number",
+      "modifiedCount": "number",
+      "upsertedCount": "number",
+      "upsertedId": "null",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/message/seen/:chatId",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`messages > POST /message/send-messages as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "chat": "objectId",
+      "createdAt": "isoDate",
+      "imageUrl": [],
+      "isEdited": "boolean",
+      "receiver": "objectId",
+      "seen": "boolean",
+      "sender": "objectId",
+      "text": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/message/send-messages",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`messages > POST /message/send-messages as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "chat": "objectId",
+      "createdAt": "isoDate",
+      "imageUrl": [],
+      "isEdited": "boolean",
+      "receiver": "objectId",
+      "seen": "boolean",
+      "sender": "objectId",
+      "text": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/message/send-messages",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`messages > PUT /message/:id as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "chat": "objectId",
+      "createdAt": "isoDate",
+      "imageUrl": [],
+      "isEdited": "boolean",
+      "receiver": "objectId",
+      "seen": "boolean",
+      "sender": "objectId",
+      "text": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "PUT",
+  "path": "/message/:id",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`messages > PUT /message/:id as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "chat": "objectId",
+      "createdAt": "isoDate",
+      "imageUrl": [],
+      "isEdited": "boolean",
+      "receiver": "objectId",
+      "seen": "boolean",
+      "sender": "objectId",
+      "text": "string",
+      "updatedAt": "isoDate",
+    },
+    "message": "string",
+  },
+  "method": "PUT",
+  "path": "/message/:id",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`passenger > GET /passenger/:id as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "arrivedNotified": "boolean",
+      "bookingId": "objectId",
+      "bookingShortId": "string",
+      "cancellationFeeAmount": "number",
+      "chargeApplies": "boolean",
+      "createdAt": "isoDate",
+      "departureAt": "isoDate",
+      "departureDate": "string",
+      "departureTime": "string",
+      "destination": {
+        "address": "string",
+        "coordinates": [
+          "number",
+        ],
+      },
+      "estimatedDistanceKm": "number",
+      "estimatedDurationMinutes": "number",
+      "estimatedFare": "number",
+      "fareType": "string",
+      "femalePassengers": "number",
+      "fivePassengerCharge": "number",
+      "holidayTripCharge": "number",
+      "initialCharge": "number",
+      "invoiceId": "string",
+      "isDeleted": "boolean",
+      "isNoShow": "boolean",
+      "isStartOtpVerified": "boolean",
+      "largeSuitcase": "number",
+      "luggageCharge": "number",
+      "luggageCounts": "number",
+      "luggageNote": "string",
+      "malePassengers": "number",
+      "paidAmount": "number",
+      "paymentStatus": "string",
+      "perKmCharge": "number",
+      "pickup": {
+        "address": "string",
+        "coordinates": [
+          "number",
+        ],
+      },
+      "pickupDelaySeconds": "null",
+      "refundAmount": "number",
+      "refundedToWallet": "boolean",
+      "requestedSeats": "number",
+      "rideId": {
+        "_id": "objectId",
+        "currentSurchargePercent": "number",
+        "departureDate": "string",
+        "departureTime": "string",
+        "destination": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "driverId": {
+          "_id": "objectId",
+          "email": "string",
+          "name": "string",
+          "phone": "string",
+          "profileImage": "null",
+          "vatNumber": "null",
+        },
+        "pickup": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "type": "string",
+      },
+      "sixPassengerCharge": "number",
+      "smallSuitcase": "number",
+      "status": "string",
+      "surchargeAmount": "number",
+      "surchargePercent": "number",
+      "totalFare": "number",
+      "totalKmCharge": "number",
+      "tripFee": "number",
+      "updatedAt": "isoDate",
+      "userId": {
+        "_id": "objectId",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+      },
+      "vat": "number",
+      "vatAmount": "number",
+      "vatIncluded": "boolean",
+      "vatPercentage": "number",
+      "waitFeeCharged": "boolean",
+      "waitThresholdExceeded": "boolean",
+      "waitingCharge": "number",
+      "waitingChargePaid": "boolean",
+      "waitingStartedAt": "null",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/passenger/:id",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`passenger > GET /passenger/:id as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "arrivedNotified": "boolean",
+      "bookingId": "objectId",
+      "bookingShortId": "string",
+      "cancellationFeeAmount": "number",
+      "chargeApplies": "boolean",
+      "createdAt": "isoDate",
+      "departureAt": "isoDate",
+      "departureDate": "string",
+      "departureTime": "string",
+      "destination": {
+        "address": "string",
+        "coordinates": [
+          "number",
+        ],
+      },
+      "estimatedDistanceKm": "number",
+      "estimatedDurationMinutes": "number",
+      "estimatedFare": "number",
+      "fareType": "string",
+      "femalePassengers": "number",
+      "fivePassengerCharge": "number",
+      "holidayTripCharge": "number",
+      "initialCharge": "number",
+      "invoiceId": "string",
+      "isDeleted": "boolean",
+      "isNoShow": "boolean",
+      "isStartOtpVerified": "boolean",
+      "largeSuitcase": "number",
+      "luggageCharge": "number",
+      "luggageCounts": "number",
+      "luggageNote": "string",
+      "malePassengers": "number",
+      "paidAmount": "number",
+      "paymentStatus": "string",
+      "perKmCharge": "number",
+      "pickup": {
+        "address": "string",
+        "coordinates": [
+          "number",
+        ],
+      },
+      "pickupDelaySeconds": "null",
+      "refundAmount": "number",
+      "refundedToWallet": "boolean",
+      "requestedSeats": "number",
+      "rideId": {
+        "_id": "objectId",
+        "currentSurchargePercent": "number",
+        "departureDate": "string",
+        "departureTime": "string",
+        "destination": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "driverId": {
+          "_id": "objectId",
+          "email": "string",
+          "name": "string",
+          "phone": "string",
+          "profileImage": "null",
+          "vatNumber": "null",
+        },
+        "pickup": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "type": "string",
+      },
+      "sixPassengerCharge": "number",
+      "smallSuitcase": "number",
+      "status": "string",
+      "surchargeAmount": "number",
+      "surchargePercent": "number",
+      "totalFare": "number",
+      "totalKmCharge": "number",
+      "tripFee": "number",
+      "updatedAt": "isoDate",
+      "userId": {
+        "_id": "objectId",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+      },
+      "vat": "number",
+      "vatAmount": "number",
+      "vatIncluded": "boolean",
+      "vatPercentage": "number",
+      "waitFeeCharged": "boolean",
+      "waitThresholdExceeded": "boolean",
+      "waitingCharge": "number",
+      "waitingChargePaid": "boolean",
+      "waitingStartedAt": "null",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/passenger/:id",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`passenger > GET /passenger/ride/:rideId as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "chargeApplies": "boolean",
+        "createdAt": "isoDate",
+        "departureDate": "string",
+        "departureTime": "string",
+        "destination": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "estimatedFare": "number",
+        "largeSuitcase": "number",
+        "luggageCounts": "number",
+        "luggageNote": "string",
+        "pickup": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "requestedSeats": "number",
+        "rideId": {
+          "_id": "objectId",
+          "driverId": {
+            "_id": "objectId",
+            "email": "string",
+            "name": "string",
+            "phone": "string",
+            "profileImage": "null",
+          },
+        },
+        "smallSuitcase": "number",
+        "status": "string",
+        "userId": {
+          "_id": "objectId",
+          "name": "string",
+          "phone": "string",
+          "profileImage": "null",
+        },
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/passenger/ride/:rideId",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`passenger > GET /passenger/ride/:rideId as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "chargeApplies": "boolean",
+        "createdAt": "isoDate",
+        "departureDate": "string",
+        "departureTime": "string",
+        "destination": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "estimatedFare": "number",
+        "largeSuitcase": "number",
+        "luggageCounts": "number",
+        "luggageNote": "string",
+        "pickup": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "requestedSeats": "number",
+        "rideId": {
+          "_id": "objectId",
+          "driverId": {
+            "_id": "objectId",
+            "email": "string",
+            "name": "string",
+            "phone": "string",
+            "profileImage": "null",
+          },
+        },
+        "smallSuitcase": "number",
+        "status": "string",
+        "userId": {
+          "_id": "objectId",
+          "name": "string",
+          "phone": "string",
+          "profileImage": "null",
+        },
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/passenger/ride/:rideId",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`passenger > GET /passenger/ride-requests as none [unauthenticated] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/passenger/ride-requests",
+  "role": "none",
+  "status": 401,
+}
+`;
+
+exports[`passenger > GET /passenger/ride-requests as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/passenger/ride-requests",
+  "role": "provider",
+  "status": 201,
+}
+`;
+
+exports[`payment > GET /payments as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "amount": "number",
+        "amountToCapture": "number",
+        "authorizationExpiresAt": "null",
+        "authorizedAmount": "number",
+        "booking": "objectId",
+        "createdAt": "isoDate",
+        "id": "string",
+        "isCancellationFee": "boolean",
+        "isDeleted": "boolean",
+        "isPaid": "boolean",
+        "method": "string",
+        "paymentIntentId": "null",
+        "platformCommission": "number",
+        "provider": "null",
+        "providerEarning": "number",
+        "status": "string",
+        "transactionId": "string",
+        "updatedAt": "isoDate",
+        "user": {
+          "_id": "objectId",
+          "name": "string",
+          "profileImage": "null",
+        },
+      },
+      {
+        "_id": "objectId",
+        "amount": "number",
+        "amountToCapture": "number",
+        "authorizationExpiresAt": "null",
+        "authorizedAmount": "number",
+        "booking": "objectId",
+        "createdAt": "isoDate",
+        "id": "string",
+        "isCancellationFee": "boolean",
+        "isDeleted": "boolean",
+        "isPaid": "boolean",
+        "method": "string",
+        "paymentIntentId": "null",
+        "platformCommission": "number",
+        "provider": "objectId",
+        "providerEarning": "number",
+        "status": "string",
+        "transactionId": "string",
+        "updatedAt": "isoDate",
+        "user": {
+          "_id": "objectId",
+          "name": "string",
+          "profileImage": "null",
+        },
+      },
+      {
+        "_id": "objectId",
+        "amount": "number",
+        "amountToCapture": "number",
+        "authorizationExpiresAt": "null",
+        "authorizedAmount": "number",
+        "booking": "objectId",
+        "createdAt": "isoDate",
+        "id": "string",
+        "isCancellationFee": "boolean",
+        "isDeleted": "boolean",
+        "isPaid": "boolean",
+        "method": "string",
+        "paymentIntentId": "string",
+        "platformCommission": "number",
+        "provider": "objectId",
+        "providerEarning": "number",
+        "status": "string",
+        "transactionId": "string",
+        "updatedAt": "isoDate",
+        "user": {
+          "_id": "objectId",
+          "name": "string",
+          "profileImage": "null",
+        },
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/payments",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`payment > GET /payments/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "amount": "number",
+      "amountToCapture": "number",
+      "authorizationExpiresAt": "null",
+      "authorizedAmount": "number",
+      "booking": {
+        "_id": "objectId",
+        "driverId": "objectId",
+        "paymentStatus": "string",
+      },
+      "createdAt": "isoDate",
+      "id": "string",
+      "isCancellationFee": "boolean",
+      "isDeleted": "boolean",
+      "isPaid": "boolean",
+      "method": "string",
+      "paymentIntentId": "string",
+      "platformCommission": "number",
+      "provider": "objectId",
+      "providerEarning": "number",
+      "status": "string",
+      "transactionId": "string",
+      "updatedAt": "isoDate",
+      "user": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+      },
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/payments/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`payment > GET /payments/:id as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "amount": "number",
+      "amountToCapture": "number",
+      "authorizationExpiresAt": "null",
+      "authorizedAmount": "number",
+      "booking": {
+        "_id": "objectId",
+        "driverId": "objectId",
+        "paymentStatus": "string",
+      },
+      "createdAt": "isoDate",
+      "id": "string",
+      "isCancellationFee": "boolean",
+      "isDeleted": "boolean",
+      "isPaid": "boolean",
+      "method": "string",
+      "paymentIntentId": "string",
+      "platformCommission": "number",
+      "provider": "objectId",
+      "providerEarning": "number",
+      "status": "string",
+      "transactionId": "string",
+      "updatedAt": "isoDate",
+      "user": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+      },
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/payments/:id",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`payment > GET /payments/:id as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "amount": "number",
+      "amountToCapture": "number",
+      "authorizationExpiresAt": "null",
+      "authorizedAmount": "number",
+      "booking": {
+        "_id": "objectId",
+        "driverId": "objectId",
+        "paymentStatus": "string",
+      },
+      "createdAt": "isoDate",
+      "id": "string",
+      "isCancellationFee": "boolean",
+      "isDeleted": "boolean",
+      "isPaid": "boolean",
+      "method": "string",
+      "paymentIntentId": "string",
+      "platformCommission": "number",
+      "provider": "objectId",
+      "providerEarning": "number",
+      "status": "string",
+      "transactionId": "string",
+      "updatedAt": "isoDate",
+      "user": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+      },
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/payments/:id",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`payment > GET /payments/booking/:bookingId as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "data": [
+        {
+          "_id": "objectId",
+          "amount": "number",
+          "amountToCapture": "number",
+          "authorizationExpiresAt": "null",
+          "authorizedAmount": "number",
+          "booking": "objectId",
+          "createdAt": "isoDate",
+          "id": "string",
+          "isCancellationFee": "boolean",
+          "isDeleted": "boolean",
+          "isPaid": "boolean",
+          "method": "string",
+          "paymentIntentId": "string",
+          "platformCommission": "number",
+          "provider": "objectId",
+          "providerEarning": "number",
+          "status": "string",
+          "transactionId": "string",
+          "updatedAt": "isoDate",
+          "user": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+        },
+      ],
+      "meta": {
+        "limit": "number",
+        "page": "number",
+        "total": "number",
+        "totalPage": "number",
+      },
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/payments/booking/:bookingId",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`payment > GET /payments/booking/:bookingId as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "data": [
+        {
+          "_id": "objectId",
+          "amount": "number",
+          "amountToCapture": "number",
+          "authorizationExpiresAt": "null",
+          "authorizedAmount": "number",
+          "booking": "objectId",
+          "createdAt": "isoDate",
+          "id": "string",
+          "isCancellationFee": "boolean",
+          "isDeleted": "boolean",
+          "isPaid": "boolean",
+          "method": "string",
+          "paymentIntentId": "string",
+          "platformCommission": "number",
+          "provider": "objectId",
+          "providerEarning": "number",
+          "status": "string",
+          "transactionId": "string",
+          "updatedAt": "isoDate",
+          "user": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+        },
+      ],
+      "meta": {
+        "limit": "number",
+        "page": "number",
+        "total": "number",
+        "totalPage": "number",
+      },
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/payments/booking/:bookingId",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`payment > GET /payments/booking/:bookingId as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "data": [
+        {
+          "_id": "objectId",
+          "amount": "number",
+          "amountToCapture": "number",
+          "authorizationExpiresAt": "null",
+          "authorizedAmount": "number",
+          "booking": "objectId",
+          "createdAt": "isoDate",
+          "id": "string",
+          "isCancellationFee": "boolean",
+          "isDeleted": "boolean",
+          "isPaid": "boolean",
+          "method": "string",
+          "paymentIntentId": "string",
+          "platformCommission": "number",
+          "provider": "objectId",
+          "providerEarning": "number",
+          "status": "string",
+          "transactionId": "string",
+          "updatedAt": "isoDate",
+          "user": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+        },
+      ],
+      "meta": {
+        "limit": "number",
+        "page": "number",
+        "total": "number",
+        "totalPage": "number",
+      },
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/payments/booking/:bookingId",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`payment > GET /payments/dashboard-data as admin [never responds] 1`] = `
+{
+  "body": "TimeoutError",
+  "method": "GET",
+  "path": "/payments/dashboard-data",
+  "role": "admin",
+  "status": "no response",
+}
+`;
+
+exports[`payment > PATCH /payments/refund-payment as admin [captured, booking cancelled] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "amount": "number",
+      "id": "string",
+      "status": "string",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/payments/refund-payment",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`payment > PATCH /payments/refund-payment as admin [no payment] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/payments/refund-payment",
+  "role": "admin",
+  "status": 400,
+}
+`;
+
+exports[`payment > POST /payments/checkout as none [unauthenticated] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/payments/checkout",
+  "role": "none",
+  "status": 401,
+}
+`;
+
+exports[`payment > POST /payments/checkout as user [requires_action] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "bookingShortId": "string",
+      "clientSecret": "string",
+      "customerId": "string",
+      "ephemeralKey": "string",
+      "fareAmount": "number",
+      "holdAmount": "number",
+      "notifiedDrivers": "number",
+      "paymentId": "objectId",
+      "paymentIntentId": "string",
+      "paymentStatus": "string",
+      "requiresAction": "boolean",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/payments/checkout",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`payment > POST /payments/checkout as user [requires_capture] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "bookingShortId": "string",
+      "clientSecret": "string",
+      "customerId": "string",
+      "ephemeralKey": "string",
+      "fareAmount": "number",
+      "holdAmount": "number",
+      "notifiedDrivers": "number",
+      "paymentId": "objectId",
+      "paymentIntentId": "string",
+      "paymentStatus": "string",
+      "requiresAction": "boolean",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/payments/checkout",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`payment > POST /payments/checkout as user [requires_payment_method] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "bookingShortId": "string",
+      "clientSecret": "string",
+      "customerId": "string",
+      "ephemeralKey": "string",
+      "fareAmount": "number",
+      "holdAmount": "number",
+      "notifiedDrivers": "number",
+      "paymentId": "objectId",
+      "paymentIntentId": "string",
+      "paymentStatus": "string",
+      "requiresAction": "boolean",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/payments/checkout",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`payment > POST /payments/confirm-payment as admin [requires_capture] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "bookingShortId": "string",
+      "message": "string",
+      "notifiedDrivers": "number",
+      "payment": {
+        "_id": "objectId",
+        "amount": "number",
+        "amountToCapture": "number",
+        "authorizationExpiresAt": "isoDate",
+        "authorizedAmount": "number",
+        "booking": "objectId",
+        "createdAt": "isoDate",
+        "id": "string",
+        "isCancellationFee": "boolean",
+        "isDeleted": "boolean",
+        "isPaid": "boolean",
+        "method": "string",
+        "paymentIntentId": "string",
+        "platformCommission": "number",
+        "provider": "null",
+        "providerEarning": "number",
+        "status": "string",
+        "transactionId": "string",
+        "updatedAt": "isoDate",
+        "user": "objectId",
+      },
+      "success": "boolean",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/payments/confirm-payment",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`payment > POST /payments/confirm-payment as user [requires_capture] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "bookingShortId": "string",
+      "message": "string",
+      "notifiedDrivers": "number",
+      "payment": {
+        "_id": "objectId",
+        "amount": "number",
+        "amountToCapture": "number",
+        "authorizationExpiresAt": "isoDate",
+        "authorizedAmount": "number",
+        "booking": "objectId",
+        "createdAt": "isoDate",
+        "id": "string",
+        "isCancellationFee": "boolean",
+        "isDeleted": "boolean",
+        "isPaid": "boolean",
+        "method": "string",
+        "paymentIntentId": "string",
+        "platformCommission": "number",
+        "provider": "null",
+        "providerEarning": "number",
+        "status": "string",
+        "transactionId": "string",
+        "updatedAt": "isoDate",
+        "user": "objectId",
+      },
+      "success": "boolean",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/payments/confirm-payment",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`payment > POST /payments/confirm-payment as user [requires_payment_method] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/payments/confirm-payment",
+  "role": "user",
+  "status": 400,
+}
+`;
+
+exports[`payment > POST /payments/confirm-payment as user [succeeded] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "amount": "number",
+      "amountToCapture": "number",
+      "authorizationExpiresAt": "null",
+      "authorizedAmount": "number",
+      "booking": "objectId",
+      "createdAt": "isoDate",
+      "id": "string",
+      "isCancellationFee": "boolean",
+      "isDeleted": "boolean",
+      "isPaid": "boolean",
+      "method": "string",
+      "paymentIntentId": "string",
+      "platformCommission": "number",
+      "provider": "objectId",
+      "providerEarning": "number",
+      "status": "string",
+      "transactionId": "string",
+      "updatedAt": "isoDate",
+      "user": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/payments/confirm-payment",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`payment > POST /payments/pay-with-wallet as user [wallet, driver assigned] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "booking": {
+        "_id": "objectId",
+        "amountPaid": "number",
+        "bookingStatus": "string",
+        "createdAt": "isoDate",
+        "driverId": "objectId",
+        "id": "string",
+        "passengerId": "objectId",
+        "paymentStatus": "string",
+        "rideId": "objectId",
+        "totalFare": "number",
+        "updatedAt": "isoDate",
+        "userId": "objectId",
+      },
+      "bookingShortId": "string",
+      "message": "string",
+      "notifiedDrivers": "number",
+      "payment": {
+        "__v": "number",
+        "_id": "objectId",
+        "amount": "number",
+        "amountToCapture": "number",
+        "authorizationExpiresAt": "null",
+        "authorizedAmount": "number",
+        "booking": "objectId",
+        "createdAt": "isoDate",
+        "id": "string",
+        "isCancellationFee": "boolean",
+        "isDeleted": "boolean",
+        "isPaid": "boolean",
+        "method": "string",
+        "paymentIntentId": "null",
+        "platformCommission": "number",
+        "provider": "objectId",
+        "providerEarning": "number",
+        "status": "string",
+        "transactionId": "string",
+        "updatedAt": "isoDate",
+        "user": "objectId",
+      },
+      "success": "boolean",
+      "walletBalance": "number",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/payments/pay-with-wallet",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`payment > POST /payments/pay-with-wallet as user [wallet, insufficient] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/payments/pay-with-wallet",
+  "role": "user",
+  "status": 400,
+}
+`;
+
+exports[`payment > POST /payments/pay-with-wallet as user [wallet, matching] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "booking": {
+        "_id": "objectId",
+        "amountPaid": "number",
+        "bookingStatus": "string",
+        "createdAt": "isoDate",
+        "driverId": "null",
+        "id": "string",
+        "passengerId": "objectId",
+        "paymentStatus": "string",
+        "rideId": "objectId",
+        "totalFare": "number",
+        "updatedAt": "isoDate",
+        "userId": "objectId",
+      },
+      "bookingShortId": "string",
+      "message": "string",
+      "notifiedDrivers": "number",
+      "payment": {
+        "__v": "number",
+        "_id": "objectId",
+        "amount": "number",
+        "amountToCapture": "number",
+        "authorizationExpiresAt": "null",
+        "authorizedAmount": "number",
+        "booking": "objectId",
+        "createdAt": "isoDate",
+        "id": "string",
+        "isCancellationFee": "boolean",
+        "isDeleted": "boolean",
+        "isPaid": "boolean",
+        "method": "string",
+        "paymentIntentId": "null",
+        "platformCommission": "number",
+        "provider": "null",
+        "providerEarning": "number",
+        "status": "string",
+        "transactionId": "string",
+        "updatedAt": "isoDate",
+        "user": "objectId",
+      },
+      "success": "boolean",
+      "walletBalance": "number",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/payments/pay-with-wallet",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`refund > DELETE /refunds/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "amount": "number",
+      "createdAt": "isoDate",
+      "id": "string",
+      "note": "string",
+      "reason": "string",
+      "ride": "objectId",
+      "status": "string",
+      "type": "string",
+      "updatedAt": "isoDate",
+      "user": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/refunds/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`refund > GET /refunds as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "amount": "number",
+        "createdAt": "isoDate",
+        "id": "string",
+        "note": "string",
+        "processedAt": "isoDate",
+        "reason": "string",
+        "ride": {
+          "_id": "objectId",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "id": "string",
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+        },
+        "status": "string",
+        "type": "string",
+        "updatedAt": "isoDate",
+        "user": {
+          "_id": "objectId",
+          "name": "string",
+          "profileImage": "null",
+        },
+      },
+      {
+        "_id": "objectId",
+        "amount": "number",
+        "createdAt": "isoDate",
+        "id": "string",
+        "note": "string",
+        "reason": "string",
+        "ride": {
+          "_id": "objectId",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "id": "string",
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+        },
+        "status": "string",
+        "type": "string",
+        "updatedAt": "isoDate",
+        "user": {
+          "_id": "objectId",
+          "name": "string",
+          "profileImage": "null",
+        },
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/refunds",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`refund > GET /refunds/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/refunds/:id",
+  "role": "admin",
+  "status": 500,
+}
+`;
+
+exports[`refund > GET /refunds/my-refund as none [unauthenticated] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/refunds/my-refund",
+  "role": "none",
+  "status": 401,
+}
+`;
+
+exports[`refund > GET /refunds/my-refund as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "amount": "number",
+        "createdAt": "isoDate",
+        "id": "string",
+        "note": "string",
+        "processedAt": "isoDate",
+        "reason": "string",
+        "ride": {
+          "_id": "objectId",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "id": "string",
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+        },
+        "status": "string",
+        "type": "string",
+        "updatedAt": "isoDate",
+        "user": {
+          "_id": "objectId",
+          "name": "string",
+          "profileImage": "null",
+        },
+      },
+      {
+        "_id": "objectId",
+        "amount": "number",
+        "createdAt": "isoDate",
+        "id": "string",
+        "note": "string",
+        "reason": "string",
+        "ride": {
+          "_id": "objectId",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "id": "string",
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+        },
+        "status": "string",
+        "type": "string",
+        "updatedAt": "isoDate",
+        "user": {
+          "_id": "objectId",
+          "name": "string",
+          "profileImage": "null",
+        },
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/refunds/my-refund",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`refund > PATCH /refunds/status/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "amount": "number",
+      "createdAt": "isoDate",
+      "id": "string",
+      "note": "string",
+      "processedAt": "isoDate",
+      "reason": "string",
+      "ride": "objectId",
+      "status": "string",
+      "type": "string",
+      "updatedAt": "isoDate",
+      "user": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/refunds/status/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`review > GET /review/:userId as none [unauthenticated] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/review/:userId",
+  "role": "none",
+  "status": 401,
+}
+`;
+
+exports[`review > GET /review/:userId as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "averageRating": "number",
+      "avgRating": "number",
+      "ratingBreakdown": {
+        "excellent": "number",
+        "fair": "number",
+        "good": "number",
+        "poor": "number",
+        "veryGood": "number",
+      },
+      "ratingCount": "number",
+      "reviews": [
+        {
+          "_id": "objectId",
+          "comment": "string",
+          "createdAt": "isoDate",
+          "rating": "number",
+          "reviewer": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+            "role": "string",
+          },
+          "ride": "null",
+        },
+      ],
+      "totalRating": "number",
+    },
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/review/:userId",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`review > GET /review/:userId as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "averageRating": "number",
+      "avgRating": "number",
+      "ratingBreakdown": {
+        "excellent": "number",
+        "fair": "number",
+        "good": "number",
+        "poor": "number",
+        "veryGood": "number",
+      },
+      "ratingCount": "number",
+      "reviews": [
+        {
+          "_id": "objectId",
+          "comment": "string",
+          "createdAt": "isoDate",
+          "rating": "number",
+          "reviewer": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+            "role": "string",
+          },
+          "ride": "null",
+        },
+      ],
+      "totalRating": "number",
+    },
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/review/:userId",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`review > POST /review as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "avgRating": "number",
+      "comment": "string",
+      "createdAt": "isoDate",
+      "newAverageRating": "number",
+      "rating": "number",
+      "ratingCount": "number",
+      "reviewer": "objectId",
+      "ride": "null",
+      "totalRating": "number",
+      "updatedAt": "isoDate",
+      "user": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/review",
+  "role": "provider",
+  "status": 201,
+}
+`;
+
+exports[`review > POST /review as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "avgRating": "number",
+      "comment": "string",
+      "createdAt": "isoDate",
+      "newAverageRating": "number",
+      "rating": "number",
+      "ratingCount": "number",
+      "reviewer": "objectId",
+      "ride": "null",
+      "totalRating": "number",
+      "updatedAt": "isoDate",
+      "user": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/review",
+  "role": "user",
+  "status": 201,
+}
+`;
+
+exports[`ride > DELETE /ride/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "bookedSeats": "number",
+      "cancellationFeeAmount": "number",
+      "cancellationFeeSettled": "boolean",
+      "createdAt": "isoDate",
+      "currentSurchargePercent": "number",
+      "deletedAt": "isoDate",
+      "departureAt": "isoDate",
+      "departureDate": "string",
+      "departureTime": "string",
+      "destination": {
+        "address": "string",
+        "coordinates": [
+          "number",
+        ],
+      },
+      "driverEarningAmount": "number",
+      "driverEarningCredited": "boolean",
+      "driverGrossAmount": "number",
+      "driverId": "objectId",
+      "driverPlatformFeeAmount": "number",
+      "driverVatAmount": "number",
+      "femalePassengers": "number",
+      "id": "string",
+      "isDeleted": "boolean",
+      "malePassengers": "number",
+      "notifiedDriverIds": [],
+      "overdueNotifiedAt": "null",
+      "pickup": {
+        "address": "string",
+        "coordinates": [
+          "number",
+        ],
+      },
+      "platformCommissionAmount": "number",
+      "rideCreatedBy": "objectId",
+      "routeGeometry": {
+        "coordinates": [],
+        "type": "string",
+      },
+      "splitFareLocked": "boolean",
+      "status": "string",
+      "totalCollectedAmount": "number",
+      "totalSeats": "number",
+      "type": "string",
+      "updatedAt": "isoDate",
+      "vehicleType": "null",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/ride/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`ride > GET /ride as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "bookedSeats": "number",
+        "bookingShortId": "string",
+        "bookingShortIds": [
+          "string",
+        ],
+        "createdAt": "isoDate",
+        "departureDate": "string",
+        "departureTime": "string",
+        "destination": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "driverId": {
+          "_id": "objectId",
+          "id": "objectId",
+          "name": "string",
+        },
+        "id": "string",
+        "pickup": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "rideCreatedBy": {
+          "_id": "objectId",
+          "id": "objectId",
+          "name": "string",
+        },
+        "rideShortId": "string",
+        "status": "string",
+        "type": "string",
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/ride",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`ride > GET /ride/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "bookedSeats": "number",
+      "createdAt": "isoDate",
+      "currentSurchargePercent": "number",
+      "departureAt": "isoDate",
+      "departureDate": "string",
+      "departureTime": "string",
+      "destination": {
+        "address": "string",
+        "coordinates": [
+          "number",
+        ],
+      },
+      "driverEarningAmount": "number",
+      "driverEarningCredited": "boolean",
+      "driverGrossAmount": "number",
+      "driverId": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+        "type": "null",
+      },
+      "driverPlatformFeeAmount": "number",
+      "driverVatAmount": "number",
+      "femalePassengers": "number",
+      "id": "string",
+      "invoiceOverview": {
+        "destination": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "driver": {
+          "_id": "objectId",
+          "email": "string",
+          "invoiceProfile": "null",
+          "name": "string",
+          "phone": "string",
+          "profileImage": "null",
+          "type": "null",
+        },
+        "payments": [
+          {
+            "amount": "number",
+            "bookingId": "objectId",
+            "bookingReference": "string",
+            "isPaid": "boolean",
+            "method": "string",
+            "passengerId": "objectId",
+            "paymentId": "objectId",
+            "paymentShortId": "string",
+            "platformCommission": "number",
+            "providerEarning": "number",
+            "status": "string",
+            "transactionId": "string",
+          },
+        ],
+        "pickup": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "rideDate": "string",
+        "rideId": "objectId",
+        "rideReference": "string",
+        "rideStatus": "string",
+        "rideTime": "string",
+        "rideType": "string",
+        "seller": {
+          "accountHolderName": "string",
+          "addressLine1": "string",
+          "addressLine2": "string",
+          "bankName": "string",
+          "companyName": "string",
+          "iban": "string",
+          "regCode": "string",
+          "swiftBic": "string",
+          "vatNumber": "string",
+        },
+        "totals": {
+          "driverEarning": "number",
+          "driverGrossAmount": "number",
+          "driverPlatformFeeAmount": "number",
+          "driverVatAmount": "number",
+          "passengerMarkupAmount": "number",
+          "platformFeeAmount": "number",
+          "platformReceived": "number",
+          "vatAmount": "number",
+        },
+      },
+      "malePassengers": "number",
+      "passengers": [
+        {
+          "_id": "objectId",
+          "arrivedNotified": "boolean",
+          "booking": {
+            "amountPaid": "number",
+            "id": "objectId",
+            "paymentStatus": "string",
+            "refundAmount": "number",
+            "shortId": "string",
+            "status": "string",
+            "totalFare": "number",
+            "transactionId": "null",
+          },
+          "bookingId": "objectId",
+          "bookingShortId": "string",
+          "bookingStatus": "string",
+          "cancellationFeeAmount": "number",
+          "chargeApplies": "boolean",
+          "createdAt": "isoDate",
+          "departureAt": "isoDate",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "estimatedDistanceKm": "number",
+          "estimatedDurationMinutes": "number",
+          "estimatedFare": "number",
+          "fareBreakdown": {
+            "actualFare": "number",
+            "baseFare": "number",
+            "estimatedFare": "number",
+            "fareBeforeFees": "number",
+            "fivePassengerExtraCharge": "number",
+            "fivePassengerExtraChargePercentage": "number",
+            "holidaySurcharge": "number",
+            "initialCharge": "number",
+            "luggageCharge": "number",
+            "minimumFareAdjustment": "number",
+            "minimumFareApplied": "boolean",
+            "netBeforeVat": "number",
+            "passengerCountExtra": "number",
+            "perKmCharge": "number",
+            "platformCommission": "number",
+            "platformCommissionAmount": "number",
+            "platformCommissionPercent": "number",
+            "platformCommissionPercentage": "number",
+            "platformVatPercent": "number",
+            "sixPassengerExtraCharge": "number",
+            "sixPassengerExtraChargePercentage": "number",
+            "splitRideMatchedSurchargeAmount": "number",
+            "splitRideMatchedSurchargePercent": "number",
+            "splitSurchargeAmount": "number",
+            "splitSurchargePercent": "number",
+            "totalFare": "number",
+            "totalKmCharge": "number",
+            "vat": "number",
+            "vatAmount": "number",
+            "vatIncluded": "boolean",
+            "vatPercentage": "number",
+            "waitingCharge": "number",
+          },
+          "fareType": "string",
+          "femalePassengers": "number",
+          "fivePassengerCharge": "number",
+          "holidayTripCharge": "number",
+          "initialCharge": "number",
+          "isDeleted": "boolean",
+          "isNoShow": "boolean",
+          "isStartOtpVerified": "boolean",
+          "largeSuitcase": "number",
+          "luggageCharge": "number",
+          "luggageCounts": "number",
+          "luggageNote": "string",
+          "malePassengers": "number",
+          "paidAmount": "number",
+          "payment": {
+            "amount": "number",
+            "id": "objectId",
+            "isPaid": "boolean",
+            "method": "string",
+            "paymentIntentId": "string",
+            "platformCommission": "number",
+            "providerEarning": "number",
+            "shortId": "string",
+            "status": "string",
+            "transactionId": "string",
+          },
+          "paymentStatus": "string",
+          "perKmCharge": "number",
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "pickupDelaySeconds": "null",
+          "refundAmount": "number",
+          "refundedToWallet": "boolean",
+          "requestedSeats": "number",
+          "rideId": "objectId",
+          "sixPassengerCharge": "number",
+          "smallSuitcase": "number",
+          "status": "string",
+          "surchargeAmount": "number",
+          "surchargePercent": "number",
+          "totalFare": "number",
+          "totalKmCharge": "number",
+          "updatedAt": "isoDate",
+          "userId": {
+            "_id": "objectId",
+            "email": "string",
+            "name": "string",
+            "phone": "string",
+            "profileImage": "null",
+          },
+          "vat": "number",
+          "waitFeeCharged": "boolean",
+          "waitThresholdExceeded": "boolean",
+          "waitingCharge": "number",
+          "waitingChargePaid": "boolean",
+          "waitingStartedAt": "null",
+        },
+      ],
+      "pickup": {
+        "address": "string",
+        "coordinates": [
+          "number",
+        ],
+      },
+      "platformCommissionAmount": "number",
+      "rideCreatedBy": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+      },
+      "splitFareLocked": "boolean",
+      "status": "string",
+      "totalCollectedAmount": "number",
+      "totalSeats": "number",
+      "type": "string",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/ride/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`ride > GET /ride/:id as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "bookedSeats": "number",
+      "createdAt": "isoDate",
+      "currentSurchargePercent": "number",
+      "departureAt": "isoDate",
+      "departureDate": "string",
+      "departureTime": "string",
+      "destination": {
+        "address": "string",
+        "coordinates": [
+          "number",
+        ],
+      },
+      "driverEarningAmount": "number",
+      "driverEarningCredited": "boolean",
+      "driverGrossAmount": "number",
+      "driverId": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+        "type": "null",
+      },
+      "driverPlatformFeeAmount": "number",
+      "driverVatAmount": "number",
+      "femalePassengers": "number",
+      "id": "string",
+      "invoiceOverview": {
+        "destination": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "driver": {
+          "_id": "objectId",
+          "email": "string",
+          "invoiceProfile": "null",
+          "name": "string",
+          "phone": "string",
+          "profileImage": "null",
+          "type": "null",
+        },
+        "payments": [
+          {
+            "amount": "number",
+            "bookingId": "objectId",
+            "bookingReference": "string",
+            "isPaid": "boolean",
+            "method": "string",
+            "passengerId": "objectId",
+            "paymentId": "objectId",
+            "paymentShortId": "string",
+            "platformCommission": "number",
+            "providerEarning": "number",
+            "status": "string",
+            "transactionId": "string",
+          },
+        ],
+        "pickup": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "rideDate": "string",
+        "rideId": "objectId",
+        "rideReference": "string",
+        "rideStatus": "string",
+        "rideTime": "string",
+        "rideType": "string",
+        "seller": {
+          "accountHolderName": "string",
+          "addressLine1": "string",
+          "addressLine2": "string",
+          "bankName": "string",
+          "companyName": "string",
+          "iban": "string",
+          "regCode": "string",
+          "swiftBic": "string",
+          "vatNumber": "string",
+        },
+        "totals": {
+          "driverEarning": "number",
+          "driverGrossAmount": "number",
+          "driverPlatformFeeAmount": "number",
+          "driverVatAmount": "number",
+          "passengerMarkupAmount": "number",
+          "platformFeeAmount": "number",
+          "platformReceived": "number",
+          "vatAmount": "number",
+        },
+      },
+      "malePassengers": "number",
+      "passengers": [
+        {
+          "_id": "objectId",
+          "arrivedNotified": "boolean",
+          "booking": {
+            "amountPaid": "number",
+            "id": "objectId",
+            "paymentStatus": "string",
+            "refundAmount": "number",
+            "shortId": "string",
+            "status": "string",
+            "totalFare": "number",
+            "transactionId": "null",
+          },
+          "bookingId": "objectId",
+          "bookingShortId": "string",
+          "bookingStatus": "string",
+          "cancellationFeeAmount": "number",
+          "chargeApplies": "boolean",
+          "createdAt": "isoDate",
+          "departureAt": "isoDate",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "estimatedDistanceKm": "number",
+          "estimatedDurationMinutes": "number",
+          "estimatedFare": "number",
+          "fareBreakdown": {
+            "actualFare": "number",
+            "baseFare": "number",
+            "estimatedFare": "number",
+            "fareBeforeFees": "number",
+            "fivePassengerExtraCharge": "number",
+            "fivePassengerExtraChargePercentage": "number",
+            "holidaySurcharge": "number",
+            "initialCharge": "number",
+            "luggageCharge": "number",
+            "minimumFareAdjustment": "number",
+            "minimumFareApplied": "boolean",
+            "netBeforeVat": "number",
+            "passengerCountExtra": "number",
+            "perKmCharge": "number",
+            "platformCommission": "number",
+            "platformCommissionAmount": "number",
+            "platformCommissionPercent": "number",
+            "platformCommissionPercentage": "number",
+            "platformVatPercent": "number",
+            "sixPassengerExtraCharge": "number",
+            "sixPassengerExtraChargePercentage": "number",
+            "splitRideMatchedSurchargeAmount": "number",
+            "splitRideMatchedSurchargePercent": "number",
+            "splitSurchargeAmount": "number",
+            "splitSurchargePercent": "number",
+            "totalFare": "number",
+            "totalKmCharge": "number",
+            "vat": "number",
+            "vatAmount": "number",
+            "vatIncluded": "boolean",
+            "vatPercentage": "number",
+            "waitingCharge": "number",
+          },
+          "fareType": "string",
+          "femalePassengers": "number",
+          "fivePassengerCharge": "number",
+          "holidayTripCharge": "number",
+          "initialCharge": "number",
+          "isDeleted": "boolean",
+          "isNoShow": "boolean",
+          "isStartOtpVerified": "boolean",
+          "largeSuitcase": "number",
+          "luggageCharge": "number",
+          "luggageCounts": "number",
+          "luggageNote": "string",
+          "malePassengers": "number",
+          "paidAmount": "number",
+          "payment": {
+            "amount": "number",
+            "id": "objectId",
+            "isPaid": "boolean",
+            "method": "string",
+            "paymentIntentId": "string",
+            "platformCommission": "number",
+            "providerEarning": "number",
+            "shortId": "string",
+            "status": "string",
+            "transactionId": "string",
+          },
+          "paymentStatus": "string",
+          "perKmCharge": "number",
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "pickupDelaySeconds": "null",
+          "refundAmount": "number",
+          "refundedToWallet": "boolean",
+          "requestedSeats": "number",
+          "rideId": "objectId",
+          "sixPassengerCharge": "number",
+          "smallSuitcase": "number",
+          "status": "string",
+          "surchargeAmount": "number",
+          "surchargePercent": "number",
+          "totalFare": "number",
+          "totalKmCharge": "number",
+          "updatedAt": "isoDate",
+          "userId": {
+            "_id": "objectId",
+            "email": "string",
+            "name": "string",
+            "phone": "string",
+            "profileImage": "null",
+          },
+          "vat": "number",
+          "waitFeeCharged": "boolean",
+          "waitThresholdExceeded": "boolean",
+          "waitingCharge": "number",
+          "waitingChargePaid": "boolean",
+          "waitingStartedAt": "null",
+        },
+      ],
+      "pickup": {
+        "address": "string",
+        "coordinates": [
+          "number",
+        ],
+      },
+      "platformCommissionAmount": "number",
+      "rideCreatedBy": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+      },
+      "splitFareLocked": "boolean",
+      "status": "string",
+      "totalCollectedAmount": "number",
+      "totalSeats": "number",
+      "type": "string",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/ride/:id",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`ride > GET /ride/:id as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "_id": "objectId",
+      "bookedSeats": "number",
+      "createdAt": "isoDate",
+      "currentSurchargePercent": "number",
+      "departureAt": "isoDate",
+      "departureDate": "string",
+      "departureTime": "string",
+      "destination": {
+        "address": "string",
+        "coordinates": [
+          "number",
+        ],
+      },
+      "driverEarningAmount": "number",
+      "driverEarningCredited": "boolean",
+      "driverGrossAmount": "number",
+      "driverId": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+        "type": "null",
+      },
+      "driverPlatformFeeAmount": "number",
+      "driverVatAmount": "number",
+      "femalePassengers": "number",
+      "id": "string",
+      "invoiceOverview": {
+        "destination": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "driver": {
+          "_id": "objectId",
+          "email": "string",
+          "invoiceProfile": "null",
+          "name": "string",
+          "phone": "string",
+          "profileImage": "null",
+          "type": "null",
+        },
+        "payments": [
+          {
+            "amount": "number",
+            "bookingId": "objectId",
+            "bookingReference": "string",
+            "isPaid": "boolean",
+            "method": "string",
+            "passengerId": "objectId",
+            "paymentId": "objectId",
+            "paymentShortId": "string",
+            "platformCommission": "number",
+            "providerEarning": "number",
+            "status": "string",
+            "transactionId": "string",
+          },
+        ],
+        "pickup": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "rideDate": "string",
+        "rideId": "objectId",
+        "rideReference": "string",
+        "rideStatus": "string",
+        "rideTime": "string",
+        "rideType": "string",
+        "seller": {
+          "accountHolderName": "string",
+          "addressLine1": "string",
+          "addressLine2": "string",
+          "bankName": "string",
+          "companyName": "string",
+          "iban": "string",
+          "regCode": "string",
+          "swiftBic": "string",
+          "vatNumber": "string",
+        },
+        "totals": {
+          "driverEarning": "number",
+          "driverGrossAmount": "number",
+          "driverPlatformFeeAmount": "number",
+          "driverVatAmount": "number",
+          "passengerMarkupAmount": "number",
+          "platformFeeAmount": "number",
+          "platformReceived": "number",
+          "vatAmount": "number",
+        },
+      },
+      "malePassengers": "number",
+      "passengers": [
+        {
+          "_id": "objectId",
+          "arrivedNotified": "boolean",
+          "booking": {
+            "amountPaid": "number",
+            "id": "objectId",
+            "paymentStatus": "string",
+            "refundAmount": "number",
+            "shortId": "string",
+            "status": "string",
+            "totalFare": "number",
+            "transactionId": "null",
+          },
+          "bookingId": "objectId",
+          "bookingShortId": "string",
+          "bookingStatus": "string",
+          "cancellationFeeAmount": "number",
+          "chargeApplies": "boolean",
+          "createdAt": "isoDate",
+          "departureAt": "isoDate",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "estimatedDistanceKm": "number",
+          "estimatedDurationMinutes": "number",
+          "estimatedFare": "number",
+          "fareBreakdown": {
+            "actualFare": "number",
+            "baseFare": "number",
+            "estimatedFare": "number",
+            "fareBeforeFees": "number",
+            "fivePassengerExtraCharge": "number",
+            "fivePassengerExtraChargePercentage": "number",
+            "holidaySurcharge": "number",
+            "initialCharge": "number",
+            "luggageCharge": "number",
+            "minimumFareAdjustment": "number",
+            "minimumFareApplied": "boolean",
+            "netBeforeVat": "number",
+            "passengerCountExtra": "number",
+            "perKmCharge": "number",
+            "platformCommission": "number",
+            "platformCommissionAmount": "number",
+            "platformCommissionPercent": "number",
+            "platformCommissionPercentage": "number",
+            "platformVatPercent": "number",
+            "sixPassengerExtraCharge": "number",
+            "sixPassengerExtraChargePercentage": "number",
+            "splitRideMatchedSurchargeAmount": "number",
+            "splitRideMatchedSurchargePercent": "number",
+            "splitSurchargeAmount": "number",
+            "splitSurchargePercent": "number",
+            "totalFare": "number",
+            "totalKmCharge": "number",
+            "vat": "number",
+            "vatAmount": "number",
+            "vatIncluded": "boolean",
+            "vatPercentage": "number",
+            "waitingCharge": "number",
+          },
+          "fareType": "string",
+          "femalePassengers": "number",
+          "fivePassengerCharge": "number",
+          "holidayTripCharge": "number",
+          "initialCharge": "number",
+          "isDeleted": "boolean",
+          "isNoShow": "boolean",
+          "isStartOtpVerified": "boolean",
+          "largeSuitcase": "number",
+          "luggageCharge": "number",
+          "luggageCounts": "number",
+          "luggageNote": "string",
+          "malePassengers": "number",
+          "paidAmount": "number",
+          "payment": {
+            "amount": "number",
+            "id": "objectId",
+            "isPaid": "boolean",
+            "method": "string",
+            "paymentIntentId": "string",
+            "platformCommission": "number",
+            "providerEarning": "number",
+            "shortId": "string",
+            "status": "string",
+            "transactionId": "string",
+          },
+          "paymentStatus": "string",
+          "perKmCharge": "number",
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "pickupDelaySeconds": "null",
+          "refundAmount": "number",
+          "refundedToWallet": "boolean",
+          "requestedSeats": "number",
+          "rideId": "objectId",
+          "sixPassengerCharge": "number",
+          "smallSuitcase": "number",
+          "status": "string",
+          "surchargeAmount": "number",
+          "surchargePercent": "number",
+          "totalFare": "number",
+          "totalKmCharge": "number",
+          "updatedAt": "isoDate",
+          "userId": {
+            "_id": "objectId",
+            "email": "string",
+            "name": "string",
+            "phone": "string",
+            "profileImage": "null",
+          },
+          "vat": "number",
+          "waitFeeCharged": "boolean",
+          "waitThresholdExceeded": "boolean",
+          "waitingCharge": "number",
+          "waitingChargePaid": "boolean",
+          "waitingStartedAt": "null",
+        },
+      ],
+      "pickup": {
+        "address": "string",
+        "coordinates": [
+          "number",
+        ],
+      },
+      "platformCommissionAmount": "number",
+      "rideCreatedBy": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+      },
+      "splitFareLocked": "boolean",
+      "status": "string",
+      "totalCollectedAmount": "number",
+      "totalSeats": "number",
+      "type": "string",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/ride/:id",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`ride > GET /ride/:id/cancellation-quote as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "cancelEvent": "string",
+      "departureAt": "isoDate",
+      "earlyFeePercent": "number",
+      "feeAmount": "number",
+      "feePercent": "number",
+      "feeRecipient": "string",
+      "freeCancellationUntil": "isoDate",
+      "heldAmount": "number",
+      "lateFeeFrom": "isoDate",
+      "lateFeePercent": "number",
+      "paidAmount": "number",
+      "passengerId": "objectId",
+      "refundAmount": "number",
+      "refundDestination": "null",
+      "refundReason": "string",
+      "refundRestrictionHours": "number",
+      "releaseAmount": "number",
+      "rideId": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/ride/:id/cancellation-quote",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`ride > GET /ride/driver-invoice as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "driver": {
+        "address": "string",
+        "companyName": "null",
+        "companyReg": "null",
+        "ibanNumber": "null",
+        "name": "string",
+        "type": "null",
+        "vatNumber": "null",
+      },
+      "invoiceId": "string",
+      "period": {
+        "endDate": "string",
+        "label": "string",
+        "month": "number",
+        "startDate": "string",
+        "year": "number",
+      },
+      "seller": {
+        "accountHolderName": "string",
+        "addressLine1": "string",
+        "addressLine2": "string",
+        "bankName": "string",
+        "companyName": "string",
+        "iban": "string",
+        "regCode": "string",
+        "swiftBic": "string",
+        "vatNumber": "string",
+      },
+      "summary": {
+        "netEarning": "number",
+        "rideCount": "number",
+        "totalEarning": "number",
+        "vatAmount": "number",
+        "vatPercent": "number",
+      },
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/ride/driver-invoice",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`ride > GET /ride/driver-invoice as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "driver": {
+        "address": "string",
+        "companyName": "null",
+        "companyReg": "null",
+        "ibanNumber": "null",
+        "name": "string",
+        "type": "null",
+        "vatNumber": "null",
+      },
+      "invoiceId": "string",
+      "period": {
+        "endDate": "string",
+        "label": "string",
+        "month": "number",
+        "startDate": "string",
+        "year": "number",
+      },
+      "seller": {
+        "accountHolderName": "string",
+        "addressLine1": "string",
+        "addressLine2": "string",
+        "bankName": "string",
+        "companyName": "string",
+        "iban": "string",
+        "regCode": "string",
+        "swiftBic": "string",
+        "vatNumber": "string",
+      },
+      "summary": {
+        "netEarning": "number",
+        "rideCount": "number",
+        "totalEarning": "number",
+        "vatAmount": "number",
+        "vatPercent": "number",
+      },
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/ride/driver-invoice",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`ride > GET /ride/driver-rides as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "bookedSeats": "number",
+        "bookingShortId": "string",
+        "bookingShortIds": [
+          "string",
+        ],
+        "canDriverCancel": "boolean",
+        "createdAt": "isoDate",
+        "departureDate": "string",
+        "departureTime": "string",
+        "destination": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "driverId": {
+          "_id": "objectId",
+          "id": "objectId",
+          "name": "string",
+        },
+        "id": "string",
+        "passengerDetails": [
+          {
+            "name": "string",
+            "passengerId": "objectId",
+            "requestedSeats": "number",
+            "status": "string",
+          },
+        ],
+        "passengers": [
+          "string",
+        ],
+        "pickedUpCount": "number",
+        "pickup": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "rideCreatedBy": {
+          "_id": "objectId",
+          "id": "objectId",
+          "name": "string",
+        },
+        "rideShortId": "string",
+        "status": "string",
+        "type": "string",
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/ride/driver-rides",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`ride > GET /ride/rider-rides as none [unauthenticated] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/ride/rider-rides",
+  "role": "none",
+  "status": 401,
+}
+`;
+
+exports[`ride > GET /ride/rider-rides as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "bookingId": "objectId",
+        "bookingShortId": "string",
+        "cancellationReason": "null",
+        "chargeApplies": "boolean",
+        "createdAt": "isoDate",
+        "departureAt": "isoDate",
+        "departureDate": "string",
+        "departureTime": "string",
+        "destination": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "driver": {
+          "_id": "objectId",
+          "email": "string",
+          "name": "string",
+          "phone": "string",
+          "profileImage": "null",
+        },
+        "estimatedFare": "number",
+        "largeSuitcase": "number",
+        "luggageCounts": "number",
+        "luggageNote": "string",
+        "passengerId": "objectId",
+        "passengerStatus": "string",
+        "paymentStatus": "string",
+        "pickup": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "requestedSeats": "number",
+        "rideId": "objectId",
+        "rideShortId": "string",
+        "rideStatus": "string",
+        "rideType": "string",
+        "smallSuitcase": "number",
+        "userId": "objectId",
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/ride/rider-rides",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`ride > POST /ride/send-start-otp as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "expiresInSeconds": "number",
+      "mock": "boolean",
+      "otp": "string",
+      "passengerId": "objectId",
+      "passengers": [
+        {
+          "expiresInSeconds": "number",
+          "otp": "string",
+          "passengerId": "objectId",
+          "phone": "string",
+          "userId": "objectId",
+        },
+      ],
+      "rideId": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/ride/send-start-otp",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`ride > POST /ride/send-start-otp as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "expiresInSeconds": "number",
+      "mock": "boolean",
+      "otp": "string",
+      "passengerId": "objectId",
+      "passengers": [
+        {
+          "expiresInSeconds": "number",
+          "otp": "string",
+          "passengerId": "objectId",
+          "phone": "string",
+          "userId": "objectId",
+        },
+      ],
+      "rideId": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/ride/send-start-otp",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`ride > POST /ride/send-start-otp as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "expiresInSeconds": "number",
+      "mock": "boolean",
+      "otp": "string",
+      "passengerId": "objectId",
+      "passengers": [
+        {
+          "expiresInSeconds": "number",
+          "otp": "string",
+          "passengerId": "objectId",
+          "phone": "string",
+          "userId": "objectId",
+        },
+      ],
+      "rideId": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/ride/send-start-otp",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`ride > POST /ride/verify-start-otp as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "isStartOtpVerified": "boolean",
+      "passengerId": "objectId",
+      "rideId": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/ride/verify-start-otp",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`ride > POST /ride/verify-start-otp as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "isStartOtpVerified": "boolean",
+      "passengerId": "objectId",
+      "rideId": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/ride/verify-start-otp",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`ride > POST /ride/verify-start-otp as user 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "isStartOtpVerified": "boolean",
+      "passengerId": "objectId",
+      "rideId": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/ride/verify-start-otp",
+  "role": "user",
+  "status": 200,
+}
+`;
+
+exports[`stripe > DELETE /stripe/disconnect as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "message": "string",
+      "success": "boolean",
+    },
+    "message": "string",
+  },
+  "method": "DELETE",
+  "path": "/stripe/disconnect",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`stripe > GET /stripe/account-status as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "chargesEnabled": "boolean",
+      "detailsSubmitted": "boolean",
+      "isConnected": "boolean",
+      "payoutsEnabled": "boolean",
+      "stripeAccountId": "string",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/stripe/account-status",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`stripe > GET /stripe/check-connection as none [unauthenticated] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/stripe/check-connection",
+  "role": "none",
+  "status": 401,
+}
+`;
+
+exports[`stripe > GET /stripe/check-connection as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "isConnected": "boolean",
+      "stripeAccountId": "string",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/stripe/check-connection",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`stripe > GET /stripe/oauth/callback as public [code] 1`] = `
+{
+  "body": "string",
+  "method": "GET",
+  "path": "/stripe/oauth/callback",
+  "role": "public",
+  "status": 302,
+}
+`;
+
+exports[`stripe > GET /stripe/oauth/callback as public [no code] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/stripe/oauth/callback",
+  "role": "public",
+  "status": 400,
+}
+`;
+
+exports[`stripe > GET /stripe/refresh/:id as public 1`] = `
+{
+  "body": "string",
+  "method": "GET",
+  "path": "/stripe/refresh/:id",
+  "role": "public",
+  "status": 302,
+}
+`;
+
+exports[`stripe > GET /stripe/return as public 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "stripeAccountId": "string",
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/stripe/return",
+  "role": "public",
+  "status": 200,
+}
+`;
+
+exports[`stripe > POST /stripe/connect as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": "string",
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/stripe/connect",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`stripe > POST /stripe/connect-existing as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "accountId": "string",
+      "isNewAccount": "boolean",
+      "message": "string",
+      "success": "boolean",
+      "url": "string",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/stripe/connect-existing",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`stripe > POST /stripe/webhook as public [no endpoint] 1`] = `
+{
+  "body": {
+    "error": "string",
+    "message": "string",
+    "success": "boolean",
+  },
+  "method": "POST",
+  "path": "/stripe/webhook",
+  "role": "public",
+  "status": 404,
+}
+`;
+
+exports[`withdraw > GET /withdraw as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "amount": "number",
+        "booking": "null",
+        "completedAt": "null",
+        "createdAt": "isoDate",
+        "ibanNumber": "null",
+        "id": "string",
+        "note": "null",
+        "ride": "null",
+        "status": "string",
+        "updatedAt": "isoDate",
+        "user": {
+          "_id": "objectId",
+          "email": "string",
+          "name": "string",
+          "phone": "string",
+          "profileImage": "null",
+        },
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/withdraw",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`withdraw > GET /withdraw/:id as admin 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "amount": "number",
+      "booking": "null",
+      "completedAt": "null",
+      "createdAt": "isoDate",
+      "ibanNumber": "null",
+      "id": "string",
+      "note": "null",
+      "ride": "null",
+      "status": "string",
+      "updatedAt": "isoDate",
+      "user": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+      },
+    },
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/withdraw/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`withdraw > GET /withdraw/my-requests as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": [
+      {
+        "_id": "objectId",
+        "amount": "number",
+        "booking": "null",
+        "completedAt": "null",
+        "createdAt": "isoDate",
+        "id": "string",
+        "note": "null",
+        "ride": "null",
+        "status": "string",
+        "updatedAt": "isoDate",
+      },
+    ],
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/withdraw/my-requests",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`withdraw > GET /withdraw/my-withdraws as none [unauthenticated] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
+  "method": "GET",
+  "path": "/withdraw/my-withdraws",
+  "role": "none",
+  "status": 401,
+}
+`;
+
+exports[`withdraw > GET /withdraw/my-withdraws as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "completedRideCount": "number",
+      "earningsList": [],
+      "lifetimeEarnings": "number",
+      "totalEarnings": "number",
+      "walletBalance": "number",
+    },
+    "message": "string",
+    "pagination": {
+      "limit": "number",
+      "page": "number",
+      "total": "number",
+      "totalPage": "number",
+    },
+  },
+  "method": "GET",
+  "path": "/withdraw/my-withdraws",
+  "role": "provider",
+  "status": 200,
+}
+`;
+
+exports[`withdraw > PATCH /withdraw/:id as admin [cancelled] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "amount": "number",
+      "booking": "null",
+      "completedAt": "null",
+      "createdAt": "isoDate",
+      "ibanNumber": "null",
+      "id": "string",
+      "note": "string",
+      "ride": "null",
+      "status": "string",
+      "updatedAt": "isoDate",
+      "user": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/withdraw/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`withdraw > PATCH /withdraw/:id as admin [completed] 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "amount": "number",
+      "booking": "null",
+      "completedAt": "isoDate",
+      "createdAt": "isoDate",
+      "ibanNumber": "null",
+      "id": "string",
+      "note": "null",
+      "ride": "null",
+      "status": "string",
+      "updatedAt": "isoDate",
+      "user": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "PATCH",
+  "path": "/withdraw/:id",
+  "role": "admin",
+  "status": 200,
+}
+`;
+
+exports[`withdraw > POST /withdraw as provider 1`] = `
+{
+  "body": {
+    "code": "number",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "amount": "number",
+      "booking": "null",
+      "completedAt": "null",
+      "createdAt": "isoDate",
+      "ibanNumber": "null",
+      "id": "string",
+      "note": "null",
+      "ride": "null",
+      "status": "string",
+      "updatedAt": "isoDate",
+      "user": "objectId",
+    },
+    "message": "string",
+  },
+  "method": "POST",
+  "path": "/withdraw",
+  "role": "provider",
+  "status": 201,
+}
+`;

@@ -1,0 +1,3294 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`split ride contract > auto_existing: ride:join-split-ride auto-matches an existing paid split ride, pays, drivers get the request > auto_existing payment (checkout + confirm-payment) 1`] = `
+{
+  "checkout": {
+    "body": {
+      "code": "number",
+      "data": {
+        "bookingShortId": "string",
+        "clientSecret": "string",
+        "customerId": "string",
+        "ephemeralKey": "string",
+        "fareAmount": "number",
+        "holdAmount": "number",
+        "notifiedDrivers": "number",
+        "paymentId": "objectId",
+        "paymentIntentId": "string",
+        "paymentStatus": "string",
+        "requiresAction": "boolean",
+      },
+      "message": "string",
+    },
+    "status": 200,
+  },
+  "confirm": {
+    "body": {
+      "code": "number",
+      "data": {
+        "bookingShortId": "string",
+        "message": "string",
+        "notifiedDrivers": "number",
+        "payment": {
+          "__v": "number",
+          "_id": "objectId",
+          "amount": "number",
+          "amountToCapture": "number",
+          "authorizationExpiresAt": "isoDate",
+          "authorizedAmount": "number",
+          "booking": "objectId",
+          "createdAt": "isoDate",
+          "id": "string",
+          "isCancellationFee": "boolean",
+          "isDeleted": "boolean",
+          "isPaid": "boolean",
+          "method": "string",
+          "paymentIntentId": "string",
+          "platformCommission": "number",
+          "provider": "null",
+          "providerEarning": "number",
+          "status": "string",
+          "transactionId": "string",
+          "updatedAt": "isoDate",
+          "user": "objectId",
+        },
+        "success": "boolean",
+      },
+      "message": "string",
+    },
+    "status": 200,
+  },
+  "events": {
+    "driver": [
+      {
+        "event": "ride:new-request",
+        "shape": {
+          "_id": "objectId",
+          "bookingId": "objectId",
+          "bookingShortId": "string",
+          "chargeApplies": "boolean",
+          "createdAt": "isoDate",
+          "departureAt": "isoDate",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "estimatedDistanceKm": "number",
+          "estimatedDurationMinutes": "number",
+          "estimatedFare": "number",
+          "largeSuitcase": "number",
+          "luggageCounts": "number",
+          "luggageNote": "string",
+          "note": "string",
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "requestedSeats": "number",
+          "rideId": {
+            "_id": "objectId",
+            "id": "string",
+            "type": "string",
+          },
+          "rideShortId": "string",
+          "rideType": "string",
+          "smallSuitcase": "number",
+          "status": "string",
+          "userId": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+          "vehicleType": "null",
+        },
+      },
+    ],
+    "driver2": [
+      {
+        "event": "ride:new-request",
+        "shape": {
+          "_id": "objectId",
+          "bookingId": "objectId",
+          "bookingShortId": "string",
+          "chargeApplies": "boolean",
+          "createdAt": "isoDate",
+          "departureAt": "isoDate",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "estimatedDistanceKm": "number",
+          "estimatedDurationMinutes": "number",
+          "estimatedFare": "number",
+          "largeSuitcase": "number",
+          "luggageCounts": "number",
+          "luggageNote": "string",
+          "note": "string",
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "requestedSeats": "number",
+          "rideId": {
+            "_id": "objectId",
+            "id": "string",
+            "type": "string",
+          },
+          "rideShortId": "string",
+          "rideType": "string",
+          "smallSuitcase": "number",
+          "status": "string",
+          "userId": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+          "vehicleType": "null",
+        },
+      },
+    ],
+    "existing1": [],
+    "existing2": [],
+    "joiner": [
+      {
+        "event": "split-ride:matched",
+        "shape": {
+          "bookingId": "objectId",
+          "matchedVia": "string",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "ride:drivers-notified",
+        "shape": {
+          "bookingId": "objectId",
+          "message": "string",
+          "newlyNotifiedDrivers": "number",
+          "notifiedDrivers": "number",
+          "passengerId": "objectId",
+          "phase": "string",
+          "rideId": "objectId",
+          "title": "string",
+        },
+      },
+    ],
+    "riderA": [],
+    "riderB": [],
+    "riderC": [],
+  },
+}
+`;
+
+exports[`split ride contract > auto_existing: ride:join-split-ride auto-matches an existing paid split ride, pays, drivers get the request > auto_existing ride:join-split-ride 1`] = `
+{
+  "ack": {
+    "data": {
+      "bookingId": "objectId",
+      "estimatedDistance": "number",
+      "estimatedDuration": "number",
+      "intendedRideId": "objectId",
+      "luggage": {
+        "chargeApplies": "boolean",
+        "largeSuitcase": "number",
+        "largeSuitcaseCm": {
+          "height": "number",
+          "length": "number",
+          "width": "number",
+        },
+        "limits": {
+          "maxLarge": "number",
+          "maxSmall": "number",
+        },
+        "luggageCounts": "number",
+        "luggageNote": "string",
+        "note": "string",
+        "smallSuitcase": "number",
+        "smallSuitcaseCm": {
+          "height": "number",
+          "length": "number",
+          "width": "number",
+        },
+        "vehicleClass": "string",
+      },
+      "matchedVia": "string",
+      "matchingStatus": "string",
+      "passengerId": "objectId",
+      "requestedRide": {
+        "availableSeats": "number",
+        "bookingId": "objectId",
+        "departureDate": "string",
+        "departureTime": "string",
+        "destination": {
+          "address": "string",
+        },
+        "estimatedFare": "number",
+        "holdAmount": "number",
+        "intendedRideId": "objectId",
+        "matchingStatus": "string",
+        "passengerId": "objectId",
+        "pickup": {
+          "address": "string",
+        },
+        "rideId": "null",
+        "totalFare": "number",
+        "vatAmount": "number",
+        "vatIncluded": "boolean",
+        "vatPercentage": "number",
+      },
+      "requestedRides": [
+        {
+          "availableSeats": "number",
+          "bookingId": "objectId",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+          },
+          "estimatedFare": "number",
+          "holdAmount": "number",
+          "intendedRideId": "objectId",
+          "matchingStatus": "string",
+          "passengerId": "objectId",
+          "pickup": {
+            "address": "string",
+          },
+          "rideId": "null",
+          "totalFare": "number",
+          "vatAmount": "number",
+          "vatIncluded": "boolean",
+          "vatPercentage": "number",
+        },
+      ],
+      "rideId": "null",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [],
+    "driver2": [],
+    "existing1": [],
+    "existing2": [],
+    "joiner": [],
+    "riderA": [],
+    "riderB": [],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > driver:accept-ride (whole ride) > driver:accept-ride (whole ride) 1`] = `
+{
+  "ack": {
+    "data": {
+      "acceptedPassengers": [
+        {
+          "bookingId": "objectId",
+          "estimatedArrival": "number",
+          "estimatedFare": "number",
+          "passengerId": "objectId",
+        },
+      ],
+      "bookingId": "objectId",
+      "estimatedArrival": "number",
+      "remainingPassengers": "number",
+      "rideFullyAccepted": "boolean",
+      "rideId": "objectId",
+      "skippedPassengers": [],
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [
+      {
+        "event": "ride:request-updated",
+        "shape": {
+          "bookedSeats": "number",
+          "passengers": [
+            {
+              "estimatedFare": "number",
+              "passengerId": "objectId",
+              "requestedSeats": "number",
+            },
+          ],
+          "reason": "string",
+          "rideId": "objectId",
+          "riders": "number",
+          "surchargePercent": "number",
+          "totalFare": "number",
+          "totalSeats": "number",
+        },
+      },
+      {
+        "event": "ride:request-updated",
+        "shape": {
+          "bookedSeats": "number",
+          "passengers": [
+            {
+              "estimatedFare": "number",
+              "passengerId": "objectId",
+              "requestedSeats": "number",
+            },
+          ],
+          "reason": "string",
+          "rideId": "objectId",
+          "riders": "number",
+          "surchargePercent": "number",
+          "totalFare": "number",
+          "totalSeats": "number",
+        },
+      },
+    ],
+    "driver2": [
+      {
+        "event": "ride:already-taken",
+        "shape": {
+          "acceptedDriverId": "objectId",
+          "message": "string",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "riderA": [
+      {
+        "event": "ride:driver-accepted",
+        "shape": {
+          "bookingId": "objectId",
+          "carModel": "string",
+          "carNumber": "string",
+          "chargeApplies": "boolean",
+          "driverId": "objectId",
+          "driverName": "string",
+          "driverPhone": "string",
+          "driverPhoto": "string",
+          "estimatedArrival": "number",
+          "estimatedFare": "number",
+          "largeSuitcase": "number",
+          "luggageCounts": "number",
+          "luggageNote": "string",
+          "note": "string",
+          "passengerId": "objectId",
+          "remainingPassengers": "number",
+          "rideFullyAccepted": "boolean",
+          "rideId": "objectId",
+          "smallSuitcase": "number",
+          "status": "string",
+          "totalFare": "number",
+          "userId": "objectId",
+          "vatAmount": "number",
+          "vatIncluded": "boolean",
+          "vatPercentage": "number",
+          "waitTimeNotice": {
+            "affectsPrice": "boolean",
+            "chargeApplied": "boolean",
+            "currency": "string",
+            "dummyWarningAmount": "number",
+            "feeAmount": "number",
+            "maxWaitMinutes": "number",
+            "message": "string",
+            "mode": "string",
+            "stage": "string",
+          },
+        },
+      },
+    ],
+    "riderB": [
+      {
+        "event": "ride:driver-accepted",
+        "shape": {
+          "bookingId": "objectId",
+          "carModel": "string",
+          "carNumber": "string",
+          "chargeApplies": "boolean",
+          "driverId": "objectId",
+          "driverName": "string",
+          "driverPhone": "string",
+          "driverPhoto": "string",
+          "estimatedArrival": "number",
+          "estimatedFare": "number",
+          "largeSuitcase": "number",
+          "luggageCounts": "number",
+          "luggageNote": "string",
+          "note": "string",
+          "passengerId": "objectId",
+          "remainingPassengers": "number",
+          "rideFullyAccepted": "boolean",
+          "rideId": "objectId",
+          "smallSuitcase": "number",
+          "status": "string",
+          "totalFare": "number",
+          "userId": "objectId",
+          "vatAmount": "number",
+          "vatIncluded": "boolean",
+          "vatPercentage": "number",
+          "waitTimeNotice": {
+            "affectsPrice": "boolean",
+            "chargeApplied": "boolean",
+            "currency": "string",
+            "dummyWarningAmount": "number",
+            "feeAmount": "number",
+            "maxWaitMinutes": "number",
+            "message": "string",
+            "mode": "string",
+            "stage": "string",
+          },
+        },
+      },
+    ],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > driver:arrived-pickup for each rider > driver:arrived-pickup rider A 1`] = `
+{
+  "ack": {
+    "data": {
+      "passengerIds": [
+        "objectId",
+      ],
+      "rideId": "objectId",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [],
+    "driver2": [],
+    "riderA": [
+      {
+        "event": "ride:driver-arrived",
+        "shape": {
+          "autoDetected": "boolean",
+          "driverId": "objectId",
+          "eta": "number",
+          "message": "string",
+          "passengerId": "objectId",
+          "passengerStatus": "string",
+          "phase": "string",
+          "rideId": "objectId",
+          "waitTimeNotice": {
+            "affectsPrice": "boolean",
+            "chargeApplied": "boolean",
+            "currency": "string",
+            "dummyWarningAmount": "number",
+            "feeAmount": "number",
+            "maxWaitMinutes": "number",
+            "message": "string",
+            "mode": "string",
+            "stage": "string",
+          },
+          "waitingTime": "number",
+        },
+      },
+    ],
+    "riderB": [],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > driver:arrived-pickup for each rider > driver:arrived-pickup rider B 1`] = `
+{
+  "ack": {
+    "data": {
+      "passengerIds": [
+        "objectId",
+      ],
+      "rideId": "objectId",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [
+      {
+        "event": "ride:all-passengers-arrived",
+        "shape": {
+          "message": "string",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "driver2": [],
+    "riderA": [
+      {
+        "event": "ride:all-passengers-arrived",
+        "shape": {
+          "message": "string",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "riderB": [
+      {
+        "event": "ride:driver-arrived",
+        "shape": {
+          "autoDetected": "boolean",
+          "driverId": "objectId",
+          "eta": "number",
+          "message": "string",
+          "passengerId": "objectId",
+          "passengerStatus": "string",
+          "phase": "string",
+          "rideId": "objectId",
+          "waitTimeNotice": {
+            "affectsPrice": "boolean",
+            "chargeApplied": "boolean",
+            "currency": "string",
+            "dummyWarningAmount": "number",
+            "feeAmount": "number",
+            "maxWaitMinutes": "number",
+            "message": "string",
+            "mode": "string",
+            "stage": "string",
+          },
+          "waitingTime": "number",
+        },
+      },
+      {
+        "event": "ride:all-passengers-arrived",
+        "shape": {
+          "message": "string",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > driver:complete-trip > driver:complete-trip 1`] = `
+{
+  "ack": {
+    "data": {
+      "allComplete": "boolean",
+      "passengerCount": "number",
+      "rideId": "objectId",
+      "totalFare": "number",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [
+      {
+        "event": "ride:trip-completed",
+        "shape": {
+          "message": "string",
+          "rideId": "objectId",
+          "totalFare": "number",
+        },
+      },
+    ],
+    "driver2": [],
+    "riderA": [
+      {
+        "event": "ride:trip-completed",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "totalFare": "number",
+        },
+      },
+      {
+        "event": "ride:request-rating",
+        "shape": {
+          "driverId": "objectId",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "riderB": [
+      {
+        "event": "ride:trip-completed",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "totalFare": "number",
+        },
+      },
+      {
+        "event": "ride:request-rating",
+        "shape": {
+          "driverId": "objectId",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > driver:drop-off-passenger for each rider > driver:drop-off-passenger rider A 1`] = `
+{
+  "ack": {
+    "data": {
+      "allDroppedOff": "boolean",
+      "distanceKm": "number",
+      "durationSeconds": "number",
+      "remainingPassengers": "number",
+      "totalFare": "number",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [
+      {
+        "event": "ride:passenger-dropped-off",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "remainingPassengers": "number",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "driver2": [],
+    "riderA": [
+      {
+        "event": "ride:passenger-dropped-off",
+        "shape": {
+          "distance": "number",
+          "duration": "number",
+          "fare": "number",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "totalFare": "number",
+          "waitingCharge": "number",
+        },
+      },
+    ],
+    "riderB": [],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > driver:drop-off-passenger for each rider > driver:drop-off-passenger rider B 1`] = `
+{
+  "ack": {
+    "data": {
+      "allDroppedOff": "boolean",
+      "distanceKm": "number",
+      "durationSeconds": "number",
+      "remainingPassengers": "number",
+      "totalFare": "number",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [
+      {
+        "event": "ride:passenger-dropped-off",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "remainingPassengers": "number",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "driver2": [],
+    "riderA": [],
+    "riderB": [
+      {
+        "event": "ride:passenger-dropped-off",
+        "shape": {
+          "distance": "number",
+          "duration": "number",
+          "fare": "number",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "totalFare": "number",
+          "waitingCharge": "number",
+        },
+      },
+    ],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > driver:pickup-ride for each rider > driver:pickup-ride rider A 1`] = `
+{
+  "ack": {
+    "data": {
+      "passengerIds": [
+        "objectId",
+      ],
+      "pickedUpAt": "isoDate",
+      "rideId": "objectId",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [
+      {
+        "event": "ride:trip-started",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "startTime": "isoDate",
+        },
+      },
+    ],
+    "driver2": [],
+    "riderA": [
+      {
+        "event": "ride:passenger-picked-up",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "pickedUpAt": "isoDate",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "ride:trip-started",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "startTime": "isoDate",
+        },
+      },
+    ],
+    "riderB": [
+      {
+        "event": "ride:trip-started",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "startTime": "isoDate",
+        },
+      },
+    ],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > driver:pickup-ride for each rider > driver:pickup-ride rider B 1`] = `
+{
+  "ack": {
+    "data": {
+      "passengerIds": [
+        "objectId",
+      ],
+      "pickedUpAt": "isoDate",
+      "rideId": "objectId",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [
+      {
+        "event": "ride:trip-started",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "startTime": "isoDate",
+        },
+      },
+    ],
+    "driver2": [],
+    "riderA": [
+      {
+        "event": "ride:trip-started",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "startTime": "isoDate",
+        },
+      },
+    ],
+    "riderB": [
+      {
+        "event": "ride:passenger-picked-up",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "pickedUpAt": "isoDate",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "ride:trip-started",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "startTime": "isoDate",
+        },
+      },
+    ],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > driver:start-trip > driver:start-trip 1`] = `
+{
+  "ack": {
+    "data": {
+      "passengerCount": "number",
+      "rideId": "objectId",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [
+      {
+        "event": "ride:request-updated",
+        "shape": {
+          "bookedSeats": "number",
+          "passengers": [
+            {
+              "estimatedFare": "number",
+              "passengerId": "objectId",
+              "requestedSeats": "number",
+            },
+          ],
+          "reason": "string",
+          "rideId": "objectId",
+          "riders": "number",
+          "surchargePercent": "number",
+          "totalFare": "number",
+          "totalSeats": "number",
+        },
+      },
+      {
+        "event": "ride:split-fare-locked",
+        "shape": {
+          "lockedAt": "isoDate",
+          "message": "string",
+          "reason": "string",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "ride:driver-en-route",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "phase": "string",
+          "rideId": "objectId",
+          "startTime": "isoDate",
+          "title": "string",
+        },
+      },
+      {
+        "event": "ride:trip-started",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "phase": "string",
+          "rideId": "objectId",
+          "startTime": "isoDate",
+          "title": "string",
+        },
+      },
+      {
+        "event": "ride:driver-en-route",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "phase": "string",
+          "rideId": "objectId",
+          "startTime": "isoDate",
+          "title": "string",
+        },
+      },
+      {
+        "event": "ride:trip-started",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "phase": "string",
+          "rideId": "objectId",
+          "startTime": "isoDate",
+          "title": "string",
+        },
+      },
+    ],
+    "driver2": [],
+    "riderA": [
+      {
+        "event": "ride:split-fare-locked",
+        "shape": {
+          "lockedAt": "isoDate",
+          "message": "string",
+          "reason": "string",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "ride:driver-en-route",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "phase": "string",
+          "rideId": "objectId",
+          "startTime": "isoDate",
+          "title": "string",
+        },
+      },
+      {
+        "event": "ride:trip-started",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "phase": "string",
+          "rideId": "objectId",
+          "startTime": "isoDate",
+          "title": "string",
+        },
+      },
+      {
+        "event": "ride:driver-en-route",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "phase": "string",
+          "rideId": "objectId",
+          "startTime": "isoDate",
+          "title": "string",
+        },
+      },
+      {
+        "event": "ride:trip-started",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "phase": "string",
+          "rideId": "objectId",
+          "startTime": "isoDate",
+          "title": "string",
+        },
+      },
+    ],
+    "riderB": [
+      {
+        "event": "ride:split-fare-locked",
+        "shape": {
+          "lockedAt": "isoDate",
+          "message": "string",
+          "reason": "string",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "ride:driver-en-route",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "phase": "string",
+          "rideId": "objectId",
+          "startTime": "isoDate",
+          "title": "string",
+        },
+      },
+      {
+        "event": "ride:trip-started",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "phase": "string",
+          "rideId": "objectId",
+          "startTime": "isoDate",
+          "title": "string",
+        },
+      },
+      {
+        "event": "ride:driver-en-route",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "phase": "string",
+          "rideId": "objectId",
+          "startTime": "isoDate",
+          "title": "string",
+        },
+      },
+      {
+        "event": "ride:trip-started",
+        "shape": {
+          "driverId": "objectId",
+          "message": "string",
+          "passengerId": "objectId",
+          "phase": "string",
+          "rideId": "objectId",
+          "startTime": "isoDate",
+          "title": "string",
+        },
+      },
+    ],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > drivers go online > driver:go-online (assigned driver) 1`] = `
+{
+  "ack": {
+    "data": {
+      "availableSeats": "number",
+      "isOnline": "boolean",
+      "rating": "number",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [
+      {
+        "event": "driver:status",
+        "shape": {
+          "isOnline": "boolean",
+        },
+      },
+      {
+        "event": "ride:pending-requests",
+        "shape": {
+          "count": "number",
+          "requests": [],
+        },
+      },
+    ],
+    "driver2": [],
+    "riderA": [],
+    "riderB": [],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > drivers go online > driver:go-online (second driver) 1`] = `
+{
+  "ack": {
+    "data": {
+      "availableSeats": "number",
+      "isOnline": "boolean",
+      "rating": "number",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [],
+    "driver2": [
+      {
+        "event": "driver:status",
+        "shape": {
+          "isOnline": "boolean",
+        },
+      },
+      {
+        "event": "ride:pending-requests",
+        "shape": {
+          "count": "number",
+          "requests": [],
+        },
+      },
+    ],
+    "riderA": [],
+    "riderB": [],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > manual_join: ride:join-split-ride with rideId joins that split ride, pays, drivers get the request > manual_join payment (checkout + confirm-payment) 1`] = `
+{
+  "checkout": {
+    "body": {
+      "code": "number",
+      "data": {
+        "bookingShortId": "string",
+        "clientSecret": "string",
+        "customerId": "string",
+        "ephemeralKey": "string",
+        "fareAmount": "number",
+        "holdAmount": "number",
+        "notifiedDrivers": "number",
+        "paymentId": "objectId",
+        "paymentIntentId": "string",
+        "paymentStatus": "string",
+        "requiresAction": "boolean",
+      },
+      "message": "string",
+    },
+    "status": 200,
+  },
+  "confirm": {
+    "body": {
+      "code": "number",
+      "data": {
+        "bookingShortId": "string",
+        "message": "string",
+        "notifiedDrivers": "number",
+        "payment": {
+          "__v": "number",
+          "_id": "objectId",
+          "amount": "number",
+          "amountToCapture": "number",
+          "authorizationExpiresAt": "isoDate",
+          "authorizedAmount": "number",
+          "booking": "objectId",
+          "createdAt": "isoDate",
+          "id": "string",
+          "isCancellationFee": "boolean",
+          "isDeleted": "boolean",
+          "isPaid": "boolean",
+          "method": "string",
+          "paymentIntentId": "string",
+          "platformCommission": "number",
+          "provider": "null",
+          "providerEarning": "number",
+          "status": "string",
+          "transactionId": "string",
+          "updatedAt": "isoDate",
+          "user": "objectId",
+        },
+        "success": "boolean",
+      },
+      "message": "string",
+    },
+    "status": 200,
+  },
+  "events": {
+    "driver": [
+      {
+        "event": "ride:new-request",
+        "shape": {
+          "_id": "objectId",
+          "bookingId": "objectId",
+          "bookingShortId": "string",
+          "chargeApplies": "boolean",
+          "createdAt": "isoDate",
+          "departureAt": "isoDate",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "estimatedDistanceKm": "number",
+          "estimatedDurationMinutes": "number",
+          "estimatedFare": "number",
+          "largeSuitcase": "number",
+          "luggageCounts": "number",
+          "luggageNote": "string",
+          "note": "string",
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "requestedSeats": "number",
+          "rideId": {
+            "_id": "objectId",
+            "id": "string",
+            "type": "string",
+          },
+          "rideShortId": "string",
+          "rideType": "string",
+          "smallSuitcase": "number",
+          "status": "string",
+          "userId": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+          "vehicleType": "null",
+        },
+      },
+    ],
+    "driver2": [
+      {
+        "event": "ride:new-request",
+        "shape": {
+          "_id": "objectId",
+          "bookingId": "objectId",
+          "bookingShortId": "string",
+          "chargeApplies": "boolean",
+          "createdAt": "isoDate",
+          "departureAt": "isoDate",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "estimatedDistanceKm": "number",
+          "estimatedDurationMinutes": "number",
+          "estimatedFare": "number",
+          "largeSuitcase": "number",
+          "luggageCounts": "number",
+          "luggageNote": "string",
+          "note": "string",
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "requestedSeats": "number",
+          "rideId": {
+            "_id": "objectId",
+            "id": "string",
+            "type": "string",
+          },
+          "rideShortId": "string",
+          "rideType": "string",
+          "smallSuitcase": "number",
+          "status": "string",
+          "userId": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+          "vehicleType": "null",
+        },
+      },
+    ],
+    "existing1": [],
+    "existing2": [],
+    "joiner": [
+      {
+        "event": "split-ride:matched",
+        "shape": {
+          "bookingId": "objectId",
+          "matchedVia": "string",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "ride:drivers-notified",
+        "shape": {
+          "bookingId": "objectId",
+          "message": "string",
+          "newlyNotifiedDrivers": "number",
+          "notifiedDrivers": "number",
+          "passengerId": "objectId",
+          "phase": "string",
+          "rideId": "objectId",
+          "title": "string",
+        },
+      },
+    ],
+    "riderA": [],
+    "riderB": [],
+    "riderC": [],
+  },
+}
+`;
+
+exports[`split ride contract > manual_join: ride:join-split-ride with rideId joins that split ride, pays, drivers get the request > manual_join ride:join-split-ride 1`] = `
+{
+  "ack": {
+    "data": {
+      "bookingId": "objectId",
+      "estimatedDistance": "number",
+      "estimatedDuration": "number",
+      "intendedRideId": "objectId",
+      "luggage": {
+        "chargeApplies": "boolean",
+        "largeSuitcase": "number",
+        "largeSuitcaseCm": {
+          "height": "number",
+          "length": "number",
+          "width": "number",
+        },
+        "limits": {
+          "maxLarge": "number",
+          "maxSmall": "number",
+        },
+        "luggageCounts": "number",
+        "luggageNote": "string",
+        "note": "string",
+        "smallSuitcase": "number",
+        "smallSuitcaseCm": {
+          "height": "number",
+          "length": "number",
+          "width": "number",
+        },
+        "vehicleClass": "string",
+      },
+      "matchedVia": "string",
+      "matchingStatus": "string",
+      "passengerId": "objectId",
+      "requestedRide": {
+        "availableSeats": "number",
+        "bookingId": "objectId",
+        "departureDate": "string",
+        "departureTime": "string",
+        "destination": {
+          "address": "string",
+        },
+        "estimatedFare": "number",
+        "holdAmount": "number",
+        "intendedRideId": "objectId",
+        "matchingStatus": "string",
+        "passengerId": "objectId",
+        "pickup": {
+          "address": "string",
+        },
+        "rideId": "null",
+        "totalFare": "number",
+        "vatAmount": "number",
+        "vatIncluded": "boolean",
+        "vatPercentage": "number",
+      },
+      "requestedRides": [
+        {
+          "availableSeats": "number",
+          "bookingId": "objectId",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+          },
+          "estimatedFare": "number",
+          "holdAmount": "number",
+          "intendedRideId": "objectId",
+          "matchingStatus": "string",
+          "passengerId": "objectId",
+          "pickup": {
+            "address": "string",
+          },
+          "rideId": "null",
+          "totalFare": "number",
+          "vatAmount": "number",
+          "vatIncluded": "boolean",
+          "vatPercentage": "number",
+        },
+      ],
+      "rideId": "null",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [],
+    "driver2": [],
+    "existing1": [],
+    "existing2": [],
+    "joiner": [],
+    "riderA": [],
+    "riderB": [],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > ratings both ways > driver:rate-passenger rider A 1`] = `
+{
+  "ack": {
+    "data": {
+      "passengerId": "objectId",
+      "rating": "number",
+      "reviewId": "objectId",
+      "rideId": "objectId",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [],
+    "driver2": [],
+    "riderA": [],
+    "riderB": [],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > ratings both ways > driver:rate-passenger rider B 1`] = `
+{
+  "ack": {
+    "data": {
+      "passengerId": "objectId",
+      "rating": "number",
+      "reviewId": "objectId",
+      "rideId": "objectId",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [],
+    "driver2": [],
+    "riderA": [],
+    "riderB": [],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > ratings both ways > rider A ride:submit-rating 1`] = `
+{
+  "ack": {
+    "data": {
+      "averageRating": "number",
+      "avgRating": "number",
+      "comment": "string",
+      "driverId": "objectId",
+      "feedback": "string",
+      "newAverageRating": "number",
+      "rating": "number",
+      "ratingBreakdown": {
+        "excellent": "number",
+        "fair": "number",
+        "good": "number",
+        "poor": "number",
+        "veryGood": "number",
+      },
+      "ratingCount": "number",
+      "reviewId": "objectId",
+      "reviewerId": "objectId",
+      "rideId": "objectId",
+      "totalRating": "number",
+      "totalRatings": "number",
+      "totalReviews": "number",
+    },
+    "message": "string",
+    "reviewId": "objectId",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [
+      {
+        "event": "ride:rating-received",
+        "shape": {
+          "averageRating": "number",
+          "avgRating": "number",
+          "comment": "string",
+          "driverId": "objectId",
+          "feedback": "string",
+          "newAverageRating": "number",
+          "rating": "number",
+          "ratingBreakdown": {
+            "excellent": "number",
+            "fair": "number",
+            "good": "number",
+            "poor": "number",
+            "veryGood": "number",
+          },
+          "ratingCount": "number",
+          "reviewId": "objectId",
+          "reviewerId": "objectId",
+          "rideId": "objectId",
+          "totalRating": "number",
+          "totalRatings": "number",
+          "totalReviews": "number",
+        },
+      },
+    ],
+    "driver2": [],
+    "riderA": [],
+    "riderB": [],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > ratings both ways > rider B ride:submit-rating 1`] = `
+{
+  "ack": {
+    "data": {
+      "averageRating": "number",
+      "avgRating": "number",
+      "comment": "string",
+      "driverId": "objectId",
+      "feedback": "string",
+      "newAverageRating": "number",
+      "rating": "number",
+      "ratingBreakdown": {
+        "excellent": "number",
+        "fair": "number",
+        "good": "number",
+        "poor": "number",
+        "veryGood": "number",
+      },
+      "ratingCount": "number",
+      "reviewId": "objectId",
+      "reviewerId": "objectId",
+      "rideId": "objectId",
+      "totalRating": "number",
+      "totalRatings": "number",
+      "totalReviews": "number",
+    },
+    "message": "string",
+    "reviewId": "objectId",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [
+      {
+        "event": "ride:rating-received",
+        "shape": {
+          "averageRating": "number",
+          "avgRating": "number",
+          "comment": "string",
+          "driverId": "objectId",
+          "feedback": "string",
+          "newAverageRating": "number",
+          "rating": "number",
+          "ratingBreakdown": {
+            "excellent": "number",
+            "fair": "number",
+            "good": "number",
+            "poor": "number",
+            "veryGood": "number",
+          },
+          "ratingCount": "number",
+          "reviewId": "objectId",
+          "reviewerId": "objectId",
+          "rideId": "objectId",
+          "totalRating": "number",
+          "totalRatings": "number",
+          "totalReviews": "number",
+        },
+      },
+    ],
+    "driver2": [],
+    "riderA": [],
+    "riderB": [],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > rider A: ride:join-split-ride with no ride to match, then pays (stays in split matching) > rider A payment (checkout + confirm-payment) 1`] = `
+{
+  "checkout": {
+    "body": {
+      "code": "number",
+      "data": {
+        "bookingShortId": "string",
+        "clientSecret": "string",
+        "customerId": "string",
+        "ephemeralKey": "string",
+        "fareAmount": "number",
+        "holdAmount": "number",
+        "notifiedDrivers": "number",
+        "paymentId": "objectId",
+        "paymentIntentId": "string",
+        "paymentStatus": "string",
+        "requiresAction": "boolean",
+      },
+      "message": "string",
+    },
+    "status": 200,
+  },
+  "confirm": {
+    "body": {
+      "code": "number",
+      "data": {
+        "bookingShortId": "string",
+        "message": "string",
+        "notifiedDrivers": "number",
+        "payment": {
+          "__v": "number",
+          "_id": "objectId",
+          "amount": "number",
+          "amountToCapture": "number",
+          "authorizationExpiresAt": "isoDate",
+          "authorizedAmount": "number",
+          "booking": "objectId",
+          "createdAt": "isoDate",
+          "id": "string",
+          "isCancellationFee": "boolean",
+          "isDeleted": "boolean",
+          "isPaid": "boolean",
+          "method": "string",
+          "paymentIntentId": "string",
+          "platformCommission": "number",
+          "provider": "null",
+          "providerEarning": "number",
+          "status": "string",
+          "transactionId": "string",
+          "updatedAt": "isoDate",
+          "user": "objectId",
+        },
+        "success": "boolean",
+      },
+      "message": "string",
+    },
+    "status": 200,
+  },
+  "events": {
+    "driver": [],
+    "driver2": [],
+    "riderA": [],
+    "riderB": [],
+    "riderC": [],
+  },
+}
+`;
+
+exports[`split ride contract > rider A: ride:join-split-ride with no ride to match, then pays (stays in split matching) > rider A ride:join-split-ride (no match) 1`] = `
+{
+  "ack": {
+    "data": {
+      "bookingId": "objectId",
+      "estimatedDistance": "number",
+      "estimatedDuration": "number",
+      "luggage": {
+        "chargeApplies": "boolean",
+        "largeSuitcase": "number",
+        "largeSuitcaseCm": {
+          "height": "number",
+          "length": "number",
+          "width": "number",
+        },
+        "limits": {
+          "maxLarge": "number",
+          "maxSmall": "number",
+        },
+        "luggageCounts": "number",
+        "luggageNote": "string",
+        "note": "string",
+        "smallSuitcase": "number",
+        "smallSuitcaseCm": {
+          "height": "number",
+          "length": "number",
+          "width": "number",
+        },
+        "vehicleClass": "string",
+      },
+      "matchingStatus": "string",
+      "passengerId": "objectId",
+      "requestedRide": {
+        "availableSeats": "number",
+        "bookingId": "objectId",
+        "departureDate": "string",
+        "departureTime": "string",
+        "destination": {
+          "address": "string",
+        },
+        "estimatedFare": "number",
+        "holdAmount": "number",
+        "matchingStatus": "string",
+        "passengerId": "objectId",
+        "pickup": {
+          "address": "string",
+        },
+        "rideId": "null",
+        "totalFare": "number",
+        "vatAmount": "number",
+        "vatIncluded": "boolean",
+        "vatPercentage": "number",
+      },
+      "requestedRides": [
+        {
+          "availableSeats": "number",
+          "bookingId": "objectId",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+          },
+          "estimatedFare": "number",
+          "holdAmount": "number",
+          "matchingStatus": "string",
+          "passengerId": "objectId",
+          "pickup": {
+            "address": "string",
+          },
+          "rideId": "null",
+          "totalFare": "number",
+          "vatAmount": "number",
+          "vatIncluded": "boolean",
+          "vatPercentage": "number",
+        },
+      ],
+      "rideId": "null",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [],
+    "driver2": [],
+    "riderA": [],
+    "riderB": [],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > rider B: ride:find-nearby-split-ride before any ride exists > rider B ride:find-nearby-split-ride (no ride yet) 1`] = `
+{
+  "ack": {
+    "data": {
+      "destination": {
+        "address": "string",
+        "lat": "number",
+        "lng": "number",
+      },
+      "driverCount": "number",
+      "drivers": [],
+      "luggage": {
+        "chargeApplies": "boolean",
+        "largeSuitcase": "number",
+        "largeSuitcaseCm": {
+          "height": "number",
+          "length": "number",
+          "width": "number",
+        },
+        "limits": {
+          "maxLarge": "number",
+          "maxSmall": "number",
+        },
+        "luggageCounts": "number",
+        "luggageNote": "string",
+        "smallSuitcase": "number",
+        "smallSuitcaseCm": {
+          "height": "number",
+          "length": "number",
+          "width": "number",
+        },
+        "vehicleClass": "string",
+      },
+      "pickup": {
+        "address": "string",
+        "lat": "number",
+        "lng": "number",
+      },
+      "requiredVehicleClass": "string",
+      "rideCount": "number",
+      "rides": [],
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [],
+    "driver2": [],
+    "riderA": [],
+    "riderB": [],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > rider B: ride:join-split-ride (A has no ride yet, so no match) and pays > rider B payment (checkout + confirm-payment) 1`] = `
+{
+  "checkout": {
+    "body": {
+      "code": "number",
+      "data": {
+        "bookingShortId": "string",
+        "clientSecret": "string",
+        "customerId": "string",
+        "ephemeralKey": "string",
+        "fareAmount": "number",
+        "holdAmount": "number",
+        "notifiedDrivers": "number",
+        "paymentId": "objectId",
+        "paymentIntentId": "string",
+        "paymentStatus": "string",
+        "requiresAction": "boolean",
+      },
+      "message": "string",
+    },
+    "status": 200,
+  },
+  "confirm": {
+    "body": {
+      "code": "number",
+      "data": {
+        "bookingShortId": "string",
+        "message": "string",
+        "notifiedDrivers": "number",
+        "payment": {
+          "__v": "number",
+          "_id": "objectId",
+          "amount": "number",
+          "amountToCapture": "number",
+          "authorizationExpiresAt": "isoDate",
+          "authorizedAmount": "number",
+          "booking": "objectId",
+          "createdAt": "isoDate",
+          "id": "string",
+          "isCancellationFee": "boolean",
+          "isDeleted": "boolean",
+          "isPaid": "boolean",
+          "method": "string",
+          "paymentIntentId": "string",
+          "platformCommission": "number",
+          "provider": "null",
+          "providerEarning": "number",
+          "status": "string",
+          "transactionId": "string",
+          "updatedAt": "isoDate",
+          "user": "objectId",
+        },
+        "success": "boolean",
+      },
+      "message": "string",
+    },
+    "status": 200,
+  },
+  "events": {
+    "driver": [],
+    "driver2": [],
+    "riderA": [],
+    "riderB": [],
+    "riderC": [],
+  },
+}
+`;
+
+exports[`split ride contract > rider B: ride:join-split-ride (A has no ride yet, so no match) and pays > rider B ride:join-split-ride 1`] = `
+{
+  "ack": {
+    "data": {
+      "bookingId": "objectId",
+      "estimatedDistance": "number",
+      "estimatedDuration": "number",
+      "luggage": {
+        "chargeApplies": "boolean",
+        "largeSuitcase": "number",
+        "largeSuitcaseCm": {
+          "height": "number",
+          "length": "number",
+          "width": "number",
+        },
+        "limits": {
+          "maxLarge": "number",
+          "maxSmall": "number",
+        },
+        "luggageCounts": "number",
+        "luggageNote": "string",
+        "note": "string",
+        "smallSuitcase": "number",
+        "smallSuitcaseCm": {
+          "height": "number",
+          "length": "number",
+          "width": "number",
+        },
+        "vehicleClass": "string",
+      },
+      "matchingStatus": "string",
+      "passengerId": "objectId",
+      "requestedRide": {
+        "availableSeats": "number",
+        "bookingId": "objectId",
+        "departureDate": "string",
+        "departureTime": "string",
+        "destination": {
+          "address": "string",
+        },
+        "estimatedFare": "number",
+        "holdAmount": "number",
+        "matchingStatus": "string",
+        "passengerId": "objectId",
+        "pickup": {
+          "address": "string",
+        },
+        "rideId": "null",
+        "totalFare": "number",
+        "vatAmount": "number",
+        "vatIncluded": "boolean",
+        "vatPercentage": "number",
+      },
+      "requestedRides": [
+        {
+          "availableSeats": "number",
+          "bookingId": "objectId",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+          },
+          "estimatedFare": "number",
+          "holdAmount": "number",
+          "matchingStatus": "string",
+          "passengerId": "objectId",
+          "pickup": {
+            "address": "string",
+          },
+          "rideId": "null",
+          "totalFare": "number",
+          "vatAmount": "number",
+          "vatIncluded": "boolean",
+          "vatPercentage": "number",
+        },
+      ],
+      "rideId": "null",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [],
+    "driver2": [],
+    "riderA": [],
+    "riderB": [],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > rider C: ride:find-nearby-split-ride finds the matched ride > rider C ride:find-nearby-split-ride (matched ride exists) 1`] = `
+{
+  "ack": {
+    "data": {
+      "destination": {
+        "address": "string",
+        "lat": "number",
+        "lng": "number",
+      },
+      "driverCount": "number",
+      "drivers": [
+        {
+          "availableSeats": "null",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+            "lat": "number",
+            "lng": "number",
+          },
+          "distance": "number",
+          "driverEmail": "null",
+          "driverId": "null",
+          "driverName": "null",
+          "driverPhone": "null",
+          "driverPhoto": "null",
+          "driverRating": "null",
+          "eta": "number",
+          "hasDriver": "boolean",
+          "location": "null",
+          "matchedRiders": "number",
+          "passengers": [
+            {
+              "_id": "objectId",
+              "arrivedNotified": "boolean",
+              "cancellationFeeAmount": "number",
+              "createdAt": "isoDate",
+              "departureAt": "isoDate",
+              "departureDate": "string",
+              "departureTime": "string",
+              "destination": {
+                "address": "string",
+                "coordinates": [
+                  "number",
+                ],
+              },
+              "estimatedDistanceKm": "number",
+              "estimatedDurationMinutes": "number",
+              "estimatedFare": "number",
+              "fareType": "string",
+              "femalePassengers": "number",
+              "fivePassengerCharge": "number",
+              "holidayTripCharge": "number",
+              "initialCharge": "number",
+              "isDeleted": "boolean",
+              "isNoShow": "boolean",
+              "isStartOtpVerified": "boolean",
+              "largeSuitcase": "number",
+              "luggageCharge": "number",
+              "luggageCounts": "number",
+              "luggageNote": "string",
+              "malePassengers": "number",
+              "matchedAt": "isoDate",
+              "matchedVia": "string",
+              "note": "string",
+              "originalRideIntent": "string",
+              "paidAmount": "number",
+              "paymentStatus": "string",
+              "perKmCharge": "number",
+              "pickup": {
+                "address": "string",
+                "coordinates": [
+                  "number",
+                ],
+              },
+              "pickupDelaySeconds": "null",
+              "refundAmount": "number",
+              "refundedToWallet": "boolean",
+              "requestedSeats": "number",
+              "rideId": "objectId",
+              "sixPassengerCharge": "number",
+              "smallSuitcase": "number",
+              "status": "string",
+              "surchargeAmount": "number",
+              "surchargePercent": "number",
+              "totalFare": "number",
+              "totalKmCharge": "number",
+              "updatedAt": "isoDate",
+              "userId": {
+                "_id": "objectId",
+                "avgRating": "number",
+                "name": "string",
+                "profileImage": "null",
+              },
+              "vat": "number",
+              "waitFeeCharged": "boolean",
+              "waitThresholdExceeded": "boolean",
+              "waitingCharge": "number",
+              "waitingChargePaid": "boolean",
+              "waitingStartedAt": "null",
+            },
+          ],
+          "pickup": {
+            "address": "string",
+            "lat": "number",
+            "lng": "number",
+          },
+          "requiredVehicleClass": "string",
+          "rideId": "objectId",
+          "status": "string",
+          "vehicle": "null",
+        },
+      ],
+      "luggage": {
+        "chargeApplies": "boolean",
+        "largeSuitcase": "number",
+        "largeSuitcaseCm": {
+          "height": "number",
+          "length": "number",
+          "width": "number",
+        },
+        "limits": {
+          "maxLarge": "number",
+          "maxSmall": "number",
+        },
+        "luggageCounts": "number",
+        "luggageNote": "string",
+        "smallSuitcase": "number",
+        "smallSuitcaseCm": {
+          "height": "number",
+          "length": "number",
+          "width": "number",
+        },
+        "vehicleClass": "string",
+      },
+      "pickup": {
+        "address": "string",
+        "lat": "number",
+        "lng": "number",
+      },
+      "requiredVehicleClass": "string",
+      "rideCount": "number",
+      "rides": [
+        {
+          "availableSeats": "null",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+            "lat": "number",
+            "lng": "number",
+          },
+          "distance": "number",
+          "driverEmail": "null",
+          "driverId": "null",
+          "driverName": "null",
+          "driverPhone": "null",
+          "driverPhoto": "null",
+          "driverRating": "null",
+          "eta": "number",
+          "hasDriver": "boolean",
+          "location": "null",
+          "matchedRiders": "number",
+          "passengers": [
+            {
+              "_id": "objectId",
+              "arrivedNotified": "boolean",
+              "cancellationFeeAmount": "number",
+              "createdAt": "isoDate",
+              "departureAt": "isoDate",
+              "departureDate": "string",
+              "departureTime": "string",
+              "destination": {
+                "address": "string",
+                "coordinates": [
+                  "number",
+                ],
+              },
+              "estimatedDistanceKm": "number",
+              "estimatedDurationMinutes": "number",
+              "estimatedFare": "number",
+              "fareType": "string",
+              "femalePassengers": "number",
+              "fivePassengerCharge": "number",
+              "holidayTripCharge": "number",
+              "initialCharge": "number",
+              "isDeleted": "boolean",
+              "isNoShow": "boolean",
+              "isStartOtpVerified": "boolean",
+              "largeSuitcase": "number",
+              "luggageCharge": "number",
+              "luggageCounts": "number",
+              "luggageNote": "string",
+              "malePassengers": "number",
+              "matchedAt": "isoDate",
+              "matchedVia": "string",
+              "note": "string",
+              "originalRideIntent": "string",
+              "paidAmount": "number",
+              "paymentStatus": "string",
+              "perKmCharge": "number",
+              "pickup": {
+                "address": "string",
+                "coordinates": [
+                  "number",
+                ],
+              },
+              "pickupDelaySeconds": "null",
+              "refundAmount": "number",
+              "refundedToWallet": "boolean",
+              "requestedSeats": "number",
+              "rideId": "objectId",
+              "sixPassengerCharge": "number",
+              "smallSuitcase": "number",
+              "status": "string",
+              "surchargeAmount": "number",
+              "surchargePercent": "number",
+              "totalFare": "number",
+              "totalKmCharge": "number",
+              "updatedAt": "isoDate",
+              "userId": {
+                "_id": "objectId",
+                "avgRating": "number",
+                "name": "string",
+                "profileImage": "null",
+              },
+              "vat": "number",
+              "waitFeeCharged": "boolean",
+              "waitThresholdExceeded": "boolean",
+              "waitingCharge": "number",
+              "waitingChargePaid": "boolean",
+              "waitingStartedAt": "null",
+            },
+          ],
+          "pickup": {
+            "address": "string",
+            "lat": "number",
+            "lng": "number",
+          },
+          "requiredVehicleClass": "string",
+          "rideId": "objectId",
+          "status": "string",
+          "vehicle": "null",
+        },
+      ],
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [],
+    "driver2": [],
+    "riderA": [],
+    "riderB": [],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > split pending-match job pairs A and B: split-ride:matched / ride:drivers-notified / ride:new-request > split pending-match job (peer match) 1`] = `
+{
+  "events": {
+    "driver": [
+      {
+        "event": "ride:new-request",
+        "shape": {
+          "_id": "objectId",
+          "bookingId": "objectId",
+          "chargeApplies": "boolean",
+          "createdAt": "isoDate",
+          "departureAt": "isoDate",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "estimatedDistanceKm": "number",
+          "estimatedDurationMinutes": "number",
+          "estimatedFare": "number",
+          "largeSuitcase": "number",
+          "luggageCounts": "number",
+          "luggageNote": "string",
+          "note": "string",
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "requestedSeats": "number",
+          "rideId": {
+            "_id": "objectId",
+            "id": "string",
+            "type": "string",
+          },
+          "rideType": "string",
+          "smallSuitcase": "number",
+          "status": "string",
+          "userId": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+        },
+      },
+      {
+        "event": "ride:new-request",
+        "shape": {
+          "_id": "objectId",
+          "bookingId": "objectId",
+          "chargeApplies": "boolean",
+          "createdAt": "isoDate",
+          "departureAt": "isoDate",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "estimatedDistanceKm": "number",
+          "estimatedDurationMinutes": "number",
+          "estimatedFare": "number",
+          "largeSuitcase": "number",
+          "luggageCounts": "number",
+          "luggageNote": "string",
+          "note": "string",
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "requestedSeats": "number",
+          "rideId": {
+            "_id": "objectId",
+            "id": "string",
+            "type": "string",
+          },
+          "rideType": "string",
+          "smallSuitcase": "number",
+          "status": "string",
+          "userId": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+        },
+      },
+    ],
+    "driver2": [
+      {
+        "event": "ride:new-request",
+        "shape": {
+          "_id": "objectId",
+          "bookingId": "objectId",
+          "chargeApplies": "boolean",
+          "createdAt": "isoDate",
+          "departureAt": "isoDate",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "estimatedDistanceKm": "number",
+          "estimatedDurationMinutes": "number",
+          "estimatedFare": "number",
+          "largeSuitcase": "number",
+          "luggageCounts": "number",
+          "luggageNote": "string",
+          "note": "string",
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "requestedSeats": "number",
+          "rideId": {
+            "_id": "objectId",
+            "id": "string",
+            "type": "string",
+          },
+          "rideType": "string",
+          "smallSuitcase": "number",
+          "status": "string",
+          "userId": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+        },
+      },
+      {
+        "event": "ride:new-request",
+        "shape": {
+          "_id": "objectId",
+          "bookingId": "objectId",
+          "chargeApplies": "boolean",
+          "createdAt": "isoDate",
+          "departureAt": "isoDate",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "estimatedDistanceKm": "number",
+          "estimatedDurationMinutes": "number",
+          "estimatedFare": "number",
+          "largeSuitcase": "number",
+          "luggageCounts": "number",
+          "luggageNote": "string",
+          "note": "string",
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "requestedSeats": "number",
+          "rideId": {
+            "_id": "objectId",
+            "id": "string",
+            "type": "string",
+          },
+          "rideType": "string",
+          "smallSuitcase": "number",
+          "status": "string",
+          "userId": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+        },
+      },
+    ],
+    "riderA": [
+      {
+        "event": "ride:drivers-notified",
+        "shape": {
+          "bookingId": "objectId",
+          "message": "string",
+          "newlyNotifiedDrivers": "number",
+          "notifiedDrivers": "number",
+          "passengerId": "objectId",
+          "phase": "string",
+          "rideId": "objectId",
+          "title": "string",
+        },
+      },
+      {
+        "event": "split-ride:matched",
+        "shape": {
+          "matchedVia": "string",
+          "message": "string",
+          "notifiedDrivers": "number",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "riderB": [
+      {
+        "event": "ride:drivers-notified",
+        "shape": {
+          "bookingId": "objectId",
+          "message": "string",
+          "newlyNotifiedDrivers": "number",
+          "notifiedDrivers": "number",
+          "passengerId": "objectId",
+          "phase": "string",
+          "rideId": "objectId",
+          "title": "string",
+        },
+      },
+      {
+        "event": "split-ride:matched",
+        "shape": {
+          "matchedVia": "string",
+          "message": "string",
+          "notifiedDrivers": "number",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "riderC": [],
+  },
+}
+`;
+
+exports[`split ride contract > split pending-match job: lone rider C converted to Solo (last call) > rider C payment (checkout + confirm-payment) 1`] = `
+{
+  "checkout": {
+    "body": {
+      "code": "number",
+      "data": {
+        "bookingShortId": "string",
+        "clientSecret": "string",
+        "customerId": "string",
+        "ephemeralKey": "string",
+        "fareAmount": "number",
+        "holdAmount": "number",
+        "notifiedDrivers": "number",
+        "paymentId": "objectId",
+        "paymentIntentId": "string",
+        "paymentStatus": "string",
+        "requiresAction": "boolean",
+      },
+      "message": "string",
+    },
+    "status": 200,
+  },
+  "confirm": {
+    "body": {
+      "code": "number",
+      "data": {
+        "bookingShortId": "string",
+        "message": "string",
+        "notifiedDrivers": "number",
+        "payment": {
+          "__v": "number",
+          "_id": "objectId",
+          "amount": "number",
+          "amountToCapture": "number",
+          "authorizationExpiresAt": "isoDate",
+          "authorizedAmount": "number",
+          "booking": "objectId",
+          "createdAt": "isoDate",
+          "id": "string",
+          "isCancellationFee": "boolean",
+          "isDeleted": "boolean",
+          "isPaid": "boolean",
+          "method": "string",
+          "paymentIntentId": "string",
+          "platformCommission": "number",
+          "provider": "null",
+          "providerEarning": "number",
+          "status": "string",
+          "transactionId": "string",
+          "updatedAt": "isoDate",
+          "user": "objectId",
+        },
+        "success": "boolean",
+      },
+      "message": "string",
+    },
+    "status": 200,
+  },
+  "events": {
+    "driver": [],
+    "driver2": [],
+    "riderA": [],
+    "riderB": [],
+    "riderC": [],
+  },
+}
+`;
+
+exports[`split ride contract > split pending-match job: lone rider C converted to Solo (last call) > rider C ride:join-split-ride (for Solo fallback) 1`] = `
+{
+  "ack": {
+    "data": {
+      "bookingId": "objectId",
+      "estimatedDistance": "number",
+      "estimatedDuration": "number",
+      "luggage": {
+        "chargeApplies": "boolean",
+        "largeSuitcase": "number",
+        "largeSuitcaseCm": {
+          "height": "number",
+          "length": "number",
+          "width": "number",
+        },
+        "limits": {
+          "maxLarge": "number",
+          "maxSmall": "number",
+        },
+        "luggageCounts": "number",
+        "luggageNote": "string",
+        "note": "string",
+        "smallSuitcase": "number",
+        "smallSuitcaseCm": {
+          "height": "number",
+          "length": "number",
+          "width": "number",
+        },
+        "vehicleClass": "string",
+      },
+      "matchingStatus": "string",
+      "passengerId": "objectId",
+      "requestedRide": {
+        "availableSeats": "number",
+        "bookingId": "objectId",
+        "departureDate": "string",
+        "departureTime": "string",
+        "destination": {
+          "address": "string",
+        },
+        "estimatedFare": "number",
+        "holdAmount": "number",
+        "matchingStatus": "string",
+        "passengerId": "objectId",
+        "pickup": {
+          "address": "string",
+        },
+        "rideId": "null",
+        "totalFare": "number",
+        "vatAmount": "number",
+        "vatIncluded": "boolean",
+        "vatPercentage": "number",
+      },
+      "requestedRides": [
+        {
+          "availableSeats": "number",
+          "bookingId": "objectId",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+          },
+          "estimatedFare": "number",
+          "holdAmount": "number",
+          "matchingStatus": "string",
+          "passengerId": "objectId",
+          "pickup": {
+            "address": "string",
+          },
+          "rideId": "null",
+          "totalFare": "number",
+          "vatAmount": "number",
+          "vatIncluded": "boolean",
+          "vatPercentage": "number",
+        },
+      ],
+      "rideId": "null",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [],
+    "driver2": [],
+    "riderA": [],
+    "riderB": [],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > split pending-match job: lone rider C converted to Solo (last call) > split pending-match job (Solo fallback) 1`] = `
+{
+  "events": {
+    "driver": [
+      {
+        "event": "ride:new-request",
+        "shape": {
+          "_id": "objectId",
+          "bookingId": "objectId",
+          "chargeApplies": "boolean",
+          "convertedFromSplit": "boolean",
+          "createdAt": "isoDate",
+          "departureAt": "isoDate",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "estimatedDistanceKm": "number",
+          "estimatedDurationMinutes": "number",
+          "estimatedFare": "number",
+          "largeSuitcase": "number",
+          "luggageCounts": "number",
+          "luggageNote": "string",
+          "matchedVia": "string",
+          "note": "string",
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "requestedSeats": "number",
+          "rideId": {
+            "_id": "objectId",
+            "id": "string",
+            "type": "string",
+          },
+          "rideType": "string",
+          "smallSuitcase": "number",
+          "status": "string",
+          "userId": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+          "vehicleType": "null",
+        },
+      },
+      {
+        "event": "split-ride:converted-to-solo",
+        "shape": {
+          "bookingId": "objectId",
+          "matchedVia": "string",
+          "message": "string",
+          "passengerId": "objectId",
+          "requestedRide": {
+            "_id": "objectId",
+            "bookingId": "objectId",
+            "chargeApplies": "boolean",
+            "convertedFromSplit": "boolean",
+            "createdAt": "isoDate",
+            "departureAt": "isoDate",
+            "departureDate": "string",
+            "departureTime": "string",
+            "destination": {
+              "address": "string",
+              "coordinates": [
+                "number",
+              ],
+            },
+            "estimatedDistanceKm": "number",
+            "estimatedDurationMinutes": "number",
+            "estimatedFare": "number",
+            "largeSuitcase": "number",
+            "luggageCounts": "number",
+            "luggageNote": "string",
+            "matchedVia": "string",
+            "note": "string",
+            "pickup": {
+              "address": "string",
+              "coordinates": [
+                "number",
+              ],
+            },
+            "requestedSeats": "number",
+            "rideId": {
+              "_id": "objectId",
+              "id": "string",
+              "type": "string",
+            },
+            "rideType": "string",
+            "smallSuitcase": "number",
+            "status": "string",
+            "userId": {
+              "_id": "objectId",
+              "name": "string",
+              "profileImage": "null",
+            },
+            "vehicleType": "null",
+          },
+          "rideId": "objectId",
+          "rideType": "string",
+        },
+      },
+    ],
+    "driver2": [
+      {
+        "event": "ride:new-request",
+        "shape": {
+          "_id": "objectId",
+          "bookingId": "objectId",
+          "chargeApplies": "boolean",
+          "convertedFromSplit": "boolean",
+          "createdAt": "isoDate",
+          "departureAt": "isoDate",
+          "departureDate": "string",
+          "departureTime": "string",
+          "destination": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "estimatedDistanceKm": "number",
+          "estimatedDurationMinutes": "number",
+          "estimatedFare": "number",
+          "largeSuitcase": "number",
+          "luggageCounts": "number",
+          "luggageNote": "string",
+          "matchedVia": "string",
+          "note": "string",
+          "pickup": {
+            "address": "string",
+            "coordinates": [
+              "number",
+            ],
+          },
+          "requestedSeats": "number",
+          "rideId": {
+            "_id": "objectId",
+            "id": "string",
+            "type": "string",
+          },
+          "rideType": "string",
+          "smallSuitcase": "number",
+          "status": "string",
+          "userId": {
+            "_id": "objectId",
+            "name": "string",
+            "profileImage": "null",
+          },
+          "vehicleType": "null",
+        },
+      },
+      {
+        "event": "split-ride:converted-to-solo",
+        "shape": {
+          "bookingId": "objectId",
+          "matchedVia": "string",
+          "message": "string",
+          "passengerId": "objectId",
+          "requestedRide": {
+            "_id": "objectId",
+            "bookingId": "objectId",
+            "chargeApplies": "boolean",
+            "convertedFromSplit": "boolean",
+            "createdAt": "isoDate",
+            "departureAt": "isoDate",
+            "departureDate": "string",
+            "departureTime": "string",
+            "destination": {
+              "address": "string",
+              "coordinates": [
+                "number",
+              ],
+            },
+            "estimatedDistanceKm": "number",
+            "estimatedDurationMinutes": "number",
+            "estimatedFare": "number",
+            "largeSuitcase": "number",
+            "luggageCounts": "number",
+            "luggageNote": "string",
+            "matchedVia": "string",
+            "note": "string",
+            "pickup": {
+              "address": "string",
+              "coordinates": [
+                "number",
+              ],
+            },
+            "requestedSeats": "number",
+            "rideId": {
+              "_id": "objectId",
+              "id": "string",
+              "type": "string",
+            },
+            "rideType": "string",
+            "smallSuitcase": "number",
+            "status": "string",
+            "userId": {
+              "_id": "objectId",
+              "name": "string",
+              "profileImage": "null",
+            },
+            "vehicleType": "null",
+          },
+          "rideId": "objectId",
+          "rideType": "string",
+        },
+      },
+    ],
+    "riderA": [],
+    "riderB": [],
+    "riderC": [
+      {
+        "event": "split-ride:converted-to-solo",
+        "shape": {
+          "bookingId": "objectId",
+          "matchedVia": "string",
+          "message": "string",
+          "passengerId": "objectId",
+          "requestedRide": {
+            "_id": "objectId",
+            "bookingId": "objectId",
+            "chargeApplies": "boolean",
+            "convertedFromSplit": "boolean",
+            "createdAt": "isoDate",
+            "departureAt": "isoDate",
+            "departureDate": "string",
+            "departureTime": "string",
+            "destination": {
+              "address": "string",
+              "coordinates": [
+                "number",
+              ],
+            },
+            "estimatedDistanceKm": "number",
+            "estimatedDurationMinutes": "number",
+            "estimatedFare": "number",
+            "largeSuitcase": "number",
+            "luggageCounts": "number",
+            "luggageNote": "string",
+            "matchedVia": "string",
+            "note": "string",
+            "pickup": {
+              "address": "string",
+              "coordinates": [
+                "number",
+              ],
+            },
+            "requestedSeats": "number",
+            "rideId": {
+              "_id": "objectId",
+              "id": "string",
+              "type": "string",
+            },
+            "rideType": "string",
+            "smallSuitcase": "number",
+            "status": "string",
+            "userId": {
+              "_id": "objectId",
+              "name": "string",
+              "profileImage": "null",
+            },
+            "vehicleType": "null",
+          },
+          "rideId": "objectId",
+          "rideType": "string",
+        },
+      },
+      {
+        "event": "ride:drivers-notified",
+        "shape": {
+          "bookingId": "objectId",
+          "matchedVia": "string",
+          "message": "string",
+          "newlyNotifiedDrivers": "number",
+          "notifiedDrivers": "number",
+          "passengerId": "objectId",
+          "phase": "string",
+          "rideId": "objectId",
+          "title": "string",
+        },
+      },
+    ],
+  },
+}
+`;
+
+exports[`split ride contract > start OTP: driver:send-start-otp + driver:verify-start-otp for each rider > driver:send-start-otp rider A 1`] = `
+{
+  "ack": {
+    "data": {
+      "expiresInSeconds": "number",
+      "mock": "boolean",
+      "otp": "string",
+      "passengerId": "objectId",
+      "passengers": [
+        {
+          "expiresInSeconds": "number",
+          "otp": "string",
+          "passengerId": "objectId",
+          "phone": "string",
+          "userId": "objectId",
+        },
+      ],
+      "rideId": "objectId",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [],
+    "driver2": [],
+    "riderA": [
+      {
+        "event": "ride:start-otp",
+        "shape": {
+          "expiresInSeconds": "number",
+          "message": "string",
+          "otp": "string",
+          "passengerId": "objectId",
+          "requestedByDriver": "boolean",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "passenger:start-otp",
+        "shape": {
+          "expiresInSeconds": "number",
+          "message": "string",
+          "otp": "string",
+          "passengerId": "objectId",
+          "requestedByDriver": "boolean",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "driver:send-start-otp",
+        "shape": {
+          "expiresInSeconds": "number",
+          "message": "string",
+          "otp": "string",
+          "passengerId": "objectId",
+          "requestedByDriver": "boolean",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "riderB": [],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > start OTP: driver:send-start-otp + driver:verify-start-otp for each rider > driver:send-start-otp rider B 1`] = `
+{
+  "ack": {
+    "data": {
+      "expiresInSeconds": "number",
+      "mock": "boolean",
+      "otp": "string",
+      "passengerId": "objectId",
+      "passengers": [
+        {
+          "expiresInSeconds": "number",
+          "otp": "string",
+          "passengerId": "objectId",
+          "phone": "string",
+          "userId": "objectId",
+        },
+      ],
+      "rideId": "objectId",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [],
+    "driver2": [],
+    "riderA": [],
+    "riderB": [
+      {
+        "event": "ride:start-otp",
+        "shape": {
+          "expiresInSeconds": "number",
+          "message": "string",
+          "otp": "string",
+          "passengerId": "objectId",
+          "requestedByDriver": "boolean",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "passenger:start-otp",
+        "shape": {
+          "expiresInSeconds": "number",
+          "message": "string",
+          "otp": "string",
+          "passengerId": "objectId",
+          "requestedByDriver": "boolean",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "driver:send-start-otp",
+        "shape": {
+          "expiresInSeconds": "number",
+          "message": "string",
+          "otp": "string",
+          "passengerId": "objectId",
+          "requestedByDriver": "boolean",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > start OTP: driver:send-start-otp + driver:verify-start-otp for each rider > driver:verify-start-otp rider A 1`] = `
+{
+  "ack": {
+    "data": {
+      "isStartOtpVerified": "boolean",
+      "passengerId": "objectId",
+      "rideId": "objectId",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [
+      {
+        "event": "ride:start-otp-verified",
+        "shape": {
+          "isStartOtpVerified": "boolean",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "userId": "objectId",
+        },
+      },
+      {
+        "event": "driver:verify-start-otp",
+        "shape": {
+          "isStartOtpVerified": "boolean",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "userId": "objectId",
+        },
+      },
+      {
+        "event": "driver:start-otp-verified",
+        "shape": {
+          "isStartOtpVerified": "boolean",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "userId": "objectId",
+        },
+      },
+    ],
+    "driver2": [],
+    "riderA": [
+      {
+        "event": "ride:start-otp-verified",
+        "shape": {
+          "isStartOtpVerified": "boolean",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "userId": "objectId",
+        },
+      },
+      {
+        "event": "driver:verify-start-otp",
+        "shape": {
+          "isStartOtpVerified": "boolean",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "userId": "objectId",
+        },
+      },
+      {
+        "event": "driver:start-otp-verified",
+        "shape": {
+          "isStartOtpVerified": "boolean",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "userId": "objectId",
+        },
+      },
+    ],
+    "riderB": [],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;
+
+exports[`split ride contract > start OTP: driver:send-start-otp + driver:verify-start-otp for each rider > driver:verify-start-otp rider B 1`] = `
+{
+  "ack": {
+    "data": {
+      "isStartOtpVerified": "boolean",
+      "passengerId": "objectId",
+      "rideId": "objectId",
+    },
+    "message": "string",
+    "success": "boolean",
+  },
+  "code": null,
+  "events": {
+    "driver": [
+      {
+        "event": "ride:start-otp-verified",
+        "shape": {
+          "isStartOtpVerified": "boolean",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "userId": "objectId",
+        },
+      },
+      {
+        "event": "driver:verify-start-otp",
+        "shape": {
+          "isStartOtpVerified": "boolean",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "userId": "objectId",
+        },
+      },
+      {
+        "event": "driver:start-otp-verified",
+        "shape": {
+          "isStartOtpVerified": "boolean",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "userId": "objectId",
+        },
+      },
+    ],
+    "driver2": [],
+    "riderA": [],
+    "riderB": [
+      {
+        "event": "ride:start-otp-verified",
+        "shape": {
+          "isStartOtpVerified": "boolean",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "userId": "objectId",
+        },
+      },
+      {
+        "event": "driver:verify-start-otp",
+        "shape": {
+          "isStartOtpVerified": "boolean",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "userId": "objectId",
+        },
+      },
+      {
+        "event": "driver:start-otp-verified",
+        "shape": {
+          "isStartOtpVerified": "boolean",
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+          "userId": "objectId",
+        },
+      },
+    ],
+    "riderC": [],
+  },
+  "success": true,
+}
+`;

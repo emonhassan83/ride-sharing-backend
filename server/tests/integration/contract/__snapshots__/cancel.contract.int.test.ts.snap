@@ -1,0 +1,919 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`driver:cancel-ride > private (fare captured at accept) > driver-cancel private 1`] = `
+{
+  "ack": {
+    "shape": {
+      "data": {
+        "passengerCount": "number",
+        "refundAmount": "number",
+        "rideCancelled": "boolean",
+      },
+      "message": "string",
+      "success": "boolean",
+    },
+    "success": true,
+  },
+  "events": {
+    "driver": [],
+    "otherDriver": [],
+    "rider": [
+      {
+        "event": "ride:cancelled-by-driver",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "reason": "string",
+          "refundAmount": "number",
+          "rideId": "objectId",
+        },
+      },
+    ],
+  },
+}
+`;
+
+exports[`driver:cancel-ride > split, one passenger of three (ride goes on) > driver-cancel split one of three 1`] = `
+{
+  "ack": {
+    "shape": {
+      "data": {
+        "refundAmount": "number",
+        "remainingPassengers": "number",
+        "rideCancelled": "boolean",
+      },
+      "message": "string",
+      "success": "boolean",
+    },
+    "success": true,
+  },
+  "events": {
+    "driver": [],
+    "otherDriver": [],
+    "removedRider": [
+      {
+        "event": "ride:cancelled-by-driver",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "reason": "string",
+          "refundAmount": "number",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "rider1": [
+      {
+        "event": "ride:co-passenger-cancelled",
+        "shape": {
+          "cancelledPassengerId": "objectId",
+          "message": "string",
+          "remainingSeats": "number",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "rider2": [
+      {
+        "event": "ride:co-passenger-cancelled",
+        "shape": {
+          "cancelledPassengerId": "objectId",
+          "message": "string",
+          "remainingSeats": "number",
+          "rideId": "objectId",
+        },
+      },
+    ],
+  },
+}
+`;
+
+exports[`driver:cancel-ride > split, one passenger of two (one left: whole ride cancelled) > driver-cancel split one of two 1`] = `
+{
+  "ack": {
+    "shape": {
+      "data": {
+        "refundAmount": "number",
+        "remainingPassengers": "number",
+        "rideCancelled": "boolean",
+      },
+      "message": "string",
+      "success": "boolean",
+    },
+    "success": true,
+  },
+  "events": {
+    "driver": [],
+    "otherDriver": [],
+    "removedRider": [
+      {
+        "event": "ride:cancelled-by-driver",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "reason": "string",
+          "refundAmount": "number",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "stayingRider": [
+      {
+        "event": "ride:cancelled-by-driver",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "reason": "string",
+          "refundAmount": "number",
+          "rideId": "objectId",
+        },
+      },
+    ],
+  },
+}
+`;
+
+exports[`driver:cancel-ride > split, whole ride (no passengerId) > driver-cancel split whole ride 1`] = `
+{
+  "ack": {
+    "shape": {
+      "data": {
+        "cancelledPassengerCount": "number",
+        "rideCancelled": "boolean",
+        "totalRefunded": "number",
+      },
+      "message": "string",
+      "success": "boolean",
+    },
+    "success": true,
+  },
+  "events": {
+    "driver": [
+      {
+        "event": "ride:cancelled-by-driver",
+        "shape": {
+          "message": "string",
+          "reason": "string",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "otherDriver": [],
+    "rider1": [
+      {
+        "event": "ride:cancelled-by-driver",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "reason": "string",
+          "refundAmount": "number",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "rider2": [
+      {
+        "event": "ride:cancelled-by-driver",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "reason": "string",
+          "refundAmount": "number",
+          "rideId": "objectId",
+        },
+      },
+    ],
+  },
+}
+`;
+
+exports[`no-show (checkNoShowPassengers called directly) > private: the only rider is a no-show (ride cancelled) > no-show private 1`] = `
+{
+  "events": {
+    "driver": [
+      {
+        "event": "ride:passenger-no-show",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "ride:cancelled",
+        "shape": {
+          "message": "string",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "otherDriver": [],
+    "rider": [
+      {
+        "event": "ride:no-show",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+        },
+      },
+    ],
+  },
+}
+`;
+
+exports[`no-show (checkNoShowPassengers called directly) > split: one of two riders is a no-show (ride goes on) > no-show split one of two 1`] = `
+{
+  "events": {
+    "driver": [
+      {
+        "event": "ride:passenger-no-show",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "ride:request-removed",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "reason": "string",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "ride:request-updated",
+        "shape": {
+          "bookedSeats": "number",
+          "passengers": [
+            {
+              "estimatedFare": "number",
+              "passengerId": "objectId",
+              "requestedSeats": "number",
+            },
+          ],
+          "reason": "string",
+          "rideId": "objectId",
+          "riders": "number",
+          "surchargePercent": "number",
+          "totalFare": "number",
+          "totalSeats": "number",
+        },
+      },
+    ],
+    "noShowRider": [
+      {
+        "event": "ride:no-show",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "otherDriver": [
+      {
+        "event": "ride:request-removed",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "reason": "string",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "ride:request-updated",
+        "shape": {
+          "bookedSeats": "number",
+          "passengers": [
+            {
+              "estimatedFare": "number",
+              "passengerId": "objectId",
+              "requestedSeats": "number",
+            },
+          ],
+          "reason": "string",
+          "rideId": "objectId",
+          "riders": "number",
+          "surchargePercent": "number",
+          "totalFare": "number",
+          "totalSeats": "number",
+        },
+      },
+    ],
+    "stayingRider": [
+      {
+        "event": "ride:fare-adjusted",
+        "shape": {
+          "diff": "number",
+          "message": "string",
+          "newFare": "number",
+          "oldFare": "number",
+          "reason": "string",
+          "rideId": "objectId",
+          "surchargePercent": "number",
+        },
+      },
+    ],
+  },
+}
+`;
+
+exports[`ride:cancel-after-accept > private (fare captured at accept) > after-accept private 1`] = `
+{
+  "ack": {
+    "shape": {
+      "data": {
+        "feeAmount": "number",
+        "feePercent": "number",
+        "paidAmount": "number",
+        "refundAmount": "number",
+        "refundDestination": "string",
+        "refundReason": "string",
+        "rideCancelled": "boolean",
+      },
+      "message": "string",
+      "success": "boolean",
+    },
+    "success": true,
+  },
+  "events": {
+    "driver": [
+      {
+        "event": "ride:cancelled-by-rider",
+        "shape": {
+          "message": "string",
+          "refundAmount": "number",
+          "rideCancelled": "boolean",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "otherDriver": [],
+    "rider": [
+      {
+        "event": "ride:cancelled",
+        "shape": {
+          "cancelledBy": "string",
+          "feeAmount": "number",
+          "feePercent": "number",
+          "message": "string",
+          "paidAmount": "number",
+          "passengerId": "objectId",
+          "refundAmount": "number",
+          "refundDestination": "string",
+          "refundReason": "string",
+          "rideId": "objectId",
+        },
+      },
+    ],
+  },
+}
+`;
+
+exports[`ride:cancel-after-accept > split, last rider leaves > after-accept split last rider 1`] = `
+{
+  "ack": {
+    "shape": {
+      "data": {
+        "feeAmount": "number",
+        "feePercent": "number",
+        "paidAmount": "number",
+        "refundAmount": "number",
+        "refundDestination": "null",
+        "refundReason": "string",
+        "rideCancelled": "boolean",
+      },
+      "message": "string",
+      "success": "boolean",
+    },
+    "success": true,
+  },
+  "events": {
+    "driver": [
+      {
+        "event": "ride:cancelled-by-rider",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "rideCancelled": "boolean",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "otherDriver": [],
+    "rider": [
+      {
+        "event": "ride:cancelled",
+        "shape": {
+          "cancelledBy": "string",
+          "feeAmount": "number",
+          "feePercent": "number",
+          "message": "string",
+          "paidAmount": "number",
+          "passengerId": "objectId",
+          "refundAmount": "number",
+          "refundDestination": "null",
+          "refundReason": "string",
+          "rideId": "objectId",
+        },
+      },
+    ],
+  },
+}
+`;
+
+exports[`ride:cancel-after-accept > split, one rider (not the creator) of two leaves > after-accept split one of two 1`] = `
+{
+  "ack": {
+    "shape": {
+      "data": {
+        "feeAmount": "number",
+        "feePercent": "number",
+        "paidAmount": "number",
+        "passengerId": "objectId",
+        "refundAmount": "number",
+        "refundDestination": "null",
+        "refundReason": "string",
+        "remainingPassengers": "number",
+        "rideCancelled": "boolean",
+      },
+      "message": "string",
+      "success": "boolean",
+    },
+    "success": true,
+  },
+  "events": {
+    "driver": [
+      {
+        "event": "ride:request-removed",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "reason": "string",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "ride:request-updated",
+        "shape": {
+          "bookedSeats": "number",
+          "passengers": [
+            {
+              "estimatedFare": "number",
+              "passengerId": "objectId",
+              "requestedSeats": "number",
+            },
+          ],
+          "reason": "string",
+          "rideId": "objectId",
+          "riders": "number",
+          "surchargePercent": "number",
+          "totalFare": "number",
+          "totalSeats": "number",
+        },
+      },
+      {
+        "event": "ride:cancelled-by-rider",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "remainingPassengers": "number",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "leavingRider": [
+      {
+        "event": "ride:cancelled",
+        "shape": {
+          "cancelledBy": "string",
+          "feeAmount": "number",
+          "feePercent": "number",
+          "message": "string",
+          "paidAmount": "number",
+          "passengerId": "objectId",
+          "refundAmount": "number",
+          "refundDestination": "null",
+          "refundReason": "string",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "otherDriver": [
+      {
+        "event": "ride:request-removed",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "reason": "string",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "ride:request-updated",
+        "shape": {
+          "bookedSeats": "number",
+          "passengers": [
+            {
+              "estimatedFare": "number",
+              "passengerId": "objectId",
+              "requestedSeats": "number",
+            },
+          ],
+          "reason": "string",
+          "rideId": "objectId",
+          "riders": "number",
+          "surchargePercent": "number",
+          "totalFare": "number",
+          "totalSeats": "number",
+        },
+      },
+    ],
+    "stayingRider": [
+      {
+        "event": "ride:fare-adjusted",
+        "shape": {
+          "diff": "number",
+          "message": "string",
+          "newFare": "number",
+          "oldFare": "number",
+          "reason": "string",
+          "rideId": "objectId",
+          "surchargePercent": "number",
+        },
+      },
+      {
+        "event": "ride:co-passenger-cancelled",
+        "shape": {
+          "cancelledPassengerId": "objectId",
+          "fareChanged": "boolean",
+          "message": "string",
+          "newFare": "number",
+          "oldFare": "number",
+          "rideId": "objectId",
+        },
+      },
+    ],
+  },
+}
+`;
+
+exports[`ride:cancel-after-accept > split, trip started, one rider (not the creator, not yet picked up) of two leaves (late fee) > after-accept split late one of two 1`] = `
+{
+  "ack": {
+    "shape": {
+      "data": {
+        "feeAmount": "number",
+        "feePercent": "number",
+        "feeRecipient": "string",
+        "paidAmount": "number",
+        "passengerId": "objectId",
+        "refundAmount": "number",
+        "refundDestination": "null",
+        "refundReason": "string",
+        "remainingPassengers": "number",
+        "rideCancelled": "boolean",
+        "totalDiscount": "number",
+      },
+      "message": "string",
+      "success": "boolean",
+    },
+    "success": true,
+  },
+  "events": {
+    "driver": [
+      {
+        "event": "ride:cancelled-by-rider",
+        "shape": {
+          "cancellationFeeAmount": "number",
+          "message": "string",
+          "passengerId": "objectId",
+          "remainingPassengers": "number",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "leavingRider": [
+      {
+        "event": "ride:cancelled",
+        "shape": {
+          "cancelledBy": "string",
+          "feeAmount": "number",
+          "feePercent": "number",
+          "feeRecipient": "string",
+          "message": "string",
+          "paidAmount": "number",
+          "passengerId": "objectId",
+          "refundAmount": "number",
+          "refundDestination": "null",
+          "refundReason": "string",
+          "rideId": "objectId",
+          "totalDiscount": "number",
+        },
+      },
+    ],
+    "otherDriver": [],
+    "stayingRider": [
+      {
+        "event": "ride:co-passenger-cancelled",
+        "shape": {
+          "cancelledPassengerId": "objectId",
+          "fareChanged": "boolean",
+          "message": "string",
+          "rideId": "objectId",
+        },
+      },
+    ],
+  },
+}
+`;
+
+exports[`ride:cancel-before-accept > private > before-accept private 1`] = `
+{
+  "ack": {
+    "shape": {
+      "data": {
+        "feeAmount": "number",
+        "feePercent": "number",
+        "refundAmount": "number",
+        "refundDestination": "string",
+        "rideCancelled": "boolean",
+      },
+      "message": "string",
+      "success": "boolean",
+    },
+    "success": true,
+  },
+  "events": {
+    "driver": [
+      {
+        "event": "ride:cancelled-by-rider",
+        "shape": {
+          "message": "string",
+          "rideCancelled": "boolean",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "ride:request-removed",
+        "shape": {
+          "message": "string",
+          "reason": "string",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "otherDriver": [
+      {
+        "event": "ride:cancelled-by-rider",
+        "shape": {
+          "message": "string",
+          "rideCancelled": "boolean",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "ride:request-removed",
+        "shape": {
+          "message": "string",
+          "reason": "string",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "rider": [
+      {
+        "event": "ride:cancelled",
+        "shape": {
+          "cancelledBy": "string",
+          "feeAmount": "number",
+          "feePercent": "number",
+          "message": "string",
+          "passengerId": "objectId",
+          "paymentReleased": "boolean",
+          "refundAmount": "number",
+          "refundDestination": "string",
+          "rideId": "objectId",
+        },
+      },
+    ],
+  },
+}
+`;
+
+exports[`ride:cancel-before-accept > split, 2 riders, one (not the creator) leaves > before-accept split one of two 1`] = `
+{
+  "ack": {
+    "shape": {
+      "data": {
+        "feeAmount": "number",
+        "feePercent": "number",
+        "refundAmount": "number",
+        "refundDestination": "string",
+        "remainingPassengers": "number",
+        "rideCancelled": "boolean",
+      },
+      "message": "string",
+      "success": "boolean",
+    },
+    "success": true,
+  },
+  "events": {
+    "driver": [
+      {
+        "event": "ride:request-removed",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "reason": "string",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "ride:request-updated",
+        "shape": {
+          "bookedSeats": "number",
+          "passengers": [
+            {
+              "estimatedFare": "number",
+              "passengerId": "objectId",
+              "requestedSeats": "number",
+            },
+          ],
+          "reason": "string",
+          "rideId": "objectId",
+          "riders": "number",
+          "surchargePercent": "number",
+          "totalFare": "number",
+          "totalSeats": "number",
+        },
+      },
+      {
+        "event": "ride:cancelled-by-rider",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "remainingSeats": "null",
+          "rideCancelled": "boolean",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "leavingRider": [
+      {
+        "event": "ride:cancelled",
+        "shape": {
+          "cancelledBy": "string",
+          "feeAmount": "number",
+          "feePercent": "number",
+          "message": "string",
+          "passengerId": "objectId",
+          "paymentReleased": "boolean",
+          "refundAmount": "number",
+          "refundDestination": "string",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "otherDriver": [
+      {
+        "event": "ride:request-removed",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "reason": "string",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "ride:request-updated",
+        "shape": {
+          "bookedSeats": "number",
+          "passengers": [
+            {
+              "estimatedFare": "number",
+              "passengerId": "objectId",
+              "requestedSeats": "number",
+            },
+          ],
+          "reason": "string",
+          "rideId": "objectId",
+          "riders": "number",
+          "surchargePercent": "number",
+          "totalFare": "number",
+          "totalSeats": "number",
+        },
+      },
+      {
+        "event": "ride:cancelled-by-rider",
+        "shape": {
+          "message": "string",
+          "passengerId": "objectId",
+          "remainingSeats": "null",
+          "rideCancelled": "boolean",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "stayingRider": [
+      {
+        "event": "ride:fare-adjusted",
+        "shape": {
+          "diff": "number",
+          "message": "string",
+          "newFare": "number",
+          "oldFare": "number",
+          "reason": "string",
+          "rideId": "objectId",
+          "surchargePercent": "number",
+        },
+      },
+      {
+        "event": "ride:co-passenger-cancelled",
+        "shape": {
+          "cancelledPassengerId": "objectId",
+          "message": "string",
+          "remainingSeats": "null",
+          "rideId": "objectId",
+        },
+      },
+    ],
+  },
+}
+`;
+
+exports[`ride:cancel-before-accept > split, last rider leaves > before-accept split last rider 1`] = `
+{
+  "ack": {
+    "shape": {
+      "data": {
+        "feeAmount": "number",
+        "feePercent": "number",
+        "refundAmount": "number",
+        "refundDestination": "string",
+        "rideCancelled": "boolean",
+      },
+      "message": "string",
+      "success": "boolean",
+    },
+    "success": true,
+  },
+  "events": {
+    "driver": [
+      {
+        "event": "ride:cancelled-by-rider",
+        "shape": {
+          "message": "string",
+          "rideCancelled": "boolean",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "ride:request-removed",
+        "shape": {
+          "message": "string",
+          "reason": "string",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "otherDriver": [
+      {
+        "event": "ride:cancelled-by-rider",
+        "shape": {
+          "message": "string",
+          "rideCancelled": "boolean",
+          "rideId": "objectId",
+        },
+      },
+      {
+        "event": "ride:request-removed",
+        "shape": {
+          "message": "string",
+          "reason": "string",
+          "rideId": "objectId",
+        },
+      },
+    ],
+    "rider": [
+      {
+        "event": "ride:cancelled",
+        "shape": {
+          "cancelledBy": "string",
+          "feeAmount": "number",
+          "feePercent": "number",
+          "message": "string",
+          "passengerId": "objectId",
+          "paymentReleased": "boolean",
+          "refundAmount": "number",
+          "refundDestination": "string",
+          "rideId": "objectId",
+        },
+      },
+    ],
+  },
+}
+`;
