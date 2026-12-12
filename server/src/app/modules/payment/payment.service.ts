@@ -510,6 +510,8 @@ const confirmPayment = async (
   // verified the intent belongs to the caller's payment, the money was taken,
   // and recording it failed before the transaction committed.
   let refundOnFailure = false;
+  // Stripe idempotency key of that auto-refund (one full refund per payment).
+  let autoRefundKey = '';
   let recalcRideId: string | null = null;
 
   try {
@@ -586,6 +588,7 @@ const confirmPayment = async (
     // From here on the request is legitimate: if the money was actually taken and
     // recording it fails, give it back.
     refundOnFailure = paymentIntent?.status === 'succeeded';
+    autoRefundKey = `refund:payment:${payment._id}:confirm-failure:full`;
 
     if (paymentIntent?.status === 'requires_capture') {
       payment.isPaid = false;
@@ -757,7 +760,10 @@ const confirmPayment = async (
     // booking is rejected before this flag is set, so it is never refunded twice.
     if (refundOnFailure && !committed && paymentIntentId) {
       try {
-        await stripe.refunds.create({ payment_intent: paymentIntentId });
+        await stripe.refunds.create(
+          { payment_intent: paymentIntentId },
+          { idempotencyKey: autoRefundKey },
+        );
       } catch (refundError: any) {
         console.error('Refund failed:', refundError.message);
       }
@@ -882,9 +888,12 @@ const captureAuthorizedBookingPayment = async (
   if (paymentPre.paymentIntentId) {
     const intent = await stripe.paymentIntents.retrieve(paymentPre.paymentIntentId);
     if (intent.status === 'requires_capture') {
-      capturedIntent = await stripe.paymentIntents.capture(paymentPre.paymentIntentId, {
-        amount_to_capture: captureAmount,
-      });
+      // Idempotent: a retried capture of the same amount is not taken twice.
+      capturedIntent = await stripe.paymentIntents.capture(
+        paymentPre.paymentIntentId,
+        { amount_to_capture: captureAmount },
+        { idempotencyKey: `capture:payment:${paymentPre._id}:amount:${captureAmount}` },
+      );
     } else if (intent.status === 'succeeded') {
       capturedIntent = intent;
     } else {
@@ -1546,7 +1555,10 @@ const refundPayment = async (payload: { intendId: string; amount: number }) => {
     );
 
     // Process refund via Stripe
-    const response = await stripe.refunds.create(refundData);
+    // Idempotent per payment and amount: a retry of this refund is not paid twice.
+    const response = await stripe.refunds.create(refundData, {
+      idempotencyKey: `refund:payment:${payment._id}:admin:amount:${(refundData as { amount?: number }).amount ?? 'full'}`,
+    });
 
     // fatch user
     const user = await User.findById(payment.user);

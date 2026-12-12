@@ -164,9 +164,13 @@ export const captureCancellationFeeFromHold = async (params: {
   const fee = roundMoney(Math.min(Number(params.feeAmount) || 0, capturable));
   if (fee <= 0) return 0;
 
-  const captured = await stripe.paymentIntents.capture(payment.paymentIntentId, {
-    amount_to_capture: Math.round(fee * 100),
-  });
+  const feeCents = Math.round(fee * 100);
+  // Idempotent: a retried fee capture of the same amount is not taken twice.
+  const captured = await stripe.paymentIntents.capture(
+    payment.paymentIntentId,
+    { amount_to_capture: feeCents },
+    { idempotencyKey: `capture:payment:${payment._id}:cancellation-fee:amount:${feeCents}` },
+  );
   if (captured.status !== 'succeeded') return 0;
 
   if (params.driverId) payment.provider = params.driverId;

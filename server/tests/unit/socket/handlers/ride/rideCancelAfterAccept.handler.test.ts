@@ -1064,7 +1064,9 @@ describe('ride:cancel-after-accept - SPLIT ride, trip started: cancellation fee'
 
     await run({ rideId, passengerId: leaver._id }, asUser(leaver.userId));
 
-    expect(stripe.paymentIntents.capture).toHaveBeenCalledWith('pi_hold', { amount_to_capture: 4000 });
+    expect(stripe.paymentIntents.capture).toHaveBeenCalledWith('pi_hold', { amount_to_capture: 4000 }, {
+      idempotencyKey: expect.stringMatching(/^capture:payment:.+:cancellation-fee:amount:4000$/),
+    });
     expect(PaymentService.cancelAuthorizedBookingPayment).not.toHaveBeenCalled();
     expect(hold.payment).toMatchObject({
       status: 'paid',
@@ -1117,7 +1119,9 @@ describe('ride:cancel-after-accept - SPLIT ride, trip started: cancellation fee'
 
     await run({ rideId, passengerId: leaver._id }, asUser(leaver.userId));
 
-    expect(stripe.paymentIntents.capture).toHaveBeenCalledWith('pi_hold', { amount_to_capture: 3000 });
+    expect(stripe.paymentIntents.capture).toHaveBeenCalledWith('pi_hold', { amount_to_capture: 3000 }, {
+      idempotencyKey: expect.stringMatching(/^capture:payment:.+:cancellation-fee:amount:3000$/),
+    });
     expect(ack).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({ feeAmount: 30, totalDiscount: 90, remainingPassengers: 2 }),
@@ -1135,7 +1139,9 @@ describe('ride:cancel-after-accept - SPLIT ride, trip started: cancellation fee'
 
     await run({ rideId, passengerId: leaver._id }, asUser(leaver.userId));
 
-    expect(stripe.paymentIntents.capture).toHaveBeenCalledWith('pi_hold', { amount_to_capture: 3000 });
+    expect(stripe.paymentIntents.capture).toHaveBeenCalledWith('pi_hold', { amount_to_capture: 3000 }, {
+      idempotencyKey: expect.stringMatching(/^capture:payment:.+:cancellation-fee:amount:3000$/),
+    });
     expect(hold.payment).toMatchObject({ status: 'paid', amount: 30, providerEarning: 30, isCancellationFee: true });
     expect(ack).toHaveBeenCalledWith(
       expect.objectContaining({

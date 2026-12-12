@@ -93,12 +93,17 @@ class StripeService {
     }
   }
 
-  public async refund(payment_intent: string, amount: number) {
+  // `idempotencyKey`: pass one naming the booking/payment and operation when
+  // two different refunds of the same amount on one intent are legitimate.
+  public async refund(payment_intent: string, amount: number, idempotencyKey?: string) {
     try {
-      return await this.stripe().refunds.create({
-        payment_intent,
-        amount: Math.round(amount),
-      });
+      return await this.stripe().refunds.create(
+        {
+          payment_intent,
+          amount: Math.round(amount),
+        },
+        { idempotencyKey: idempotencyKey || `refund:pi:${payment_intent}:amount:${Math.round(amount)}` },
+      );
     } catch (error) {
       this.handleError(error, 'Error processing refund');
     }

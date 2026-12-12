@@ -236,7 +236,10 @@ describe('POST /payments/confirm-payment', () => {
 
     expect(res.status).toBe(400);
     expect(fakeStripe.refunds.create).toHaveBeenCalledTimes(1);
-    expect(fakeStripe.refunds.create).toHaveBeenCalledWith({ payment_intent: 'pi_cap' });
+    expect(fakeStripe.refunds.create).toHaveBeenCalledWith(
+      { payment_intent: 'pi_cap' },
+      { idempotencyKey: `refund:payment:${b.paymentId}:confirm-failure:full` },
+    );
   });
 });
 
