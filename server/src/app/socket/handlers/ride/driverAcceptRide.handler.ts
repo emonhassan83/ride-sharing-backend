@@ -34,6 +34,7 @@ import {
   releasePassengerAcceptClaim,
 } from '../../../utils/acceptGuard.utils';
 import { getDepartureDateTime } from '../../../utils/rideSchedule.utils';
+import { activeNotifiedDriverIds } from '../../../utils/rideRejection.utils';
 import {
   isDriverKycVerified,
   KYC_NOT_VERIFIED_MESSAGE,
@@ -175,9 +176,10 @@ const notifyOtherNotifiedDriversRideTaken = async (
   io: any,
   passengerId?: string
 ) => {
-  const notifiedDriverIds = (ride.notifiedDriverIds || [])
-    .map((id: any) => id.toString())
-    .filter((id: string) => id && id !== acceptedDriverId);
+  // Drivers who rejected the ride were never told it was taken.
+  const notifiedDriverIds = activeNotifiedDriverIds(ride).filter(
+    (id: string) => id && id !== acceptedDriverId,
+  );
 
   if (!notifiedDriverIds.length) return;
 
@@ -333,7 +335,7 @@ export const driverAcceptRideHandler = eventHandler<any>(
       defaultVehicle?.seats || parseInt(driverDetails.seats) || 4;
 
     // ──────────────────────────────────────────────────────────
-    const ride = await Ride.findById(rideId);
+    const ride = await Ride.findById(rideId).select('+rejectedDriverIds');
     if (!ride) {
       return callback?.(
         rideUnavailableAck(io, driverId, rideId, null, 'This ride is no longer available to accept.'),

@@ -36,6 +36,7 @@ const getDriverRideRequest = async (driverUserId: string) => {
   // Find rides where the user is a passenger and the ride is pending
   const pendingRides = await Ride.find({
     notifiedDriverIds: driverUserId,
+    rejectedDriverIds: { $ne: driverUserId },
     $or: [
       { status: RIDE_STATUS.pending },
       { status: RIDE_STATUS.accepted, driverId: driverUserId },
@@ -145,7 +146,7 @@ const getDriverRideRequest = async (driverUserId: string) => {
 // Get all passengers for a ride
 const getPassengersByRide = async (rideId: string, requester?: TRequester) => {
   const rideAccess = await Ride.findById(rideId)
-    .select('driverId notifiedDriverIds rideCreatedBy')
+    .select('driverId notifiedDriverIds rejectedDriverIds rideCreatedBy')
     .lean();
   if (!rideAccess) {
     throw new ApiError(StatusCodes.NOT_FOUND, 'Ride not found');
@@ -229,7 +230,7 @@ const getPassengerById = async (passengerId: string, requester?: TRequester) => 
   // B-18: only the rider, the ride's (assigned or notified) driver, or an admin.
   if (requester && !isAdmin(requester)) {
     const rideAccess = ride?._id
-      ? await Ride.findById(ride._id).select('driverId notifiedDriverIds rideCreatedBy').lean()
+      ? await Ride.findById(ride._id).select('driverId notifiedDriverIds rejectedDriverIds rideCreatedBy').lean()
       : null;
     const riderId = String((passenger as any).userId?._id ?? (passenger as any).userId ?? '');
     if (rideAccess) {

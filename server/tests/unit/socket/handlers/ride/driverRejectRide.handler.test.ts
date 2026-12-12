@@ -35,6 +35,7 @@ import { Ride } from '@src/app/modules/ride/ride.model';
 import { driverRejectRideHandler } from '@src/app/socket/handlers/ride/driverRejectRide.handler';
 import { getIO } from '@src/app/socket/socket.init';
 import { recalculateSplitFares } from '@src/app/utils/splitFare.utils';
+import { logger } from '@src/app/config/logger.config';
 import { fakeRedis } from '@tests/helpers/fakeRedis';
 import { mockDoc, mockQuery, oidStr } from '@tests/helpers/mongoose';
 import { createMockIo, createMockSocket, type MockIo } from '@tests/helpers/socket';
@@ -158,7 +159,7 @@ describe('driver:reject-ride - PRIVATE ride', () => {
 
     // the ride is released from this driver but stays pending
     expect(Ride.updateOne).toHaveBeenCalledWith(openFilter, {
-      $pull: { notifiedDriverIds: driverId },
+      $addToSet: { rejectedDriverIds: driverId },
       $unset: { driverId: '', vehicleId: '' },
     });
     expect(Ride.updateOne).toHaveBeenCalledTimes(1); // never cancelled
@@ -276,7 +277,7 @@ describe('driver:reject-ride - SPLIT ride', () => {
       data: { rideCancelled: false },
     });
     expect(await fakeRedis.sismember(`ride:rejected:${rideId}`, driverId)).toBe(1);
-    expect(Ride.updateOne).toHaveBeenCalledWith(openFilter, { $pull: { notifiedDriverIds: driverId } });
+    expect(Ride.updateOne).toHaveBeenCalledWith(openFilter, { $addToSet: { rejectedDriverIds: driverId } });
     // No rider is touched: no status change, no fare recalculation, no rider event.
     expect(Passenger.findOne).not.toHaveBeenCalled();
     expect(recalculateSplitFares).not.toHaveBeenCalled();
@@ -304,7 +305,7 @@ describe('driver:reject-ride - SPLIT ride', () => {
     expect(io.emittedEvents('ride:driver-rejected')).toHaveLength(0);
     expect(recalculateSplitFares).not.toHaveBeenCalled();
     expect(await fakeRedis.smembers(`ride:rejected:${rideId}`)).toEqual([driverId]);
-    expect(Ride.updateOne).toHaveBeenCalledWith(openFilter, { $pull: { notifiedDriverIds: driverId } });
+    expect(Ride.updateOne).toHaveBeenCalledWith(openFilter, { $addToSet: { rejectedDriverIds: driverId } });
   });
 
   it('declining the LAST waiting rider no longer cancels the ride (queue + request survive)', async () => {
@@ -326,6 +327,34 @@ describe('driver:reject-ride - SPLIT ride', () => {
     await run({ rideId, passengerId: oidStr() });
     expect(ack).toHaveBeenCalledWith(expect.objectContaining({ success: true }));
     expect(Passenger.findOne).not.toHaveBeenCalled();
+  });
+});
+
+describe('driver:reject-ride - one structured log line per reject', () => {
+  const logged = () =>
+    vi.mocked(logger.info).mock.calls
+      .map(([line]) => { try { return JSON.parse(String(line)); } catch { return null; } })
+      .filter((l) => l?.event === 'driver_reject_ride');
+
+  it('logs rideId, driverId and the outcome of a recorded reject', async () => {
+    arrange(makeRide(), makePassenger());
+    await run({ rideId });
+    expect(logged()).toEqual([{ event: 'driver_reject_ride', rideId, driverId, outcome: 'rejected_private' }]);
+  });
+
+  it('logs refused rejects too', async () => {
+    arrange(makeRide({ status: 'accepted' }));
+    await run({ rideId });
+    expect(logged()).toEqual([{ event: 'driver_reject_ride', rideId, driverId, outcome: 'ride_not_pending' }]);
+  });
+
+  it('logs a reject that failed with an error', async () => {
+    arrange(makeRide(), makePassenger());
+    vi.mocked(Ride.updateOne).mockImplementation(() => {
+      throw new Error('db down');
+    });
+    await run({ rideId });
+    expect(logged()).toEqual([{ event: 'driver_reject_ride', rideId, driverId, outcome: 'error' }]);
   });
 });
 

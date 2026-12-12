@@ -9,6 +9,7 @@ import { StatusCodes } from 'http-status-codes';
 import ApiError from '../errors/ApiError';
 import { USER_ROLE } from '../modules/user/user.constant';
 import { PASSENGER_STATUS } from '../modules/passenger/passenger.constant';
+import { activeNotifiedDriverIds } from './rideRejection.utils';
 
 export type TRequester = { userId?: string; role?: string };
 
@@ -50,14 +51,15 @@ export const isAdmin = (requester?: TRequester) => requester?.role === USER_ROLE
  */
 export const assertCanViewRide = (
   requester: TRequester | undefined,
-  ride: { driverId?: any; notifiedDriverIds?: any[]; rideCreatedBy?: any },
+  ride: { driverId?: any; notifiedDriverIds?: any[]; rejectedDriverIds?: any[]; rideCreatedBy?: any },
   riderUserIds: string[],
 ) => {
   if (!requester || isAdmin(requester)) return;
   const uid = String(requester.userId || '');
+  // A driver who rejected the ride is no longer one it was sent to.
   const allowed =
     idOf(ride.driverId) === uid ||
-    (ride.notifiedDriverIds || []).some((id: any) => idOf(id) === uid) ||
+    activeNotifiedDriverIds(ride).includes(uid) ||
     idOf(ride.rideCreatedBy) === uid ||
     riderUserIds.includes(uid);
   if (!allowed) {

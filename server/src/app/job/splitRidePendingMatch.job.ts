@@ -46,6 +46,7 @@ import { sendNotification } from '../utils/sentPushNotification';
 import { getRouteGeometry } from '../utils/maps.utils';
 import { toLuggageFyiView } from '../utils/luggage.utils';
 import { SOLO_LAST_CALL_HOURS } from '../utils/splitSearchWindow.utils';
+import { activeNotifiedDriverIds } from '../utils/rideRejection.utils';
 
 const BATCH_SIZE = 25;
 
@@ -600,13 +601,9 @@ const dispatchSoloFallbackRide = async (
 
   // Drivers who received this request (split or Solo) so their list updates.
   const refreshedRide = await Ride.findById(ride._id)
-    .select('notifiedDriverIds')
+    .select('notifiedDriverIds rejectedDriverIds')
     .lean();
-  const driverIds = new Set<string>(
-    ((refreshedRide as any)?.notifiedDriverIds || []).map((id: any) =>
-      id.toString(),
-    ),
-  );
+  const driverIds = new Set<string>(activeNotifiedDriverIds(refreshedRide as any));
   for (const driverId of driverIds) {
     io.to(`driver:${driverId}`).emit(
       'split-ride:converted-to-solo',

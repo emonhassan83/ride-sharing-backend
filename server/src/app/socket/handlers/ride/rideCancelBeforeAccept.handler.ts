@@ -21,18 +21,20 @@ import { Refund } from '../../../modules/refund/refund.model';
 import { revertDriverEarningIfCredited } from '../../../utils/driverEarning.utils';
 import { BOOKING_STATUS, PAYMENT_STATUS } from '../../../modules/booking/booking.constant';
 import { REFUND_STATUS, REFUND_TYPE } from '../../../modules/refund/refund.constant';
+import { activeNotifiedDriverIds } from '../../../utils/rideRejection.utils';
 
 const notifyDriverCancelled = async (
   io: any,
-  ride: { driverId?: any; notifiedDriverIds?: any[] },
+  ride: { driverId?: any; notifiedDriverIds?: any[]; rejectedDriverIds?: any[] },
   rideId: string,
   message: string,
   extra?: Record<string, any>,
 ) => {
   const driverIds = new Set<string>();
   if (ride.driverId) driverIds.add(ride.driverId.toString());
-  for (const id of ride.notifiedDriverIds || []) {
-    if (id) driverIds.add(id.toString());
+  // Drivers who rejected the ride get no further events for it.
+  for (const id of activeNotifiedDriverIds(ride)) {
+    driverIds.add(id);
   }
   if (!driverIds.size) return;
 
@@ -187,7 +189,7 @@ export const rideCancelBeforeAcceptHandler = eventHandler<any>(
     if (!rideId || !userId)
       return callback?.({ success: false, message: 'Missing required fields' });
 
-    const ride = await Ride.findById(rideId);
+    const ride = await Ride.findById(rideId).select('+rejectedDriverIds');
     if (!ride)
       return callback?.({ success: false, message: 'Ride not found' });
     if (ride.status !== RIDE_STATUS.pending) {

@@ -8,22 +8,59 @@ import { TSocket } from '../../interface/index.interface';
 import { getIO } from '../../socket.init';
 import eventHandler from '../../utils/eventHandler';
 import { getDepartureDateTime } from '../../../utils/rideSchedule.utils';
+import { logger } from '../../../config/logger.config';
+
+/** One structured log line per reject attempt. */
+const logRejectOutcome = (rideId: unknown, driverId: unknown, outcome: string) => {
+  try {
+    logger.info(
+      JSON.stringify({
+        event: 'driver_reject_ride',
+        rideId: rideId ? String(rideId) : null,
+        driverId: driverId ? String(driverId) : null,
+        outcome,
+      }),
+    );
+  } catch {
+    /* logging must never break the reject */
+  }
+};
 
 export const driverRejectRideHandler = eventHandler<any>(
   async (socket: TSocket, data: any, callback?: any) => {
+    const rideId = data?.rideId;
+    const driverId = socket.auth?._id?.toString();
+    let outcome = 'error';
+    const respond = (result: string, payload: Record<string, any>): void => {
+      outcome = result;
+      callback?.(payload);
+    };
+    try {
+      await rejectRide(socket, data, respond);
+    } finally {
+      logRejectOutcome(rideId, driverId, outcome);
+    }
+  }
+);
+
+const rejectRide = async (
+  socket: TSocket,
+  data: any,
+  respond: (outcome: string, payload: Record<string, any>) => void,
+): Promise<void> => {
     const { rideId, passengerId, reason = '' } = data;
     const driverId = socket.auth?._id?.toString();
 
     if (!driverId || !rideId)
-      return callback?.({ success: false, message: 'Missing required fields' });
+      return respond('missing_fields', { success: false, message: 'Missing required fields' });
 
     // Only a driver socket may reject a ride; a rider must not be able to unset the driver.
     if (socket.auth?.role !== 'provider')
-      return callback?.({ success: false, message: 'You are not authorized' });
+      return respond('not_authorized', { success: false, message: 'You are not authorized' });
 
     const ride = await Ride.findById(rideId);
     if (!ride || ride.status !== RIDE_STATUS.pending)
-      return callback?.({
+      return respond(ride ? 'ride_not_pending' : 'ride_not_found', {
         success: false,
         message: 'Ride already accepted or cancelled',
       });
@@ -67,7 +104,7 @@ export const driverRejectRideHandler = eventHandler<any>(
           })
         : await Passenger.findOne({ rideId, status: PASSENGER_STATUS.pending });
       if (!passenger) {
-        return callback?.({
+        return respond('passenger_not_found', {
           success: false,
           message: 'Passenger not found or already processed',
         });
@@ -78,15 +115,17 @@ export const driverRejectRideHandler = eventHandler<any>(
       // The ride was read above without a lock: another driver may have accepted
       // it, or the rider cancelled it, since then. The status guard in the filter
       // keeps a late reject from unsetting the accepted driver.
+      // The driver stays on notifiedDriverIds (who was offered the ride) and is
+      // listed on rejectedDriverIds, which every dispatch and event path skips.
       const released = await Ride.updateOne(stillOpenForDriver, {
-        $pull: { notifiedDriverIds: driverId },
+        $addToSet: { rejectedDriverIds: driverId },
         $unset: {
           driverId: '',
           vehicleId: '',
         },
       });
       if (!released.matchedCount) {
-        return callback?.({
+        return respond('stale_ride_changed', {
           success: false,
           message: 'Ride already accepted or cancelled',
         });
@@ -106,7 +145,7 @@ export const driverRejectRideHandler = eventHandler<any>(
         lastRejectedAt: Date.now().toString(),
       });
 
-      return callback?.({
+      return respond('rejected_private', {
         success: true,
         message: 'Private ride rejection recorded. Ride remains pending for fallback matching.',
         data: { passengerCount: passenger ? 1 : 0, rideCancelled: false },
@@ -127,24 +166,23 @@ export const driverRejectRideHandler = eventHandler<any>(
       // and their card hold was never released.
       await markRejected();
       const declined = await Ride.updateOne(stillOpenForDriver, {
-        $pull: { notifiedDriverIds: driverId },
+        $addToSet: { rejectedDriverIds: driverId },
       });
       if (!declined.matchedCount) {
-        return callback?.({
+        return respond('stale_ride_changed', {
           success: false,
           message: 'Ride already accepted or cancelled',
         });
       }
-      return callback?.({
+      return respond('declined_split', {
         success: true,
         message: 'Ride declined. It stays available to other drivers.',
         data: { rideCancelled: false, ...(passengerId ? { passengerId } : {}) },
       });
     }
 
-    return callback?.({ success: false, message: 'Unknown ride type' });
-  }
-);
+    return respond('unknown_ride_type', { success: false, message: 'Unknown ride type' });
+};
 
 
 

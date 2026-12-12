@@ -28,6 +28,7 @@ import {
   REFUND_TYPE,
 } from '../modules/refund/refund.constant';
 import { Setting } from '../modules/settings/settings.model';
+import { activeNotifiedDriverIds } from './rideRejection.utils';
 
 const DEFAULT_SPLIT_RIDE_MATCHED_SURCHARGE_PERCENT = 30;
 const DEFAULT_SPLIT_RIDE_MATCHED_SURCHARGE_PERCENT_3 = 50;
@@ -405,7 +406,7 @@ export const recalculateSplitFares = async (
       ),
     );
 
-    const ride = await Ride.findById(rideId).lean();
+    const ride = await Ride.findById(rideId).select('+rejectedDriverIds').lean();
     if (!ride) return true;
     if ((ride as any).splitFareLocked && !options.ignoreLock) {
       console.log(`Split fare already locked | ride: ${rideId}`);
@@ -513,11 +514,7 @@ export const recalculateSplitFares = async (
 
           // Drivers must not accept until rider re-auths — clear stale request cards.
           if (io) {
-            const driverIds = new Set<string>(
-              ((ride as any).notifiedDriverIds || []).map((id: any) =>
-                id.toString(),
-              ),
-            );
+            const driverIds = new Set<string>(activeNotifiedDriverIds(ride as any));
             if ((ride as any).driverId) {
               driverIds.add((ride as any).driverId.toString());
             }
@@ -650,12 +647,12 @@ export const recalculateSplitFares = async (
     try {
       const emitter = io || (global as any).socketio;
       const updatedRide = emitter
-        ? await Ride.findById(rideId).select('notifiedDriverIds driverId totalSeats').lean()
+        ? await Ride.findById(rideId)
+            .select('notifiedDriverIds rejectedDriverIds driverId totalSeats')
+            .lean()
         : null;
       if (emitter && updatedRide) {
-        const driverIds = new Set<string>(
-          ((updatedRide as any).notifiedDriverIds || []).map((id: any) => String(id)),
-        );
+        const driverIds = new Set<string>(activeNotifiedDriverIds(updatedRide as any));
         if ((updatedRide as any).driverId) driverIds.add(String((updatedRide as any).driverId));
         if (driverIds.size) {
           const fresh = await Passenger.find({ _id: { $in: activePassengers.map((p: any) => p._id) } })

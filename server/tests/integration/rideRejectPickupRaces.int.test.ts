@@ -375,3 +375,97 @@ describe('driver:pickup-ride writes are atomic', () => {
     expect((await Passenger.findById(gone).lean())?.status).toBe('cancelled');
   });
 });
+
+describe('a driver who rejected is never offered the ride again and gets no new events', () => {
+  it('stays on notifiedDriverIds, is listed on rejectedDriverIds, is not re-offered, and gets no already-taken', async () => {
+    const { logger } = await import('../../src/app/config/logger.config');
+    const { notifyNearbyDrivers } = await import('../../src/app/utils/notifyDrivers.utils');
+    const rider = await makeUser('user');
+    const r = await connect(rider);
+    clear(d, d2);
+    const { rideId, passengerId } = await paidPrivateRide(rider, r, '16:00');
+    expect(d.named('ride:new-request').length).toBeGreaterThan(0);
+    expect(d2.named('ride:new-request').length).toBeGreaterThan(0);
+    clear(r, d, d2);
+
+    const ack = mustSucceed(await d.request('driver:reject-ride', { rideId, passengerId, reason: 'Too far' }));
+    expect(ack.data).toEqual({ passengerCount: 1, rideCancelled: false });
+    await wait(300);
+    expect(r.named('ride:driver-rejected')).toHaveLength(1);
+    expect(eventNames(d)).toEqual([]);
+    expect(vi.mocked(logger.info).mock.calls.map(([l]) => String(l))).toContainEqual(
+      JSON.stringify({ event: 'driver_reject_ride', rideId, driverId: driver.id, outcome: 'rejected_private' }),
+    );
+
+    const stored = await Ride.findById(rideId).select('+rejectedDriverIds').lean();
+    expect((stored?.notifiedDriverIds || []).map(String)).toContain(driver.id);
+    expect(((stored as any)?.rejectedDriverIds || []).map(String)).toEqual([driver.id]);
+    // Not exposed by default reads (REST responses keep their shape).
+    expect('rejectedDriverIds' in ((await Ride.findById(rideId).lean()) as any)).toBe(false);
+
+    // Re-dispatch, even after the Redis rejected set expired: the driver is not offered it again.
+    await getRedisClient().del(`ride:rejected:${rideId}`);
+    await Ride.updateOne({ _id: rideId }, { $pull: { notifiedDriverIds: new mongoose.Types.ObjectId(driver2.id) } });
+    const ride = await Ride.findById(rideId).lean();
+    const sent = await notifyNearbyDrivers(
+      rideId, PICKUP,
+      { rideId, rideType: 'private', vehicleType: '4-seater', departureDate: ride!.departureDate, departureTime: ride!.departureTime, requestedSeats: 1 },
+      getRedisClient(), getIO(),
+    );
+    await wait(300);
+    expect(sent).toBe(1); // driver2 only
+    expect(d.named('ride:new-request')).toHaveLength(0);
+    expect(d2.named('ride:new-request')).toHaveLength(1);
+    clear(r, d, d2);
+
+    // Another driver accepts: the rejected driver gets no ride:already-taken (as before).
+    mustSucceed(await d2.request('driver:accept-ride', { rideId, passengerId }));
+    await wait(800);
+    expect(eventNames(d)).toEqual([]);
+  });
+
+  it('a rider cancel after the reject reaches the other drivers only', async () => {
+    const rider = await makeUser('user');
+    const r = await connect(rider);
+    clear(d, d2);
+    const { rideId, passengerId } = await paidPrivateRide(rider, r, '17:00');
+    mustSucceed(await d.request('driver:reject-ride', { rideId, passengerId }));
+    await wait(300);
+    clear(r, d, d2);
+
+    mustSucceed(await r.request('ride:cancel-before-accept', { rideId }));
+    await wait(800);
+    expect(eventNames(d)).toEqual([]);
+    expect(eventNames(d2)).toEqual(expect.arrayContaining(['ride:cancelled-by-rider', 'ride:request-removed']));
+  });
+
+  it('a split ride declined by one driver: the decline sticks and the driver gets no expiry event', async () => {
+    const { checkNoDriverFound } = await import('../../src/app/job/noDriverFound.job');
+    const rideId = new mongoose.Types.ObjectId();
+    const owner = await makeUser('user');
+    const place = (p: typeof pickup) => ({ address: p.address, coordinates: [p.lng, p.lat] });
+    const past = new Date(Date.now() - 2 * 3600_000);
+    const { date, time } = localParts(past);
+    await Ride.collection.insertOne({
+      _id: rideId, id: `RR-${String(rideId)}`, rideCreatedBy: new mongoose.Types.ObjectId(owner.id), type: 'split',
+      pickup: place(pickup), destination: place(destination), departureDate: tomorrow, departureTime: '18:00',
+      totalSeats: 0, bookedSeats: 1, malePassengers: 0, femalePassengers: 0, status: 'pending',
+      notifiedDriverIds: [new mongoose.Types.ObjectId(driver.id), new mongoose.Types.ObjectId(driver2.id)],
+      createdAt: new Date(Date.now() - 3 * 3600_000), updatedAt: new Date(),
+    } as any);
+    clear(d, d2);
+    const ack = mustSucceed(await d.request('driver:reject-ride', { rideId: String(rideId) }));
+    expect(ack.data).toEqual({ rideCancelled: false });
+    const stored = await Ride.findById(rideId).select('+rejectedDriverIds').lean();
+    expect(((stored as any)?.rejectedDriverIds || []).map(String)).toEqual([driver.id]);
+    expect((stored?.notifiedDriverIds || []).map(String)).toContain(driver.id);
+
+    // Pickup time passes with no accept: only the driver who did not reject hears about it.
+    await Ride.collection.updateOne({ _id: rideId }, { $set: { departureDate: date, departureTime: time, departureAt: past } });
+    clear(d, d2);
+    await checkNoDriverFound();
+    await wait(800);
+    expect(d.named('ride:request-removed').filter((e: any) => String(e.rideId) === String(rideId))).toHaveLength(0);
+    expect(d2.named('ride:request-removed').filter((e: any) => String(e.rideId) === String(rideId))).toHaveLength(1);
+  });
+});

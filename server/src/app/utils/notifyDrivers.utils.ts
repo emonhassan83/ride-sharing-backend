@@ -16,6 +16,7 @@ import { resolveUserLanguage, translateText } from '../i18n/i18n';
 import { getDriverLiveState } from './driverAvailability.utils';
 import { getRedisClient } from '../config/redis.config';
 import { getDepartureDateTime } from './rideSchedule.utils';
+import { activeNotifiedDriverIds, isRideRejectedByDriver } from './rideRejection.utils';
 
 /** Socket (if online) + in-app notification + FCM push for a new ride request (both online & offline drivers). */
 export async function emitNewRideRequestToDriver(
@@ -151,11 +152,9 @@ export async function notifyRiderDriversNotified(input: {
   let total = newlyNotified;
   try {
     const ride = await Ride.findById(rideId)
-      .select('notifiedDriverIds driverId')
+      .select('notifiedDriverIds rejectedDriverIds driverId')
       .lean();
-    const ids = new Set<string>(
-      ((ride as any)?.notifiedDriverIds || []).map((id: any) => String(id)),
-    );
+    const ids = new Set<string>(activeNotifiedDriverIds(ride as any));
     if ((ride as any)?.driverId) ids.add(String((ride as any).driverId));
     total = Math.max(newlyNotified, ids.size);
   } catch {
@@ -436,7 +435,11 @@ async function markDriverNotifiedOnce(
   }
   const driverObjectId = new Types.ObjectId(driverId);
   const updatedRide = await Ride.findOneAndUpdate(
-    { _id: rideId, notifiedDriverIds: { $ne: driverObjectId } },
+    {
+      _id: rideId,
+      notifiedDriverIds: { $ne: driverObjectId },
+      rejectedDriverIds: { $ne: driverObjectId },
+    },
     { $addToSet: { notifiedDriverIds: driverObjectId } },
     { returnDocument: 'before' }
   )
@@ -486,7 +489,7 @@ export async function notifyNearbyDrivers(
       if (notifiedIds.includes(driverId)) return;
       if (privateDriverIds && !privateDriverIds.has(driverId)) return;
 
-      const rejected = await redis.sismember(`ride:rejected:${rideId}`, driverId);
+      const rejected = await isRideRejectedByDriver(redis, rideId, driverId);
       if (rejected) return;
 
       const driverDoc = await User.findById(driverId)
@@ -581,7 +584,7 @@ export async function notifyNearbyDriversForSplitRide(
   );
 
   await runWithConcurrency([...candidateDriverIds], DRIVER_NOTIFY_CONCURRENCY, async (driverId) => {
-    const rejected = await redis.sismember(`ride:rejected:${rideId}`, driverId);
+    const rejected = await isRideRejectedByDriver(redis, rideId, driverId);
     if (rejected) return;
 
     const dbDriver = await User.findById(driverId)
@@ -635,16 +638,16 @@ export async function notifyNearbyDriversForSplitRide(
   // passenger) must also get the new passenger's request, even if they are no
   // longer inside the live radius right now.
   if (passengerId) {
-    const ride = await Ride.findById(rideId).select('notifiedDriverIds driverId').lean();
-    const previous = new Set<string>(
-      ((ride as any)?.notifiedDriverIds || []).map((id: any) => String(id)),
-    );
+    const ride = await Ride.findById(rideId)
+      .select('notifiedDriverIds rejectedDriverIds driverId')
+      .lean();
+    const previous = new Set<string>(activeNotifiedDriverIds(ride as any));
     if ((ride as any)?.driverId) previous.add(String((ride as any).driverId));
 
     for (const driverId of previous) {
       if (notifiedIds.includes(driverId)) continue;
       try {
-        if (await redis.sismember(`ride:rejected:${rideId}`, driverId)) continue;
+        if (await isRideRejectedByDriver(redis, rideId, driverId)) continue;
         if (!(await markDriverNotifiedForPassengerOnce(redis, rideId, passengerId, driverId))) {
           continue;
         }

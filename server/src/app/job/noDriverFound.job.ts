@@ -25,6 +25,7 @@ import { formatRideLocalDate, resolveDepartureAt } from '../utils/rideSchedule.u
 import { toLuggageFyiView } from '../utils/luggage.utils';
 import Stripe from 'stripe';
 import { config } from '../config/env.config';
+import { activeNotifiedDriverIds } from '../utils/rideRejection.utils';
 
 const BATCH_SIZE = 50;
 
@@ -198,6 +199,7 @@ export const checkNoDriverFound = async () => {
     // pushed out of the batch by rides that are still days away.
     .sort({ departureDate: 1, departureTime: 1 })
     .limit(BATCH_SIZE)
+    .select('+rejectedDriverIds')
     .lean();
 
   const cancelRideIds: string[] = [];
@@ -510,9 +512,7 @@ export const checkNoDriverFound = async () => {
     finalCancelRideIds.includes(ride._id.toString()),
   );
   for (const ride of ridesToRemove) {
-    const driverIds = new Set<string>(
-      ((ride as any).notifiedDriverIds || []).map((id: any) => id.toString()),
-    );
+    const driverIds = new Set<string>(activeNotifiedDriverIds(ride as any));
     if ((ride as any).driverId) driverIds.add((ride as any).driverId.toString());
 
     for (const driverId of driverIds) {

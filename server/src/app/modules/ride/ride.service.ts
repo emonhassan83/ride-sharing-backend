@@ -584,12 +584,18 @@ const getDriverRides = async (
         $or: [
           {
             status: RIDE_STATUS.pending,
-            $or: [{ driverId: userId }, { notifiedDriverIds: userId }],
+            $or: [
+              { driverId: userId },
+              { notifiedDriverIds: userId, rejectedDriverIds: { $ne: userId } },
+            ],
           },
           {
             type: RIDE_TYPE.split,
             status: RIDE_STATUS.accepted,
-            $or: [{ driverId: userId }, { notifiedDriverIds: userId }],
+            $or: [
+              { driverId: userId },
+              { notifiedDriverIds: userId, rejectedDriverIds: { $ne: userId } },
+            ],
           },
         ],
       }
@@ -1344,7 +1350,9 @@ const getRideById = async (rideId: string, requester?: TRequester) => {
 
   // B-18: ownership check and contact masking (no check existed before).
   if (requester && !isAdmin(requester)) {
-    const access = await Ride.findById(rideId).select('driverId notifiedDriverIds rideCreatedBy').lean();
+    const access = await Ride.findById(rideId)
+      .select('driverId notifiedDriverIds rejectedDriverIds rideCreatedBy')
+      .lean();
     const riderIds = passengers.map((p: any) => String(p.userId?._id ?? p.userId ?? ''));
     assertCanViewRide(requester, (access || {}) as any, riderIds);
 

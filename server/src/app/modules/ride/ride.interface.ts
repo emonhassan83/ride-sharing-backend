@@ -19,6 +19,7 @@ export interface TRide {
   vehicleId?: Types.ObjectId;
   rideCreatedBy: Types.ObjectId;
   notifiedDriverIds: Types.ObjectId[];
+  rejectedDriverIds?: Types.ObjectId[];
   type: TRideType;
 
   pickup: {

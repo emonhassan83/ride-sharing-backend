@@ -30,6 +30,14 @@ const rideSchema = new Schema<TRide>(
       type: [Schema.Types.ObjectId],
       ref: 'User',
     },
+    // Drivers who rejected the ride. They stay on notifiedDriverIds and are
+    // never offered the ride again. Not returned unless selected.
+    rejectedDriverIds: {
+      type: [Schema.Types.ObjectId],
+      ref: 'User',
+      default: undefined,
+      select: false,
+    },
 
     type: {
       type: String,
