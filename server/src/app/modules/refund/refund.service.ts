@@ -48,12 +48,8 @@ const getARefundFromDB = async (id: string) => {
       select: 'name email profileImage phone',
     },
     {
-      path: 'order',
-      select: 'id passengerId',
-      populate: {
-        path: 'passengerId',
-        select: 'pickup destination requestedSeats',
-      },
+      path: 'ride',
+      select: 'id pickup destination',
     },
   ])
   if (!refund) {

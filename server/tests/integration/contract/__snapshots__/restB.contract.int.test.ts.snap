@@ -1016,18 +1016,52 @@ exports[`locationHistory > GET /location-histories/ride/:rideId as admin 1`] = `
 {
   "body": {
     "code": "number",
-    "error": [
-      {
-        "message": "string",
-        "path": "string",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "averageSpeed": "number",
+      "createdAt": "isoDate",
+      "driverId": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
       },
-    ],
+      "endTime": "isoDate",
+      "locations": [
+        {
+          "_id": "objectId",
+          "event": "string",
+          "heading": "number",
+          "lat": "number",
+          "lng": "number",
+          "speed": "number",
+          "timestamp": "isoDate",
+        },
+      ],
+      "maxSpeed": "number",
+      "passengerIds": [
+        {
+          "_id": "objectId",
+          "email": "string",
+          "name": "string",
+          "phone": "string",
+          "profileImage": "null",
+        },
+      ],
+      "rideId": "objectId",
+      "startTime": "isoDate",
+      "totalDistance": "number",
+      "totalDuration": "number",
+      "updatedAt": "isoDate",
+    },
     "message": "string",
   },
   "method": "GET",
   "path": "/location-histories/ride/:rideId",
   "role": "admin",
-  "status": 500,
+  "status": 200,
 }
 `;
 
@@ -1054,18 +1088,52 @@ exports[`locationHistory > GET /location-histories/ride/:rideId as provider 1`] 
 {
   "body": {
     "code": "number",
-    "error": [
-      {
-        "message": "string",
-        "path": "string",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "averageSpeed": "number",
+      "createdAt": "isoDate",
+      "driverId": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
       },
-    ],
+      "endTime": "isoDate",
+      "locations": [
+        {
+          "_id": "objectId",
+          "event": "string",
+          "heading": "number",
+          "lat": "number",
+          "lng": "number",
+          "speed": "number",
+          "timestamp": "isoDate",
+        },
+      ],
+      "maxSpeed": "number",
+      "passengerIds": [
+        {
+          "_id": "objectId",
+          "email": "string",
+          "name": "string",
+          "phone": "string",
+          "profileImage": "null",
+        },
+      ],
+      "rideId": "objectId",
+      "startTime": "isoDate",
+      "totalDistance": "number",
+      "totalDuration": "number",
+      "updatedAt": "isoDate",
+    },
     "message": "string",
   },
   "method": "GET",
   "path": "/location-histories/ride/:rideId",
   "role": "provider",
-  "status": 500,
+  "status": 200,
 }
 `;
 
@@ -1073,18 +1141,52 @@ exports[`locationHistory > GET /location-histories/ride/:rideId as user 1`] = `
 {
   "body": {
     "code": "number",
-    "error": [
-      {
-        "message": "string",
-        "path": "string",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "averageSpeed": "number",
+      "createdAt": "isoDate",
+      "driverId": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
       },
-    ],
+      "endTime": "isoDate",
+      "locations": [
+        {
+          "_id": "objectId",
+          "event": "string",
+          "heading": "number",
+          "lat": "number",
+          "lng": "number",
+          "speed": "number",
+          "timestamp": "isoDate",
+        },
+      ],
+      "maxSpeed": "number",
+      "passengerIds": [
+        {
+          "_id": "objectId",
+          "email": "string",
+          "name": "string",
+          "phone": "string",
+          "profileImage": "null",
+        },
+      ],
+      "rideId": "objectId",
+      "startTime": "isoDate",
+      "totalDistance": "number",
+      "totalDuration": "number",
+      "updatedAt": "isoDate",
+    },
     "message": "string",
   },
   "method": "GET",
   "path": "/location-histories/ride/:rideId",
   "role": "user",
-  "status": 500,
+  "status": 200,
 }
 `;
 
@@ -2766,18 +2868,47 @@ exports[`refund > GET /refunds/:id as admin 1`] = `
 {
   "body": {
     "code": "number",
-    "error": [
-      {
-        "message": "string",
-        "path": "string",
+    "data": {
+      "__v": "number",
+      "_id": "objectId",
+      "amount": "number",
+      "createdAt": "isoDate",
+      "id": "string",
+      "note": "string",
+      "reason": "string",
+      "ride": {
+        "_id": "objectId",
+        "destination": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
+        "id": "string",
+        "pickup": {
+          "address": "string",
+          "coordinates": [
+            "number",
+          ],
+        },
       },
-    ],
+      "status": "string",
+      "type": "string",
+      "updatedAt": "isoDate",
+      "user": {
+        "_id": "objectId",
+        "email": "string",
+        "name": "string",
+        "phone": "string",
+        "profileImage": "null",
+      },
+    },
     "message": "string",
   },
   "method": "GET",
   "path": "/refunds/:id",
   "role": "admin",
-  "status": 500,
+  "status": 200,
 }
 `;
 

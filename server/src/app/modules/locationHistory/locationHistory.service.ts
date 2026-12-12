@@ -15,7 +15,7 @@ const getLocationHistoryByRideId = async (rideId: string): Promise<ILocationHist
 
   const history = await LocationHistory.findOne({ rideId })
     .populate('driverId', 'name email phone profileImage')
-    .populate('userId', 'name email phone profileImage')
+    .populate('passengerIds', 'name email phone profileImage')
     .lean();
 
   if (!history)

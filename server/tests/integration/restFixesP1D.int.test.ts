@@ -26,6 +26,8 @@ import { connectRedis, getRedisClient } from '../../src/app/config/redis.config'
 import { MONGO_OPTIONS } from '../../src/app/config/database.config';
 import { createToken } from '../../src/app/modules/auth/auth.utils';
 import { User } from '../../src/app/modules/user/user.model';
+import { Refund } from '../../src/app/modules/refund/refund.model';
+import { LocationHistory } from '../../src/app/modules/locationHistory/locationHistory.model';
 import { getEmailQueueInstance } from '../../src/app/utils/queueHelper';
 import { startServer } from './contract/contractKit';
 
@@ -174,5 +176,38 @@ describe('change-password', () => {
       confirmPassword: 'OtherPassw0rd!',
     });
     expect(res.status).toBe(400);
+  });
+});
+
+describe('refund and location-history detail', () => {
+  it('GET /refunds/:id returns 200 with the ride populated', async () => {
+    const admin = await mk('admin');
+    const rider = await mk('user');
+    const ride = new mongoose.Types.ObjectId();
+    const refund = await Refund.create({
+      user: rider.id, ride, type: 'cancel_ride', amount: 5, reason: 'Ride cancelled', note: 'test',
+    } as any);
+    const res = await call('GET', `/refunds/${refund._id}`, admin.token);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.data.user.email).toBe(rider.email);
+  });
+
+  it('GET /location-histories/ride/:rideId returns 200 with driver and passengers populated', async () => {
+    const admin = await mk('admin');
+    const driver = await mk('provider');
+    const rider = await mk('user');
+    const rideId = new mongoose.Types.ObjectId();
+    await LocationHistory.create({
+      rideId, driverId: driver.id, passengerIds: [rider.id],
+      locations: [{ lat: 35.17, lng: 33.36, event: 'TRIP_STARTED' }],
+      startTime: new Date(Date.now() - 3600_000), endTime: new Date(Date.now() - 1800_000),
+      totalDistance: 10, totalDuration: 30, averageSpeed: 20, maxSpeed: 40,
+    } as any);
+    const res = await call('GET', `/location-histories/ride/${rideId}`, admin.token);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.data.driverId.email).toBe(driver.email);
+    expect(body.data.passengerIds[0].email).toBe(rider.email);
   });
 });
