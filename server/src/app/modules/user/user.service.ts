@@ -456,7 +456,6 @@ const changeEmail = async (userId: string, payload: { email: string }) => {
   const { email: newEmail } = payload;
 
   const user = await User.findById(userId);
-  console.log({ userId, user });
 
   if (!user) throw new ApiError(StatusCodes.NOT_FOUND, 'User not found');
 

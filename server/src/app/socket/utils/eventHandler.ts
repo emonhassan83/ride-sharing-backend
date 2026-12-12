@@ -35,7 +35,6 @@ const eventHandler = <TData = any>(handler: TSocketHandler<TData>) => {
         return;
       }
 
-      console.log(`🔧 eventHandler executing for event with ack type: ${typeof ack}`);
 
       await runWithLanguage(socketLang, () =>
         handler(this, data, localizedAck),

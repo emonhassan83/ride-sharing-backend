@@ -112,7 +112,6 @@ const getAllWithdrawsFromDB = async (query: Record<string, unknown>) => {
     filter.user = query.userId;
   }
 
-  console.log('🔍 Withdraw Filter Applied:', JSON.stringify(filter, null, 2));
 
   const withdrawQuery = new QueryBuilder(
     Withdraw.find(filter).populate([

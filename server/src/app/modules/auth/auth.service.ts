@@ -493,12 +493,11 @@ const loginWithPhone = async (payload: TLoginWithPhone) => {
   const client = twilio(config.twilio.accountSid, config.twilio.authToken);
 
   try {
-    const res = await client.messages.create({
+    await client.messages.create({
       body: `Welcome to Split Ride, your verification code is ${otp}. It expires in 5 minutes. Please do not sharing.`,
       from: config.twilio.phoneNumber,
       to: phone,
     });
-    console.log(res);
 
     return {
       verificationToken: token,

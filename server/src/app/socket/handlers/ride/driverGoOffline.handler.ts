@@ -87,7 +87,6 @@ export const driverGoOfflineSocketHandler = eventHandler<any>(
     const { lat, lng } = data || {};
 
     const result = await driverGoOfflineHandler(driverId, { lat, lng });
-    console.log({result});
     
 
     return callback?.(result);

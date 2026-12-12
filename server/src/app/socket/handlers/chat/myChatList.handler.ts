@@ -9,10 +9,8 @@ export const myChatListHandler = eventHandler(
     const userId = socket.auth._id.toString()
 
     try {
-      console.log('📋 my-chat-list event received for userId:', userId)
 
       const chatList = await chatService.getMyChatList(userId, {})
-      console.log('📋 chatList fetched, count:', chatList?.length || 0)
 
       socket.emit('chat-list', chatList)
 

@@ -19,7 +19,6 @@ export const sendMessageHandler = eventHandler(
     const userId = socket.auth._id.toString();
     const { chatId, text, imageUrl = [] } = payload;
 
-    console.log('📨 send-message received from:', userId, 'chatId:', chatId);
 
     try {
       // 1. validate chatId

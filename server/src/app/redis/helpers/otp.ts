@@ -4,7 +4,6 @@ import { REDIS_KEYS } from "../keys";
 export const OtpRedisService = {
   // hashed OTP save with expiration time in seconds
   saveOtp: async (email: string, hashedOtp: string, duration: number) => {
-    console.log("from radis", {email, hashedOtp, duration});
     
     await getRedisClient().set(REDIS_KEYS.REGISTER_OTP(email), hashedOtp, 'EX', duration);
   },
