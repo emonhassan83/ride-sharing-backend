@@ -137,8 +137,12 @@ const getStripeAccountStatus = async (userId: string) => {
 // Handle Stripe OAuth callback and save connected account ID
 const handleStripeOAuth = async (
   query: Record<string, any>,
-  userId: string
+  userId: string | undefined
 ) => {
+  if (!userId) {
+    throw new ApiError(httpStatus.UNAUTHORIZED, 'You are not authorized');
+  }
+
   const { code } = query;
 
   if (!code) {

@@ -4477,11 +4477,20 @@ exports[`stripe > GET /stripe/check-connection as provider 1`] = `
 
 exports[`stripe > GET /stripe/oauth/callback as public [code] 1`] = `
 {
-  "body": "string",
+  "body": {
+    "code": "number",
+    "error": [
+      {
+        "message": "string",
+        "path": "string",
+      },
+    ],
+    "message": "string",
+  },
   "method": "GET",
   "path": "/stripe/oauth/callback",
   "role": "public",
-  "status": 302,
+  "status": 401,
 }
 `;
 
@@ -4500,7 +4509,7 @@ exports[`stripe > GET /stripe/oauth/callback as public [no code] 1`] = `
   "method": "GET",
   "path": "/stripe/oauth/callback",
   "role": "public",
-  "status": 400,
+  "status": 401,
 }
 `;
 

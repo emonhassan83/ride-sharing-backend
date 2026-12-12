@@ -105,3 +105,27 @@ describe('select-role', () => {
     expect((await User.findById(rider.id).lean())?.role).toBe('provider');
   });
 });
+
+describe('stripe oauth callback', () => {
+  it('rejects an unauthenticated callback without touching any user', async () => {
+    fakeStripe.oauth.token.mockReset().mockResolvedValue({ stripe_user_id: 'acct_p1d' });
+    const res = await call('GET', '/stripe/oauth/callback?code=ac_test');
+    expect(res.status).toBe(401);
+    expect(fakeStripe.oauth.token).not.toHaveBeenCalled();
+    expect(await User.countDocuments({ stripeAccountId: 'acct_p1d' })).toBe(0);
+  });
+
+  it('rejects a rider (callback is driver-only)', async () => {
+    const rider = await mk('user');
+    const res = await call('GET', '/stripe/oauth/callback?code=ac_test', rider.token);
+    expect(res.status).toBe(403);
+  });
+
+  it('links the Stripe account of the authenticated driver', async () => {
+    fakeStripe.oauth.token.mockReset().mockResolvedValue({ stripe_user_id: 'acct_p1d_drv' });
+    const driver = await mk('provider');
+    const res = await srv.api('/stripe/oauth/callback?code=ac_test', { token: driver.token, redirect: 'manual' });
+    expect(res.status).toBe(302);
+    expect((await User.findById(driver.id).lean())?.stripeAccountId).toBe('acct_p1d_drv');
+  });
+});
