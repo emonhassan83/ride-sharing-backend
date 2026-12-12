@@ -17,6 +17,9 @@ type NotifyUserInput = {
   dedupeTtlSeconds?: number;
 };
 
+/** What happened to one push; callers may ignore it (used for dispatch logging). */
+export type NotifyPushResult = 'pushed' | 'in_app_only' | 'duplicate' | 'failed';
+
 const DEFAULT_DEDUPE_TTL_SECONDS = 6 * 60 * 60;
 
 export const PUSH_MAX_ATTEMPTS = 3;
@@ -64,14 +67,14 @@ async function releaseNotificationSlot(redisKey: string | null): Promise<void> {
 /**
  * Socket is caller's job. This always tries FCM + guarantees an in-app Notification row.
  */
-export async function notifyUserPush(input: NotifyUserInput): Promise<void> {
+export async function notifyUserPush(input: NotifyUserInput): Promise<NotifyPushResult | void> {
   const { userId, message, description, reference, modelType, data, dedupeKey, dedupeTtlSeconds } =
     input;
 
   const slot = await claimNotificationSlot(userId, dedupeKey, dedupeTtlSeconds);
   if (slot === '') {
     console.warn(`notifyUserPush skipped duplicate user=${userId} key=${dedupeKey}`);
-    return;
+    return 'duplicate';
   }
 
   let persisted = false;
@@ -165,6 +168,7 @@ export async function notifyUserPush(input: NotifyUserInput): Promise<void> {
   if (!persisted && !pushed) {
     await releaseNotificationSlot(slot);
   }
+  return pushed ? 'pushed' : persisted ? 'in_app_only' : 'failed';
 }
 
 /**

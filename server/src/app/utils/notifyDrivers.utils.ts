@@ -10,7 +10,8 @@ import { hasDriverRideAtDateTime } from './geo.utils';
 import { Vehicle } from '../modules/vehicle/vehicle.model';
 import { isVehicleType } from './luggage.utils';
 import { modeType } from '../modules/notification/notification.interface';
-import { notifyUserPush } from './notifyUser.utils';
+import { notifyUserPush, NotifyPushResult } from './notifyUser.utils';
+import { logger } from '../config/logger.config';
 import { calculateDistance } from './location.utils';
 import { resolveUserLanguage, translateText } from '../i18n/i18n';
 import { getDriverLiveState } from './driverAvailability.utils';
@@ -25,6 +26,8 @@ export async function emitNewRideRequestToDriver(
   driverId: string,
   rideId: string,
   ridePayload: any,
+  /** Optional: receives the push outcome (dispatch logging only). */
+  report?: { push?: NotifyPushResult | 'unknown' },
 ): Promise<boolean> {
   const driver = await User.findById(driverId)
     .select('fcmToken isOnline isDeleted status isKycVerified language')
@@ -69,7 +72,7 @@ export async function emitNewRideRequestToDriver(
       ? 'A new split ride request is available.'
       : 'A new private ride request is available.';
 
-  await notifyUserPush({
+  const pushResult = await notifyUserPush({
     userId: driverId,
     message: 'New Ride Request',
     description: rawDescription,
@@ -86,6 +89,7 @@ export async function emitNewRideRequestToDriver(
       screen: 'ride_request',
     },
   });
+  if (report) report.push = pushResult || 'unknown';
 
   return true;
 }
@@ -384,16 +388,30 @@ export async function isFreshAndWithinRadius(
   radiusKm: number,
   io?: any,
 ): Promise<boolean> {
-  const { location } = await getDriverLiveState(redis, driverId, io);
-  if (!location) return false;
-  return calculateDistance(location, pickup) <= radiusKm;
+  return (await freshRadiusCheck(redis, driverId, pickup, radiusKm, io)) === 'ok';
 }
+
+/** Same test as isFreshAndWithinRadius, with the reason a driver fails it. */
+async function freshRadiusCheck(
+  redis: any,
+  driverId: string,
+  pickup: ILatLng,
+  radiusKm: number,
+  io?: any,
+): Promise<'ok' | 'not_live' | 'out_of_radius'> {
+  const { location } = await getDriverLiveState(redis, driverId, io);
+  if (!location) return 'not_live';
+  return calculateDistance(location, pickup) <= radiusKm ? 'ok' : 'out_of_radius';
+}
+
+type TDispatchSkip = { driverId: string; reason: string };
 
 async function collectFreshDriversWithinRadius(
   redis: any,
   pickup: ILatLng,
   radiusKm: number,
   io?: any,
+  trace?: { considered: Set<string>; skipped: TDispatchSkip[] },
 ): Promise<Set<string>> {
   const candidates = new Set<string>();
 
@@ -419,8 +437,12 @@ async function collectFreshDriversWithinRadius(
 
   const nearby = new Set<string>();
   for (const driverId of candidates) {
-    if (await isFreshAndWithinRadius(redis, driverId, pickup, radiusKm, io)) {
+    trace?.considered.add(driverId);
+    const check = await freshRadiusCheck(redis, driverId, pickup, radiusKm, io);
+    if (check === 'ok') {
       nearby.add(driverId);
+    } else {
+      trace?.skipped.push({ driverId, reason: check });
     }
   }
   return nearby;
@@ -463,6 +485,12 @@ export async function notifyNearbyDrivers(
 ): Promise<number> {
   let notifiedCount = 0;
   const notifiedIds: string[] = [];
+  // Dispatch trace: logged once at the end, never read by the dispatch rules.
+  const trace = { considered: new Set<string>(), skipped: [] as TDispatchSkip[] };
+  const pushCounts: Record<string, number> = {};
+  const skip = (driverId: string, reason: string) => {
+    trace.skipped.push({ driverId, reason });
+  };
 
   const departureDate = ridePayload.departureDate as string;
   const departureTime = ridePayload.departureTime as string;
@@ -474,60 +502,90 @@ export async function notifyNearbyDrivers(
     pickup,
     radiusKm,
     io,
+    trace,
   );
 
   if (targetDriverIds?.length) {
     for (const tid of targetDriverIds) {
-      if (await isFreshAndWithinRadius(redis, String(tid), pickup, radiusKm, io)) {
-        candidateDriverIds.add(String(tid));
+      const id = String(tid);
+      if (candidateDriverIds.has(id)) continue;
+      trace.considered.add(id);
+      const check = await freshRadiusCheck(redis, id, pickup, radiusKm, io);
+      if (check === 'ok') {
+        candidateDriverIds.add(id);
+        trace.skipped = trace.skipped.filter((s) => s.driverId !== id);
+      } else if (!trace.skipped.some((s) => s.driverId === id)) {
+        skip(id, check);
       }
     }
   }
 
   const attemptNotify = async (driverIds: Iterable<string>) => {
     await runWithConcurrency([...driverIds], DRIVER_NOTIFY_CONCURRENCY, async (driverId) => {
-      if (notifiedIds.includes(driverId)) return;
-      if (privateDriverIds && !privateDriverIds.has(driverId)) return;
+      try {
+        if (notifiedIds.includes(driverId)) return skip(driverId, 'already_notified');
+        if (privateDriverIds && !privateDriverIds.has(driverId)) {
+          return skip(driverId, 'vehicle_mismatch');
+        }
 
-      const rejected = await isRideRejectedByDriver(redis, rideId, driverId);
-      if (rejected) return;
+        const rejected = await isRideRejectedByDriver(redis, rideId, driverId);
+        if (rejected) return skip(driverId, 'rejected');
 
-      const driverDoc = await User.findById(driverId)
-        .select('isKycVerified isOnline isDeleted status _id')
-        .lean();
+        const driverDoc = await User.findById(driverId)
+          .select('isKycVerified isOnline isDeleted status _id')
+          .lean();
 
-      // Must be valid active KYC-verified driver (online OR offline within geo-radius)
-      if (
-        !driverDoc ||
-        driverDoc.isDeleted ||
-        driverDoc.status !== USER_STATUS.active ||
-        !driverDoc.isKycVerified
-      ) {
-        return;
-      }
+        // Must be valid active KYC-verified driver (online OR offline within geo-radius)
+        if (
+          !driverDoc ||
+          driverDoc.isDeleted ||
+          driverDoc.status !== USER_STATUS.active ||
+          !driverDoc.isKycVerified
+        ) {
+          return skip(
+            driverId,
+            !driverDoc
+              ? 'not_found'
+              : driverDoc.isDeleted
+                ? 'deleted'
+                : driverDoc.status !== USER_STATUS.active
+                  ? 'status_inactive'
+                  : 'kyc_unverified',
+          );
+        }
 
-      const availability = await hasDriverRideAtDateTime(
-        driverId,
-        departureDate,
-        departureTime,
-        rideType,
-        requestedSeats
-      );
-      if (!availability.available) return;
+        const availability = await hasDriverRideAtDateTime(
+          driverId,
+          departureDate,
+          departureTime,
+          rideType,
+          requestedSeats
+        );
+        if (!availability.available) return skip(driverId, 'busy');
 
-      const shouldNotify = await markDriverNotifiedOnce(rideId, driverId);
-      if (!shouldNotify) return;
+        const shouldNotify = await markDriverNotifiedOnce(rideId, driverId);
+        if (!shouldNotify) return skip(driverId, 'already_notified');
 
-      const sent = await emitNewRideRequestToDriver(
-        io,
-        redis,
-        driverId,
-        rideId,
-        ridePayload
-      );
-      if (sent) {
-        notifiedIds.push(driverId);
-        notifiedCount++;
+        const report: { push?: NotifyPushResult | 'unknown' } = {};
+        const sent = await emitNewRideRequestToDriver(
+          io,
+          redis,
+          driverId,
+          rideId,
+          ridePayload,
+          report,
+        );
+        if (sent) {
+          notifiedIds.push(driverId);
+          notifiedCount++;
+          const key = report.push || 'unknown';
+          pushCounts[key] = (pushCounts[key] || 0) + 1;
+        } else {
+          skip(driverId, 'ineligible_at_send');
+        }
+      } catch (error) {
+        skip(driverId, 'error');
+        throw error;
       }
     });
   };
@@ -542,7 +600,48 @@ export async function notifyNearbyDrivers(
     });
   }
 
+  logDispatch({
+    rideId,
+    passengerId,
+    rideType,
+    radiusKm,
+    candidates: [...trace.considered],
+    skipped: trace.skipped,
+    notified: notifiedIds,
+    push: pushCounts,
+  });
+
   return notifiedCount;
+}
+
+/** One structured line per dispatch. Ids only: no names, contacts or locations. */
+function logDispatch(entry: {
+  rideId: string;
+  passengerId?: string;
+  rideType: string;
+  radiusKm: number;
+  candidates: string[];
+  skipped: TDispatchSkip[];
+  notified: string[];
+  push: Record<string, number>;
+}): void {
+  try {
+    logger.info(
+      JSON.stringify({
+        event: 'ride_dispatch',
+        rideId: String(entry.rideId),
+        ...(entry.passengerId ? { passengerId: String(entry.passengerId) } : {}),
+        rideType: entry.rideType,
+        radiusKm: entry.radiusKm,
+        candidates: entry.candidates,
+        skipped: entry.skipped,
+        notified: entry.notified,
+        push: entry.push,
+      }),
+    );
+  } catch {
+    /* logging must never affect dispatch */
+  }
 }
 
 // ── Notify nearby drivers (split ride — online & offline within route corridor) ──────────────
